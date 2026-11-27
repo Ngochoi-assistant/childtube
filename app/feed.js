@@ -82,8 +82,9 @@ const Feed = {
     const list = (this.list || []).map((e) => this.post(e));
     if (game) list.splice(Math.min(2, list.length), 0, game);
     const posts = list.join('');
-    return `${pageHead('')}<div id="up-banner"></div>${composer}<div class="chips strip fd-filter">${chips}</div>
-      ${posts || `<div class="card"><div class="empty">${canWrite ? 'Bài đăng đầu tiên: một bức ảnh, một câu nói ngộ nghĩnh, hay việc bé tự làm được.' : 'Chưa có bài đăng nào được chia sẻ.'}</div></div>`}`;
+    // Điện thoại: fd-book/fd-side/fd-col không tạo khung (display: contents). iPhone Duo mở ra: trang trái = viết bài, lọc, thành tích; trang phải = bài đăng
+    return `${pageHead('')}<div class="fd-book"><aside class="fd-side"><div id="up-banner"></div>${composer}<div class="chips strip fd-filter">${chips}</div>${game.replace('fd-game', 'fd-game fd-game-side').replace(/#?jrg\b/g, (x) => x + '-side')}</aside>
+      <div class="fd-col">${posts || `<div class="card"><div class="empty">${canWrite ? 'Bài đăng đầu tiên: một bức ảnh, một câu nói ngộ nghĩnh, hay việc bé tự làm được.' : 'Chưa có bài đăng nào được chia sẻ.'}</div></div>`}</div></div>`;
   },
   post(e) {
     const k = kidOf(e.child_id), a = e.author || { name: 'Gia đình', role: null };

@@ -69,6 +69,7 @@ const _renderV1 = render;
 render = function () {
   if (!S) return;
   document.body.classList.add('v2');
+  document.body.dataset.tab = tab;   // duo.css: bố cục hai trang khi iPhone Duo mở ra, mỗi tab chia khác nhau
   topbar();
   const view = $('#view');
   if (S.restricted) {
