@@ -88,6 +88,14 @@ render = function () {
   _renderV1();
   view.insertAdjacentHTML('afterbegin', `<div class="v-sub"><button class="v-back" data-a="V-back">‹</button><b>${esc(SUB_TITLE[tab] || '')}</b></div>`);
 };
+// Màn ngoài iPhone Duo: máy chừa dải giờ/pin bên phải nên khung app hẹp hơn màn hình thật, hoặc khung gần vuông.
+// Gắn lớp duo-o → duo.css chuyển thanh tab thành thanh dọc bên phải. Gập/mở, xoay máy thì tính lại.
+function duoOuter() {
+  const w = innerWidth, h = innerHeight, sw = Math.min(screen.width, screen.height);
+  const on = h > w && w < 600 && h < 780 && sw < 600 && (sw - w >= 40 || w / h >= 0.6);   // iPhone thường cao ≥ 812px (trừ SE: khung bằng màn hình)
+  document.body.classList.toggle('duo-o', on);
+}
+duoOuter(); addEventListener('resize', duoOuter);
 // tiêu đề trang (dùng trong các màn hình mới)
 const pageHead = (title, sub) => `<div class="v-head"><h1>${title}</h1>${sub ? `<div class="v-subt">${sub}</div>` : ''}</div>`;
 
