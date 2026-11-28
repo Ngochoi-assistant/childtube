@@ -11,6 +11,29 @@
 .top { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
 .tabs { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 
+/* ---- Màn ngoài Duo (5,4", ~466×678): khổ gần vuông, thấp hơn iPhone thường (~393×852) nhiều.
+   Tỷ lệ rộng/cao từ 3/5 trở lên chỉ có ở màn ngoài Duo (iPhone thường ≈ 0,46, iPhone SE ≈ 0,56).
+   Thu gọn thanh trên/dưới và ảnh để mỗi lần nhìn thấy được trọn một bài, một thẻ. ---- */
+@media (orientation: portrait) and (max-width: 599px) and (min-aspect-ratio: 3/5) {
+  .top { padding-top: calc(6px + var(--safe-t)); padding-bottom: 6px; }
+  .tabs button, body.v2 .tabs button { padding-top: 5px; padding-bottom: 6px; font-size: 11px; gap: 1px; }
+  .tabs button span, body.v2 .tabs button span { font-size: 20px; }
+  #tab-kid .tk-av { width: 24px; height: 24px; font-size: 15px; }
+  .screen { padding: 10px 14px calc(66px + var(--safe-b)); }
+  .v-head h1 { font-size: 20px; margin-top: 2px; }
+  .td-hi { margin-bottom: 8px; }
+  .td-hi b { font-size: 19px; }
+  .td-moods button { max-height: 50px; font-size: 27px; }
+  .td-big { font-size: 32px; }
+  .td-next img { width: 92px; height: 52px; }
+  .card { margin-bottom: 10px; }
+  .fd-media.n1 img, .fd-media.n1 video { max-height: 300px; }
+  .fd-media.n2 { height: 170px; }
+  .fd-media.n3 { height: 230px; }
+  .fd-bar button { padding: 7px 4px; }
+  .sheet-box { max-height: 93vh; }
+}
+
 /* ---- Mở ra, xoay dọc: khổ rộng, ảnh không quá cao ---- */
 @media (min-width: 600px) and (orientation: portrait) {
   .fd-media.n1 { max-height: 520px; }
@@ -20,7 +43,7 @@
 }
 
 /* ---- Mở ra (màn ngang): hai trang sách ---- */
-@media (min-width: 800px) and (orientation: landscape) {
+@media (min-width: 680px) and (min-height: 540px) and (orientation: landscape) {
   :root { --duo-gap: 56px; --duo-top: calc(62px + var(--safe-t)); }
 
   /* Thanh tab nằm giữa thanh trên cùng, bỏ thanh dưới → thêm ~70px chiều cao */
@@ -32,6 +55,11 @@
   .tabs .count, body.v2 .tabs .count { top: -2px; left: auto; right: -2px; }
   #tab-kid .tk-av { width: 28px; height: 28px; font-size: 16px; }
   .brand { font-size: 17px; }
+  /* Khổ hẹp hơn (Duo bật chữ lớn): tab chưa chọn chỉ còn biểu tượng để không đè lên tên app */
+  @media (max-width: 959px) {
+    .tabs button:not(.on), body.v2 .tabs button:not(.on) { font-size: 0; gap: 0; padding: 0 10px; }
+    #tab-kid .tk-n { display: none; }
+  }
 
   .screen { max-width: none; padding: 12px max(24px, env(safe-area-inset-right)) calc(28px + var(--safe-b)) max(24px, env(safe-area-inset-left)); }
   .toast { bottom: calc(24px + var(--safe-b)); }
@@ -65,12 +93,5 @@
   .chat .ch-media { width: 260px; max-width: 80%; }
 }
 
-/* Màn ngang thấp (điện thoại thường xoay ngang) không vào chế độ hai trang: điều kiện min-width 800px ở trên đã loại iPhone dưới ~932px.
-   iPhone Pro Max xoay ngang (932×430) quá thấp để chia trang → trả lại bố cục cũ. */
-@media (min-width: 800px) and (orientation: landscape) and (max-height: 520px) {
-  .tabs { top: auto; bottom: 0; left: 0; right: 0; transform: none; height: auto; padding: 0 env(safe-area-inset-right) var(--safe-b) env(safe-area-inset-left); background: var(--card) !important; border-top: 1px solid var(--line) !important; }
-  .tabs button, body.v2 .tabs button { flex: 1; flex-direction: column; height: auto; padding: 6px 4px; border-radius: 0; font-size: 11px; gap: 0; }
-  .tabs button.on { background: none; box-shadow: none; }
-  .screen { padding-bottom: calc(72px + var(--safe-b)); }
-  .sheet-box, .chat { width: 60%; }
-}
+/* Điện thoại thường xoay ngang (vd. 932×430) thấp hơn 540px nên không vào chế độ hai trang ở trên, giữ bố cục điện thoại.
+   Ngưỡng 680px (thay vì 800px) để Duo vẫn chia hai trang khi bật chữ lớn / thu phóng màn hình (khổ CSS hẹp lại). */

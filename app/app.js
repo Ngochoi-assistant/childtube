@@ -1137,7 +1137,22 @@ $('#view').addEventListener('submit', (e) => { e.preventDefault(); if (e.target.
   } catch (e) { /* trình duyệt chặn lưu trữ: bỏ qua */ }
 })();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Cập nhật app: mỗi lần mở / quay lại app thì hỏi máy chủ có bản mới không. Có bản mới thì tự tải lại ngay
+// (trước đây phải tắt mở app 2 lần mới thấy). Đang gõ dở chữ thì chờ tới lần quay lại app sau, tránh mất bài đang viết.
+if ('serviceWorker' in navigator) {
+  const hadSw = !!navigator.serviceWorker.controller;
+  let reloading = false, pending = false;
+  const typing = () => [...document.querySelectorAll('textarea, input[type="text"], input:not([type])')].some((x) => x.value && x.offsetParent);
+  const reloadNow = () => { if (reloading) return; if (typing()) { pending = true; return; } reloading = true; location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSw) reloadNow(); });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (pending) return reloadNow();
+      reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+}
 
 // Tab Tìm: bấm ảnh video để xem thử ngay trong danh sách.
 $('#view').addEventListener('click', (e) => { const pv = e.target.closest('.pv-box'); if (pv) playPreview(pv); });
