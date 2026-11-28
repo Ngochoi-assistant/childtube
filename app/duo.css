@@ -14,18 +14,18 @@
 /* ---- Màn ngoài Duo (5,4"): máy chừa một dải bên phải cho giờ, pin nên khung app hẹp và thấp.
    shell.js nhận ra màn này (khung app hẹp hơn màn hình thật, hoặc khung gần vuông) và gắn lớp duo-o.
    Thanh tab chuyển thành thanh dọc ở góc phải dưới (vùng giờ, thông báo phía trên bên phải để trống) → nội dung thêm ~80px chiều cao. ---- */
-body.duo-o { --rail: 66px; }
+body.duo-o { --rail: 54px; }
 body.duo-o .tabs { top: auto; bottom: 0; left: auto; right: 0; width: var(--rail); height: auto; flex-direction: column; justify-content: flex-end; align-items: stretch; gap: 2px;
   padding: 8px 0 calc(10px + var(--safe-b)); border: 1px solid var(--line) !important; border-right: 0 !important; border-bottom: 0 !important; border-radius: 18px 0 0 0; box-shadow: -2px -2px 10px rgba(0,0,0,.05); z-index: 7; }
-body.duo-o .tabs button, body.v2.duo-o .tabs button { flex: 0 0 auto; padding: 9px 2px 8px; font-size: 10.5px; gap: 2px; letter-spacing: -.2px; }
-body.duo-o .tabs button span, body.v2.duo-o .tabs button span { font-size: 22px; }
-body.duo-o .tabs button.on span { background: var(--chip); border-radius: 12px; padding: 2px 9px; }
+body.duo-o .tabs button, body.v2.duo-o .tabs button { flex: 0 0 auto; padding: 7px 0 6px; font-size: 9.5px; gap: 1px; letter-spacing: -.3px; }
+body.duo-o .tabs button span, body.v2.duo-o .tabs button span { font-size: 19px; }
+body.duo-o .tabs button.on span { background: var(--chip); border-radius: 10px; padding: 1px 7px; }
 body.duo-o #tab-kid { margin-top: 4px; }
-body.duo-o #tab-kid .tk-av { width: 30px; height: 30px; font-size: 17px; }
-body.duo-o #tab-kid .tk-n { font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+body.duo-o #tab-kid .tk-av { width: 26px; height: 26px; font-size: 15px; }
+body.duo-o #tab-kid .tk-n { font-size: 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 body.duo-o .tabs .count { top: 2px; left: 60%; }
 body.duo-o .top { padding: calc(6px + var(--safe-t)) 14px 6px; }
-body.duo-o .screen { padding: 10px calc(var(--rail) + 12px) calc(18px + var(--safe-b)) 12px; }
+body.duo-o .screen { padding: 8px calc(var(--rail) + 6px) calc(18px + var(--safe-b)) 8px; }
 body.duo-o .toast { bottom: calc(16px + var(--safe-b)); right: var(--rail); }
 body.duo-o .v-head h1 { font-size: 20px; margin-top: 2px; }
 body.duo-o .td-hi { margin-bottom: 8px; }
@@ -35,10 +35,12 @@ body.duo-o .td-big { font-size: 32px; }
 body.duo-o .td-next img { width: 92px; height: 52px; }
 body.duo-o .card { margin-bottom: 10px; }
 body.duo-o .fd-media.n1 img, body.duo-o .fd-media.n1 video { max-height: 300px; }
-body.duo-o .fd-media.n2 { height: 170px; }
+body.duo-o .fd-media.n2 { height: 180px; }
 body.duo-o .fd-media.n3 { height: 230px; }
 body.duo-o .fd-bar button { padding: 7px 4px; }
 body.duo-o .sheet-box { max-height: 93vh; }
+body.duo-o .fd-filter { gap: 6px; }
+body.duo-o .fd-filter .chip, body.duo-o .fd-filter button { padding-left: 12px; padding-right: 12px; }
 
 /* ---- Mở ra, xoay dọc: khổ rộng, ảnh không quá cao ---- */
 @media (min-width: 600px) and (orientation: portrait) {
