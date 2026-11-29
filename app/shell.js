@@ -90,10 +90,18 @@ render = function () {
 };
 // Màn ngoài iPhone Duo: máy chừa dải giờ/pin bên phải nên khung app hẹp hơn màn hình thật, hoặc khung gần vuông.
 // Gắn lớp duo-o → duo.css chuyển thanh tab thành thanh dọc bên phải. Gập/mở, xoay máy thì tính lại.
+// Mở từ màn hình chính: khung app phủ cả cột sóng, máy báo cột đó là vùng an toàn bên phải (safe-area-inset-right) → cũng là màn ngoài.
+function safeInsets() {
+  let p = document.getElementById('sa-probe');
+  if (!p) { p = document.createElement('div'); p.id = 'sa-probe'; p.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(p); }
+  const c = getComputedStyle(p);
+  return { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 };
+}
 function duoOuter() {
-  const w = innerWidth, h = innerHeight, sw = Math.min(screen.width, screen.height);
-  const on = h > w && w < 600 && h < 780 && sw < 600 && (sw - w >= 40 || w / h >= 0.6);   // iPhone thường cao ≥ 812px (trừ SE: khung bằng màn hình)
+  const w = innerWidth, h = innerHeight, sw = Math.min(screen.width, screen.height), sa = safeInsets();
+  const on = h > w && w < 600 && ((h < 780 && sw < 600 && (sw - w >= 40 || w / h >= 0.6)) || sa.r >= 20);   // iPhone thường cao ≥ 812px, không có vùng an toàn bên phải khi dọc
   document.body.classList.toggle('duo-o', on);
+  window.__sa = sa;
 }
 duoOuter(); addEventListener('resize', duoOuter);
 // tiêu đề trang (dùng trong các màn hình mới)

@@ -49,7 +49,7 @@ const Hub = {
         <p class="hint" id="h-ver" style="text-align:center"></p>`;
       // Số bản app + kích thước màn hình: để biết máy đã nhận bản mới chưa, và màn hình (vd. iPhone Duo mở ra) rộng bao nhiêu
       const ver = () => { const el = $('#h-ver'); if (!el) return; const two = matchMedia('(min-width: 680px) and (min-height: 540px) and (orientation: landscape)').matches;
-        (window.caches ? caches.keys() : Promise.resolve([])).then((ks) => { const k = ks.find((x) => x.startsWith('childtube-v')); const outer = document.body.classList.contains('duo-o'); el.textContent = `Bản ${k ? k.replace('childtube-', '') : '?'} · màn hình ${innerWidth}×${innerHeight} · ${two ? 'hai trang' : outer ? 'màn ngoài Duo' : 'điện thoại'}`; }).catch(() => {}); };
+        (window.caches ? caches.keys() : Promise.resolve([])).then((ks) => { const k = ks.find((x) => x.startsWith('childtube-v')); const outer = document.body.classList.contains('duo-o'); el.textContent = `Bản ${k ? k.replace('childtube-', '') : '?'} · màn hình ${innerWidth}×${innerHeight} · ${two ? 'hai trang' : outer ? 'màn ngoài Duo' : 'điện thoại'} · máy ${screen.width}×${screen.height}${window.__sa ? ` · lề ${['t', 'r', 'b', 'l'].map((x) => Math.round(window.__sa[x])).join('/')}` : ''}${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? ' · app' : ' · Safari'}`; }).catch(() => {}); };
       ver(); window.removeEventListener('resize', Hub._ver || ver); Hub._ver = ver; window.addEventListener('resize', ver);
       return;
     }
