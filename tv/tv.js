@@ -1105,7 +1105,9 @@
   // ---------- Trình phát ----------
   window.onYouTubeIframeAPIReady = function () {
     player = new YT.Player('yt', {
-      host: 'https://www.youtube-nocookie.com',
+      // Bố mẹ bật "YouTube Premium" (Bố mẹ → Đăng nhập YouTube): phát bằng youtube.com để dùng phiên đăng nhập Google trên TV → không quảng cáo.
+      // Mặc định youtube-nocookie: không gửi cookie, không theo dõi bé.
+      host: ytLogin() ? 'https://www.youtube.com' : 'https://www.youtube-nocookie.com',
       width: '100%', height: '100%',
       playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, iv_load_policy: 3, playsinline: 1, cc_load_policy: 0, vq: 'hd720', origin: location.origin },
       events: {
@@ -1623,11 +1625,15 @@
     focus();
   }
 
+  function ytLogin() { try { return localStorage.getItem('ct-yt') === '1'; } catch (e) { return false; } }
   function openParent() {
     $('#admin-url').textContent = APP_URL.replace(/^https?:\/\//, '');
     $('#parent-msg').textContent = '';
     var btns = quota.limit ? [['more15', 'Cho xem thêm 15 phút'], ['more30', 'Cho xem thêm 30 phút']] : [];
-    btns.push(['refresh', 'Tải lại danh sách'], ['exit', 'Thoát ứng dụng'], ['close', 'Đóng']);
+    btns.push(['refresh', 'Tải lại danh sách']);
+    if (ytLogin()) btns.push(['ytlogin', '▶ YouTube Premium: đang bật · đăng nhập lại'], ['ytoff', 'Tắt YouTube Premium (phát ẩn danh)']);
+    else btns.push(['ytlogin', '▶ Đăng nhập YouTube Premium (bỏ quảng cáo)']);
+    btns.push(['exit', 'Thoát ứng dụng'], ['close', 'Đóng']);
     $('#parent-btns').innerHTML = btns.map(function (b) { return '<button class="pbtn" data-act="' + b[0] + '">' + b[1] + '</button>'; }).join('');
     $('#parent-time').textContent = quota.limit ? 'Hôm nay bé đã xem ' + Math.floor(usedSec() / 60) + ' / ' + (quota.limit + extra.n) + ' phút' : '';
     $('#parent').classList.remove('hidden');
@@ -1646,6 +1652,19 @@
     if (act === 'refresh') {
       $('#parent-msg').textContent = 'Đang tải lại…';
       hello().then(function () { $('#parent-msg').textContent = 'Đã cập nhật.'; });
+    }
+    if (act === 'ytoff') {
+      try { localStorage.removeItem('ct-yt'); } catch (e) { /* bỏ qua */ }
+      $('#parent-msg').textContent = 'Đã tắt. Đang mở lại…';
+      setTimeout(function () { location.reload(); }, 800);
+      return;
+    }
+    if (act === 'ytlogin') {
+      // Mở trang đăng nhập Google ngay trong app TV. Đăng nhập xong YouTube hiện trang chủ → bấm Home, mở lại ChildTube: trình phát dùng tài khoản đó.
+      try { localStorage.setItem('ct-yt', '1'); } catch (e) { /* bỏ qua */ }
+      $('#parent-msg').textContent = 'Đăng nhập tài khoản YouTube Premium. Xong thì bấm Home trên remote rồi mở lại ChildTube.';
+      setTimeout(function () { location.href = 'https://accounts.google.com/ServiceLogin?service=youtube&passive=true&continue=' + encodeURIComponent('https://www.youtube.com/'); }, 2500);
+      return;
     }
     if (act === 'exit') {
       try { tizen.application.getCurrentApplication().exit(); return; } catch (e) { /* không phải TV */ }
