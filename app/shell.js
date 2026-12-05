@@ -69,7 +69,7 @@ const _renderV1 = render;
 render = function () {
   if (!S) return;
   document.body.classList.add('v2');
-  document.body.dataset.tab = tab;   // duo.css: bố cục hai trang khi iPhone Duo mở ra, mỗi tab chia khác nhau
+  document.body.dataset.tab = tab;   // clay.css: màu riêng theo tab
   topbar();
   const view = $('#view');
   if (S.restricted) {
@@ -88,22 +88,9 @@ render = function () {
   _renderV1();
   view.insertAdjacentHTML('afterbegin', `<div class="v-sub"><button class="v-back" data-a="V-back">‹</button><b>${esc(SUB_TITLE[tab] || '')}</b></div>`);
 };
-// Màn ngoài iPhone Duo: máy chừa dải giờ/pin bên phải nên khung app hẹp hơn màn hình thật, hoặc khung gần vuông.
-// Gắn lớp duo-o → duo.css chuyển thanh tab thành thanh dọc bên phải. Gập/mở, xoay máy thì tính lại.
-// Mở từ màn hình chính: khung app phủ cả cột sóng, máy báo cột đó là vùng an toàn bên phải (safe-area-inset-right) → cũng là màn ngoài.
-function safeInsets() {
-  let p = document.getElementById('sa-probe');
-  if (!p) { p = document.createElement('div'); p.id = 'sa-probe'; p.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)'; document.body.appendChild(p); }
-  const c = getComputedStyle(p);
-  return { t: parseFloat(c.paddingTop) || 0, r: parseFloat(c.paddingRight) || 0, b: parseFloat(c.paddingBottom) || 0, l: parseFloat(c.paddingLeft) || 0 };
-}
-function duoOuter() {
-  const w = innerWidth, h = innerHeight, sw = Math.min(screen.width, screen.height), sa = safeInsets();
-  const on = h > w && w < 600 && ((h < 780 && sw < 600 && (sw - w >= 40 || w / h >= 0.6)) || sa.r >= 20);   // iPhone thường cao ≥ 812px, không có vùng an toàn bên phải khi dọc
-  document.body.classList.toggle('duo-o', on);
-  window.__sa = sa;
-}
-duoOuter(); addEventListener('resize', duoOuter);
+// Hình 3D dùng chung (web/app/art): thẻ banner có nhân vật, hàng lối tắt ô hình 3D
+const artBanner = (img, title, sub, tone) => `<div class="art-banner ${tone || ''}"><div><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div><img src="art/${img}.webp" alt=""></div>`;
+const artTiles = (list) => `<div class="art-tiles">${list.map(([img, label, act]) => `<button class="art-tile" data-a="${act}"><img src="art/${img}.webp" alt=""><span>${label}</span></button>`).join('')}</div>`;
 // tiêu đề trang (dùng trong các màn hình mới)
 const pageHead = (title, sub) => `<div class="v-head"><h1>${title}</h1>${sub ? `<div class="v-subt">${sub}</div>` : ''}</div>`;
 

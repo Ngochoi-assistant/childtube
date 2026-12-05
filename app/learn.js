@@ -7,7 +7,7 @@ const Learn = {
     const k = curKid(), seg = (v, t) => `<button class="${this.seg === v ? 'on' : ''}" data-a="L2-seg" data-v="${v}">${t}</button>`;
     const head = `${pageHead(k ? `${esc(k.name)} học gì` : 'Cả nhà học gì', '')}<div class="v-seg">${seg('now', 'Đang học')}${seg('road', 'Lộ trình')}${seg('skills', 'Năng lực')}</div>`;
     const v = $('#view');
-    if (this.seg === 'now') { v.innerHTML = head + this.nowHtml(k) + (S.restricted ? '' : '<button class="v-fab" data-a="L2-add" aria-label="Thêm">＋</button>'); return; }
+    if (this.seg === 'now') { v.innerHTML = head + artBanner("astro", k ? "Cùng " + esc(k.name) + " khám phá!" : "Cả nhà cùng khám phá!", "Giáo trình, playlist và kênh bé đang học", "teal") + this.nowHtml(k) + (S.restricted ? '' : '<button class="v-fab" data-a="L2-add" aria-label="Thêm">＋</button>'); return; }
     if (!k) {
       v.innerHTML = head + ((S.children || []).length
         ? '<div class="card"><div class="empty">Chọn một bé ở trên để xem lộ trình và năng lực riêng của bé.</div></div>'

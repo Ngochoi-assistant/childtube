@@ -190,7 +190,7 @@
     libKey = key;
     paintWho(family);
     var curId = lib[chIdx] && lib[chIdx].id;
-    lib = rows;
+    lib = rows.length ? [surprise(rows)].concat(rows) : rows;
     chIdx = 0;
     for (var i = 0; i < lib.length; i++) if (lib[i].id === curId) chIdx = i;
     if (zone === 'side') sideIdx = Math.min(sideIdx, lib.length);
@@ -225,18 +225,70 @@
     return n;
   }
 
+  // Bản đồ "Thế giới khám phá": mỗi nhóm (giáo trình, kênh, playlist) là một hòn đảo hình 3D; nhân vật nhảy tới đảo đang chọn.
+  var ART = ['learn', 'astro', 'star', 'buddy', 'trophy', 'mascot'], TONE = ['lav', 'mint', 'sun', 'pink', 'sky', 'peach'];
   function renderSide() {
-    var html = '', last = null;
+    var html = '';
     lib.forEach(function (g, i) {
-      if (g.section !== last && SEC[g.section]) html += '<div class="sec">' + SEC[g.section] + '</div>';
-      last = g.section;
-      var icon = g.thumb ? '<img src="' + esc(g.thumb) + '" alt="">' : '<span class="emo">' + esc(g.emoji || '📁') + '</span>';
-      html += '<div class="ch' + (i === chIdx ? ' current' : '') + '" data-i="' + i + '">' + icon + '<span class="name">' + esc(g.title) + '</span></div>';
+      var n = g.videos.length, d = doneCount(g);
+      var badge = g.thumb ? '<img class="isle-badge" src="' + esc(g.thumb) + '" alt="">' : g.emoji ? '<span class="isle-badge emo">' + esc(g.emoji) + '</span>' : '';
+      html += '<div class="ch isle t-' + TONE[i % 6] + (g.surprise ? ' gift' : '') + (i === chIdx ? ' current' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.07) + 's;-webkit-animation-delay:' + (i * 0.07) + 's"><div class="isle-pic">' +
+        (g.surprise ? '<span class="gift-ic">🎁</span>' : '<img src="../app/art/' + ART[i % 6] + '.webp" alt="">' + badge) + '</div>' +
+        '<span class="name">' + esc(g.title) + '</span><span class="isle-st">' + (g.surprise ? '🎲 mỗi lần một khác' : g.numbered ? '⭐ ' + d + '/' + n + ' bài' : '▶ ' + n + ' video') + '</span></div>';
     });
-    html += '<div class="ch parent" data-i="' + lib.length + '"><span class="lock">🔒</span><span class="name">Bố mẹ</span></div>';
-    $('#channels').innerHTML = html;
+    html += '<div class="ch isle parent" data-i="' + lib.length + '"><div class="isle-pic"><span class="lock">🔒</span></div><span class="name">Bố mẹ</span><span class="isle-st">cần mã PIN</span></div>';
+    $('#channels').innerHTML = '<div id="isles">' + html + '<div id="hopper"><img src="../app/art/mascot.webp" alt=""></div></div>';
+  }
+  // Nhân vật nhảy tới đảo đang chọn (chỉ đổi transform để TV chạy mượt)
+  var hopAt = -1;
+  function hop() {
+    var at = zone === 'side' ? sideIdx : chIdx, el = sideItems()[at], h = $('#hopper');
+    if (!el || !h) return;
+    h.style.webkitTransform = h.style.transform = 'translateX(' + Math.round(el.offsetLeft + el.offsetWidth / 2) + 'px)';
+    if (at !== hopAt) { hopAt = at; var im = h.firstChild; im.className = ''; void im.offsetWidth; im.className = 'jump'; }
+  }
+  function revealX(el, box) {
+    var l = el.offsetLeft, r = l + el.offsetWidth, pad = box.clientWidth * 0.12;
+    if (l - pad < box.scrollLeft) box.scrollLeft = Math.max(0, l - pad);
+    else if (r + pad > box.scrollLeft + box.clientWidth) box.scrollLeft = r + pad - box.clientWidth;
   }
 
+  // Bốc ngẫu nhiên tối đa 6 video từ mọi nhóm (bỏ bài đang khoá, mỗi video một lần), ưu tiên video bé chưa xem
+  function surprise(rows) {
+    var pool = [], seen = {};
+    rows.forEach(function (g) {
+      g.videos.forEach(function (v, i) { if (!seen[v.id] && !isLocked(g, i)) { seen[v.id] = 1; pool.push(v); } });
+    });
+    for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
+    pool.sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
+    return { id: 'surprise', title: 'Bất ngờ', emoji: '🎁', section: 'surprise', surprise: true, note: 'Bóng nào cũng là một video bố mẹ đã chọn', videos: pool.slice(0, 6) };
+  }
+  // Vào lại đảo Bất ngờ: bốc lượt mới
+  function reshuffle() {
+    if (!lib[0] || !lib[0].surprise) return;
+    lib[0] = surprise(lib.slice(1));
+    if (chIdx === 0) renderGrid();
+  }
+  // Biểu tượng theo chủ đề (đọc từ tên video + tên nhóm). Không khớp thì dùng biểu tượng của nhóm, rồi tới bộ vui mặc định.
+  var SYM = [
+    [/khủng long|dino/i, '🦖'], [/cá mập|shark/i, '🦈'], [/vịt|duck/i, '🦆'], [/chó|\bdogs?\b|puppy/i, '🐶'], [/mèo|\bcats?\b|kitten/i, '🐱'],
+    [/sư tử|lion/i, '🦁'], [/con voi|elephant/i, '🐘'], [/con khỉ|monkey/i, '🐵'], [/con gấu|\bbears?\b|teddy/i, '🐻'], [/con thỏ|rabbit|bunny/i, '🐰'],
+    [/con chim|\bbirds?\b/i, '🐦'], [/(^|\s)cá(\s|$)|\bfish|ocean|biển/i, '🐠'], [/con bò|\bcows?\b|\bfarm\b|nông trại/i, '🐮'], [/con ếch|\bfrogs?\b/i, '🐸'], [/con bướm|butterfly|côn trùng/i, '🦋'],
+    [/động vật|animal|\bzoo\b/i, '🐾'], [/xe buýt|\bbus\b/i, '🚌'], [/tàu hỏa|\btrain/i, '🚂'], [/ô tô|(^|\s)xe(\s|$)|\bcars?\b|truck/i, '🚗'], [/máy bay|\bplanes?\b|airplane/i, '✈️'],
+    [/tên lửa|rocket/i, '🚀'], [/vũ trụ|\bspace\b|planet|hành tinh/i, '🪐'], [/mặt trăng|\bmoon|đi ngủ|\bsleep|lullaby/i, '🌙'], [/ngôi sao|\bstars?\b|twinkle/i, '⭐'],
+    [/chữ cái|\babc\b|alphabet|letter|phonics|tiếng anh|english/i, '🔤'], [/con số|\bnumbers?\b|đếm|\bcount|toán|\bmath/i, '🔢'],
+    [/màu sắc|colou?rs?\b|rainbow|cầu vồng/i, '🌈'], [/hình khối|\bshapes?\b/i, '🔺'], [/tô màu|\bdraw|\bpaint|\bart\b/i, '🎨'], [/truyện|\bstory|stories|kể chuyện|cổ tích/i, '📖'],
+    [/khoa học|science|thí nghiệm|experiment/i, '🔬'], [/đánh răng|\bteeth|brush|tắm|rửa tay|\bwash/i, '🪥'], [/trái cây|\bfruits?\b|\bfood|rau củ/i, '🍎'],
+    [/thời tiết|weather|trời mưa|\brain\b/i, '🌦️'], [/nhảy múa|\bdance/i, '💃'], [/âm nhạc|bài hát|\bsongs?\b|\bmusic|(^|\s)hát(\s|$)|\bsing\b/i, '🎵'], [/cơ thể|\bbody\b|shoulder/i, '🖐️'],
+    [/gia đình|\bfamily|\bmom\b|\bdad\b/i, '🏡'], [/bạn bè|friend/i, '🤝'], [/sinh nhật|birthday/i, '🎂']
+  ];
+  var FUN = ['🐶', '🐰', '🦊', '🐼', '🐸', '🐥', '🦄', '🐨', '🐯', '🐙', '🦉', '🐳'];
+  function symOf(v, g, i) {
+    var s = v.title || '';   // chỉ đọc tên video: cả nhóm cùng chủ đề vẫn mỗi bài một hình khác
+    for (var k = 0; k < SYM.length; k++) if (SYM[k][0].test(s)) return SYM[k][1];
+    var h = 0; for (k = 0; k < (v.id || '').length; k++) h = (h * 31 + v.id.charCodeAt(k)) % 997;
+    return FUN[h % FUN.length];          // cùng video thì luôn cùng một con vật
+  }
   function renderGrid(family) {
     var g = lib[chIdx];
     paintHero(g);
@@ -247,10 +299,12 @@
     }
     $('#grid').innerHTML = g ? g.videos.map(function (v, i) {
       var locked = isLocked(g, i);
-      var badges = (g.numbered ? '<span class="num">' + lessonLabel(v, i) + '</span>' : '') + (v.done ? '<span class="tick">✓</span>' : '') + (locked ? '<span class="lock-ic">🔒</span>' : '<span class="play"></span>');
-      return '<div class="card' + (locked ? ' locked' : '') + (v.done ? ' done' : '') + '" data-i="' + i + '"><div class="thumb"><img src="' + thumb(v.id) + '" alt="" loading="lazy" decoding="async">' + badges + '</div><div class="t">' + esc(v.title) + '</div></div>';
+      var badges = (g.numbered ? '<span class="num">' + lessonLabel(v, i) + '</span>' : '') + (v.done ? '<span class="tick">⭐</span>' : '') + (locked ? '<span class="lock-ic">🔒</span>' : '<span class="play"></span>');
+      return '<div class="card' + (locked ? ' locked' : '') + (v.done ? ' done' : '') + '" data-i="' + i + '"><div class="thumb"><img src="' + thumb(v.id) + '" alt="" loading="lazy" decoding="async"><span class="sym">' + symOf(v, g, i) + '</span>' + badges + '</div><div class="t">' + esc(v.title) + '</div></div>';
     }).join('') : '';
-    $('#grid').scrollTop = 0;
+    $('#grid').scrollTop = 0; $('#grid').scrollLeft = 0;
+    $('#grid').className = g && g.surprise ? 'bubbles' : '';
+    var gc = gridItems(); for (var q = 0; q < gc.length; q++) gc[q].style.animationDelay = gc[q].style.webkitAnimationDelay = (q * 0.08) + 's';
   }
 
   // Banner của nhóm đang chọn: loại nhóm, tên, ghi chú, tiến độ giáo trình, ảnh bài nên xem tiếp.
@@ -267,7 +321,7 @@
     }
     var keys = Object.keys(byLesson);
     if (keys.length) { n = keys.length; for (k = 0; k < keys.length; k++) if (byLesson[keys[k]]) d++; } else d = doneCount(g);
-    $('#hero-kicker').innerHTML = '<i></i>' + esc((g.section === 'fav' ? 'Yêu thích' : SEC[g.section] || 'Video') + ' · ' + n + (g.numbered ? ' bài' : ' video'));
+    $('#hero-kicker').innerHTML = '<i></i>' + esc(g.surprise ? 'Chọn một bóng bất kỳ · ' + g.videos.length + ' video' : (g.section === 'fav' ? 'Yêu thích' : SEC[g.section] || 'Video') + ' · ' + n + (g.numbered ? ' bài' : ' video'));
     $('#ch-title').textContent = (g.emoji ? g.emoji + ' ' : '') + g.title;
     $('#ch-note').textContent = g.note || '';
     $('#hero-prog').classList.toggle('hidden', !g.numbered);
@@ -308,8 +362,8 @@
     var old = document.querySelectorAll('.focus');
     for (var i = 0; i < old.length; i++) old[i].classList.remove('focus');
     var el = null;
-    if (zone === 'side') { el = sideItems()[sideIdx]; if (el) reveal(el, $('#channels')); }
-    else if (zone === 'grid') { el = gridItems()[gridIdx]; if (el) reveal(el, $('#grid')); }
+    if (zone === 'side') { el = sideItems()[sideIdx]; if (el) revealX(el, $('#channels')); hop(); }
+    else if (zone === 'grid') { el = gridItems()[gridIdx]; if (el) revealX(el, $('#grid')); hop(); }
     else if (zone === 'pin') el = $('#pin-pad').children[pinIdx];
     else if (zone === 'parent') el = $('#parent-btns').children[parentIdx];
     else if (zone === 'end') el = $('#end-btns').children[endIdx];
@@ -338,28 +392,28 @@
   // ---------- Điều hướng trang chủ ----------
   function homeKey(k) {
     var n;
-    if (zone === 'side') {
+    if (zone === 'side') {                               // bản đồ đảo: ◀ ▶ đi giữa các đảo, OK / ▼ vào đảo
       n = sideItems().length;
-      if (k === K.UP && sideIdx === 0) { zone = 'rmbtn'; focus(); return; }
-      if (k === K.UP && sideIdx > 0) sideIdx--;
-      else if (k === K.DOWN && sideIdx < n - 1) sideIdx++;
-      else if (k === K.DOWN || BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); return; }
-      else if ((k === K.RIGHT || k === K.ENTER) && sideIdx < lib.length) {
+      if (k === K.UP) { zone = 'albtn'; focus(); return; }
+      if (k === K.LEFT && sideIdx > 0) sideIdx--;
+      else if (k === K.RIGHT && sideIdx < n - 1) sideIdx++;
+      else if (BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); return; }
+      else if ((k === K.DOWN || k === K.ENTER) && sideIdx < lib.length) {
+        if (sideIdx === 0 && lib[0].surprise) { showChannel(0); reshuffle(); }
         if (gridItems().length) { zone = 'grid'; gridIdx = startIndex(lib[chIdx]); }
-      } else if (k === K.ENTER && sideIdx === lib.length) { openPin(); return; }
+      } else if (k === K.DOWN) { zone = 'tab'; focus(); return; }
+      else if (k === K.ENTER && sideIdx === lib.length) { openPin(); return; }
       showChannel(sideIdx);
-    } else if (zone === 'grid') {
+    } else if (zone === 'grid') {                        // đường màn chơi: ◀ ▶ đi theo bài, ▲ / Back về bản đồ đảo
       n = gridItems().length;
-      if (k === K.LEFT) { if (gridIdx % COLS === 0) { zone = 'side'; sideIdx = chIdx; } else gridIdx--; }
-      else if (k === K.RIGHT && gridIdx % COLS < COLS - 1 && gridIdx + 1 < n) gridIdx++;
-      else if (k === K.UP && gridIdx >= COLS) gridIdx -= COLS;
-      else if (k === K.DOWN && Math.floor(gridIdx / COLS) < Math.floor((n - 1) / COLS)) gridIdx = Math.min(gridIdx + COLS, n - 1);
+      if (k === K.LEFT && gridIdx > 0) gridIdx--;
+      else if (k === K.RIGHT && gridIdx + 1 < n) gridIdx++;
+      else if (k === K.UP || k === K.LEFT || BACK.indexOf(k) >= 0) { zone = 'side'; sideIdx = chIdx; }
       else if (k === K.DOWN) { zone = 'tab'; focus(); return; }
       else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {
         if (isLocked(lib[chIdx], gridIdx)) { toast('Hãy xem bài trước nhé! 🔒'); return; }
         play(lib[chIdx].videos, gridIdx); return;
       }
-      else if (BACK.indexOf(k) >= 0) { zone = 'side'; sideIdx = chIdx; }
     }
     focus();
   }
@@ -1702,13 +1756,14 @@
     else if (zone === 'alv') alvKey(k);
     else if (zone === 'albtn') {
       if (k === K.ENTER) goTab('fd');   // Album theo ngày đã thay bằng Bảng tin lướt liền các ngày
-      else if (k === K.DOWN || k === K.RIGHT) { zone = 'rmbtn'; focus(); }
+      else if (k === K.RIGHT) { zone = 'rmbtn'; focus(); }
+      else if (k === K.DOWN) { zone = 'side'; sideIdx = chIdx < 0 ? 0 : chIdx; focus(); }
       else if (BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); }
     }
     else if (zone === 'rmbtn') {
       if (k === K.ENTER) showRoad('side');
-      else if (k === K.UP) { zone = 'albtn'; focus(); }
-      else if (k === K.DOWN || k === K.RIGHT) { zone = 'side'; sideIdx = 0; focus(); }
+      else if (k === K.LEFT) { zone = 'albtn'; focus(); }
+      else if (k === K.DOWN) { zone = 'side'; sideIdx = chIdx < 0 ? 0 : chIdx; focus(); }
       else if (BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); }
     }
     else if (zone === 'end') endKey(k);

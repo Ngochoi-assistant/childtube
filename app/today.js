@@ -15,6 +15,20 @@ const Today = {
     v.innerHTML = k ? this.kidHtml(this.d[key]) : this.familyHtml(this.ov);
   },
   hello() { const h = new Date().getHours(); return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; },
+  // Đầu trang kiểu "Hi, Champ! 👋 / Ready to learn…": lời chào nhỏ, tiêu đề lớn, ảnh đại diện bé bên phải
+  helloHtml(name, emoji, fam) {
+    return `<div class="td-hello"><div><div class="td-hello-s">${this.hello()}, bố mẹ 👋</div><h1>${fam ? "Hôm nay của " + name : "Hôm nay " + name + " thế nào?"}</h1></div><img class="td-hello-art" src="art/mascot.webp" alt=""></div>`;
+  },
+  // Thẻ tím "Mục tiêu tuần": số bài đã học / mục tiêu + thanh tiến độ
+  goalHtml(done, target, streak) {
+    const pct = target ? Math.min(100, Math.round((done / target) * 100)) : 0;
+    return `<div class="td-goal tap" data-a="T-learn"><div class="td-goal-i"><b>Mục tiêu tuần</b><span>${done >= target && target ? "Tuyệt vời, đã đạt mục tiêu!" : streak ? "Giữ vững nhé, đang rất tốt." : "Cùng bé học bài đầu tiên nào."}</span>
+      <div class="td-goal-bar"><i style="width:${pct}%"></i></div><small>${done} / ${target} bài</small></div><img class="td-goal-art" src="art/star.webp" alt=""></div>`;
+  },
+  // Ô số liệu pastel 2×2: [kiểu màu, biểu tượng, nhãn, số lớn, ghi chú, data-a]
+  statsHtml(list) {
+    return `<div class="td-stats">${list.map(([c, ic, lb, val, sub, act]) => `<div class="td-stat s-${c}${act ? " tap" : ""}"${act ? ` data-a="${act}"` : ""}><span class="td-stat-ic">${ic}</span><div><span class="td-stat-l">${lb}</span><b>${val}</b><span class="td-stat-s">${sub}</span></div></div>`).join("")}</div>`;
+  },
   alertHtml() {
     const a = this.ov.approvals;
     if (!a.total) return '';
@@ -28,7 +42,7 @@ const Today = {
     const ask = todayMood
       ? `<div class="card td-ask done"><div class="td-askh"><span class="td-big">${moodIcon[todayMood] || '📝'}</span><div><b>Hôm nay ${name} ${esc(todayMood)}</b><div class="m">Đã ghi lại. Muốn kể thêm chuyện gì?</div></div></div>
          <button class="btn small soft" data-a="P-check" data-id="${d.child.id}">+ Thêm chi tiết · ảnh</button></div>`
-      : `<div class="card td-ask"><b>Hôm nay ${name} thế nào?</b><div class="m">Chạm 1 lần là lưu.</div>
+      : `<div class="card td-ask"><b>Cảm xúc của ${name} hôm nay</b><div class="m">Chạm 1 lần là lưu.</div>
          <div class="td-moods">${this.MOODS.map(([k, i]) => `<button data-a="T-mood" data-v="${k}" aria-label="${k}">${i}</button>`).join('')}</div>
          <button class="btn link" data-a="P-check" data-id="${d.child.id}">+ Thêm chi tiết · ảnh</button></div>`;
     const days = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -45,12 +59,15 @@ const Today = {
           <div class="m">${esc(d.next.emoji || '📘')} ${esc(d.next.group)} · ${esc(d.next.chapter)}${d.next.minutes ? ' · ~' + d.next.minutes + ' phút' : ''}</div></div><span class="chev">›</span></div>`
       : `<div class="card"><div class="empty">Chưa có giáo trình nào cho ${name}. <button class="btn small" data-a="T-add">＋ Thêm</button></div></div>`;
     return `${pageHead('', '')}${this.alertHtml()}
-      <div class="td-hi"><b>${this.hello()} 👋</b><span class="m">Đây là ngày của ${name}</span></div>
+      ${this.helloHtml(name, d.child.emoji)}
+      ${this.goalHtml(d.lessons_week.done, d.lessons_week.target, d.streak)}
       ${ask}
-      <div class="td-grid">
-        <div class="card td-ring tap" data-a="V-go" data-v="history">${ch.ring(used, lim || Math.max(used, 60), 'var(--ok)', used + '′', lim ? '/ ' + lim + ' phút' : 'phút')}<b>Giờ xem TV hôm nay</b><span class="m">${lim ? (lim > used ? 'còn ' + (lim - used) + ' phút' : 'đã hết giờ') : 'không giới hạn'}</span></div>
-        <div class="card td-ring tap" data-a="T-learn">${ch.ring(d.lessons_week.done, d.lessons_week.target, 'var(--blue)', d.lessons_week.done + '/' + d.lessons_week.target, 'bài tuần này')}<b>Học đều đặn</b><span class="m">${d.streak ? '🔥 ' + d.streak + ' ngày liên tiếp' : 'Bắt đầu chuỗi ngày học hôm nay'}</span></div>
-      </div>
+      ${this.statsHtml([
+        ["tv", "📺", "Xem TV", used + "′", lim ? (lim > used ? "còn " + (lim - used) + " phút" : "đã hết giờ") : "không giới hạn", "V-go\" data-v=\"history"],
+        ["learn", "📚", "Bài tuần này", d.lessons_week.done + "/" + d.lessons_week.target, d.streak ? "🔥 " + d.streak + " ngày liền" : "bắt đầu hôm nay", "T-learn"],
+        ["streak", "🔥", "Chuỗi ngày", String(d.streak || 0), d.streak ? "ngày liên tiếp" : "chưa có", "T-learn"],
+        ["skill", "⭐", "Năng lực", String(sk.evidence || 0), "bằng chứng", "T-skills"]])}
+      ${artTiles([["learn", "Bài học", "T-learn"], ["astro", "Lộ trình", "T-road"], ["trophy", "Năng lực", "T-skills"], ["buddy", "Nhật ký", "V-go\" data-v=\"feed"]])}
       ${typeof Watch !== 'undefined' ? Watch.card(d.child.id) : ''}
       <h2>Lộ trình học của ${name}<button class="btn link" data-a="T-road">Dài hạn ›</button></h2>${this.pathHtml(d)}
       <h2>Bài tiếp theo</h2>${next}
@@ -88,9 +105,12 @@ const Today = {
       <div class="info"><div class="t">${esc(c.name)}</div><div class="m">${c.last_checkin ? (Object.fromEntries(this.MOODS)[c.last_checkin.mood] || '📝') + ' ' + (c.last_checkin.interests || []).slice(0, 2).map(esc).join(', ') : 'Chưa ghi hôm nay'}</div></div><span class="chev">›</span></div>`).join('');
     const used = Math.round(o.watch.today / 60);
     return `${pageHead('', '')}${this.alertHtml()}
-      <div class="td-hi"><b>${this.hello()} 👋</b><span class="m">${esc(o.family || '')} · cả nhà</span></div>
-      <div class="td-grid"><div class="card td-ring">${ch.ring(used, o.limit || Math.max(used, 60), 'var(--ok)', used + '′', o.limit ? '/ ' + o.limit + ' phút' : 'phút')}<b>Cả nhà xem TV hôm nay</b><span class="m">tuần này ${Math.round(o.watch.week / 60)} phút</span></div>
-        <div class="card td-ring tap" data-a="V-go" data-v="review">${ch.ring(o.approvals.total ? 1 : 0, 1, 'var(--brand)', String(o.approvals.total), 'việc chờ bạn')}<b>Cần bạn</b><span class="m">${o.approvals.total ? 'chạm để xem' : 'đã xong hết 🎉'}</span></div></div>
+      ${this.helloHtml(esc(o.family || "cả nhà"), "👨‍👩‍👧", true)}
+      ${this.statsHtml([
+        ["tv", "📺", "Xem TV", used + "′", o.limit ? "/ " + o.limit + " phút hôm nay" : "hôm nay", ""],
+        ["learn", "🗓️", "Tuần này", Math.round(o.watch.week / 60) + "′", "phút xem TV", ""],
+        ["need", "✋", "Cần bạn", String(o.approvals.total), o.approvals.total ? "chạm để xem" : "đã xong hết 🎉", "V-go\" data-v=\"review"],
+        ["skill", "🧒", "Các bé", String(o.children.length), "hồ sơ", "V-kidpick"]])}
       <h2>Các bé</h2>${cards || '<div class="card"><div class="empty">Chưa có hồ sơ bé.</div></div>'}`;
   },
 };

@@ -1,6 +1,6 @@
 // Service worker tối giản: cho phép cài app ra màn hình chính và mở nhanh khi mạng chậm.
-const CACHE = 'childtube-v59';
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'wizard.js', 'library.js', 'library.css', 'ai-chat.js', 'family.js', 'portal.js', 'v2.css', 'duo.css', 'charts.js', 'shell.js', 'today.js', 'learn.js', 'upload.js', 'feeling.js', 'feed.js', 'journey.js', 'familyhub.js', 'chat.js', 'watch.js', 'lunar.js', 'events.js', 'remind.js', '../config.js', '../ct-client.js', 'icon-192.png', 'logo.svg'];
+const CACHE = 'childtube-v60';
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'wizard.js', 'library.js', 'library.css', 'ai-chat.js', 'family.js', 'portal.js', 'v2.css', 'clay.css', 'charts.js', 'shell.js', 'today.js', 'learn.js', 'upload.js', 'feeling.js', 'feed.js', 'journey.js', 'familyhub.js', 'chat.js', 'watch.js', 'lunar.js', 'events.js', 'remind.js', '../config.js', '../ct-client.js', 'icon-192.png', 'art/mascot.webp', 'art/star.webp', 'art/astro.webp', 'art/learn.webp', 'art/trophy.webp', 'art/buddy.webp', 'logo.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -1,0 +1,198 @@
+/* ChildTube TV — giao diện "Thế giới khám phá" (2026-12), cùng hệ thiết kế với app điện thoại:
+   nền lavender sáng, thẻ trắng bo tròn bóng mềm, tím Violet làm màu chọn, hình nhân vật 3D clay (../app/art).
+   Màn "Khám phá" là trò chơi: bản đồ các hòn đảo (mỗi đảo = một giáo trình / kênh / playlist), nhân vật nhảy
+   theo đảo đang chọn; vào đảo là đường màn chơi — mỗi bài một ô, học xong được ngôi sao.
+   Nạp sau tv.css. Viết cho Chromium 76 (Tizen 6): không flex gap, aspect-ratio, inset, backdrop-filter. */
+
+:root {
+  --bg: #F4F0FF; --panel: #FFFFFF; --panel-2: #EFE9FF; --panel-3: #E2D8FF; --line: #EEEDF5;
+  --text: #232336; --text-2: #77778C; --text-3: #A3A2B8;
+  --focus: #8055F5; --on-focus: #FFFFFF; --shadow: rgba(64, 44, 140, .25); --modal: #FFFFFF;
+  --violet: #8055F5; --violet-deep: #6842DC; --violet-soft: #A68AF9; --lavender: #E8E0FF;
+  --sun: #FFD166; --pink: #FF8CBD; --sky: #73C9F5; --mint: #7DDDC1; --peach: #FFB77B; --aqua: #65D8D1;
+  --gr-violet: linear-gradient(140deg, #A68AF9 0%, #8055F5 55%, #6842DC 100%);
+  --sh: 0 .5vw 1.6vw rgba(64, 44, 140, .16);
+  --sh-clay: inset 0 -.25vw 0 rgba(0, 0, 0, .08), inset 0 .15vw 0 rgba(255, 255, 255, .5), 0 .6vw 1.4vw rgba(64, 44, 140, .22);
+}
+body { font-family: Nunito, 'Baloo 2', 'Segoe UI', Roboto, sans-serif; background: #F4F0FF; background: linear-gradient(180deg, #EDE6FF 0%, #F8F7FC 60%, #FFF6EA 100%); }
+h1, h2, .logo, #ch-title { font-family: 'Baloo 2', Nunito, sans-serif; }
+.logo { color: var(--text); }
+body.playing { background: #000; }
+
+/* Nút dùng chung: viên thuốc trắng, chọn = tím */
+.obtn, .ebtn, .pbtn, .key, .tb { background: #fff; color: var(--text); box-shadow: var(--sh); }
+.obtn.main { background: var(--gr-violet); color: #fff; }
+.obtn.focus, .ebtn.focus, .pbtn.focus, .key.focus, .tb.focus { background: var(--gr-violet); color: #fff; box-shadow: 0 .6vw 1.4vw rgba(104, 66, 220, .45); }
+.modal { background: rgba(35, 35, 54, .45); }
+.box { box-shadow: 0 1vw 3vw rgba(64, 44, 140, .3); border: 0; }
+#toast { background: var(--violet-deep); color: #fff; }
+.screen { background: linear-gradient(180deg, #EDE6FF 0%, #F8F7FC 100%); }
+
+/* Thanh dưới */
+#tabbar { background: rgba(255, 255, 255, .96); box-shadow: 0 -.4vw 1.6vw rgba(64, 44, 140, .12); border-top: 0; }
+.tb { box-shadow: none; background: none; color: var(--text-2); border-radius: 2vw; }
+.tb.on { background: var(--panel-2); color: var(--violet-deep); }
+
+/* ================= Khám phá: bản đồ đảo + đường màn chơi ================= */
+#home { -webkit-flex-direction: column; flex-direction: column; position: relative; }
+#side { width: 100%; height: auto; margin: 0; padding: 1.4vw 2.6vw 0; background: none; border: 0; border-radius: 0; display: block; -webkit-flex-shrink: 0; flex-shrink: 0; }
+#side .logo { display: inline-block; vertical-align: middle; margin: 0 1.6vw 0 0; }
+#al-btn, #rm-btn { display: inline-block; vertical-align: middle; margin: 0 .8vw 0 0; padding: .6vw 1.4vw; border-radius: 2vw; background: #fff; box-shadow: var(--sh); font-size: 1.1vw; font-weight: 800; color: var(--text); }
+#al-btn span, #rm-btn span { font-size: 1.3vw; margin-right: .5vw; }
+#al-btn.focus, #rm-btn.focus { background: var(--gr-violet); color: #fff; -webkit-transform: scale(1.06); transform: scale(1.06); }
+
+#wd-hi { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin: 1.2vw 0 0; }
+#wd-hi img { width: 4.6vw; height: 4.6vw; border-radius: 1.4vw; margin-right: 1.1vw; box-shadow: var(--sh-clay); border: .25vw solid #fff; }
+#wd-hi b { display: block; font-family: 'Baloo 2', Nunito, sans-serif; font-size: 2.1vw; font-weight: 700; line-height: 1.1; }
+#wd-hi span { display: block; font-size: 1vw; color: var(--text-2); font-weight: 700; margin-top: .2vw; }
+
+/* Dải đảo: cuộn ngang, đảo xếp lượn sóng trên một con đường chấm */
+#channels { height: 21vw; overflow: hidden; padding: 0; margin: .4vw -2.6vw 0; position: relative; }
+#isles { position: relative; white-space: nowrap; padding: 3.6vw 2.6vw 0; height: 100%; }
+#isles:before { content: ''; position: absolute; left: 0; right: -200vw; top: 10.4vw; border-top: .35vw dashed rgba(128, 85, 245, .28); }
+.ch.isle { display: inline-block; vertical-align: top; white-space: normal; width: 12.4vw; margin: 0 1.1vw; padding: 0; background: none; border-radius: 0; text-align: center; position: relative;
+  transition: transform .18s; }
+.ch.isle:nth-child(even) { margin-top: 2.2vw; }
+.isle-pic { position: relative; width: 10.4vw; height: 10.4vw; margin: 0 auto; border-radius: 2.6vw; overflow: hidden; border: .35vw solid #fff; box-shadow: var(--sh-clay); background: var(--lavender); }
+.ch.isle img, .ch.isle .emo, .ch.isle .lock { width: auto; height: auto; margin: 0; background: none; border-radius: 0; }
+.isle-pic > img { display: block; width: 100% !important; height: 100% !important; object-fit: cover; }
+.isle-badge { position: absolute; right: .4vw; bottom: .4vw; width: 3vw !important; height: 3vw !important; border-radius: 50% !important; background: #fff !important; border: .2vw solid #fff;
+  font-size: 1.6vw; line-height: 2.6vw; text-align: center; object-fit: cover; box-shadow: 0 .3vw .6vw rgba(0, 0, 0, .15); }
+.ch.isle .name { display: block; margin-top: .7vw; font-size: 1.2vw; font-weight: 800; color: var(--text); line-height: 1.2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.isle-st { display: inline-block; margin-top: .35vw; font-size: .95vw; font-weight: 800; color: var(--violet-deep); background: rgba(255, 255, 255, .85); padding: .15vw .8vw; border-radius: 1vw; }
+.ch.isle.parent .isle-pic { background: #fff; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+.ch.isle.parent .lock { font-size: 3.4vw; }
+.ch.isle.parent .name, .ch.isle.parent .isle-st { color: var(--text-3); }
+/* màu nền ô theo đảo (hiện khi ảnh chưa tải) */
+.t-lav .isle-pic { background: #E8E0FF; } .t-mint .isle-pic { background: #DDF6EE; } .t-sun .isle-pic { background: #FFF1CC; }
+.t-pink .isle-pic { background: #FFE1EE; } .t-sky .isle-pic { background: #DDF1FC; } .t-peach .isle-pic { background: #FFE9D6; }
+.ch.isle.current .isle-pic { border-color: var(--violet-soft); }
+.ch.isle.focus { background: none; color: var(--text); -webkit-transform: translateY(-.6vw) scale(1.12); transform: translateY(-.6vw) scale(1.12); z-index: 2; }
+.ch.isle.focus .isle-pic { border-color: var(--violet); box-shadow: 0 0 0 .3vw rgba(128, 85, 245, .35), 0 1.2vw 2vw rgba(104, 66, 220, .35); }
+.ch.isle.focus .name { color: var(--violet-deep); }
+.ch.isle.focus .isle-st { background: var(--violet); color: #fff; }
+
+/* Nhân vật nhảy theo đảo */
+#hopper { position: absolute; left: 0; top: 0; width: 4.4vw; margin-left: -2.2vw; z-index: 3; transition: transform .35s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
+#hopper img { display: block; width: 4.4vw; height: 4.4vw; border-radius: 50%; border: .3vw solid #fff; box-shadow: 0 .5vw 1vw rgba(64, 44, 140, .35); }
+#hopper img.jump { -webkit-animation: ct-jump .45s ease-out; animation: ct-jump .45s ease-out; }
+@-webkit-keyframes ct-jump { 0% { -webkit-transform: translateY(0); } 40% { -webkit-transform: translateY(-1.6vw) scale(1.08); } 100% { -webkit-transform: translateY(0); } }
+@keyframes ct-jump { 0% { transform: translateY(0); } 40% { transform: translateY(-1.6vw) scale(1.08); } 100% { transform: translateY(0); } }
+
+/* Phần dưới: thẻ thông tin đảo + đường màn chơi */
+#main { padding: 0 2.6vw; min-height: 0; }
+#top { position: absolute; top: 1.2vw; right: 2.6vw; margin: 0; }
+#clock { margin-right: 1.4vw; text-align: right; }
+#clock-time { color: var(--text); font-size: 1.9vw; font-weight: 800; }
+#who { background: #fff; border: 0; box-shadow: var(--sh); color: var(--text); }
+#who-av { background: var(--gr-violet); }
+
+#hero { height: 6.6vw; margin: .2vw 0 0; border: 0; border-radius: 1.8vw; background: #fff; box-shadow: var(--sh); color: var(--text); }
+#hero-text { padding: 0 1.8vw; }
+#hero-kicker { color: var(--violet-deep); font-weight: 800; }
+#hero-kicker i { background: var(--violet); }
+#ch-title { color: var(--text); font-size: 1.9vw; font-weight: 700; line-height: 1.15; }
+#ch-note { color: var(--text-2); }
+#hero-bar { background: var(--lavender); height: .6vw; border-radius: .3vw; }
+#hero-fill { background: var(--gr-violet); }
+#hero-done { color: var(--text-2); font-weight: 800; }
+#hero-pic { display: none; }
+
+#grid { white-space: nowrap; overflow: hidden; padding: 1.8vw 2.6vw 0; margin: 0 -2.6vw; position: relative; }
+#grid:before { content: ''; position: absolute; left: 0; right: -400vw; top: 6.6vw; border-top: .35vw dashed rgba(128, 85, 245, .28); }
+#grid .card { float: none; display: inline-block; vertical-align: top; white-space: normal; width: 13.4vw; margin: 0 1.1vw; position: relative; }
+#grid .card:nth-child(even) { margin-top: 2vw; }
+#grid .thumb { border-radius: 1.6vw; border: .35vw solid #fff; box-shadow: var(--sh-clay); background: var(--lavender); }
+#grid .card .t { color: var(--text); font-weight: 800; font-size: 1.05vw; text-align: center; }
+#grid .num { left: auto; right: auto; top: -.1vw; left: -.1vw; background: var(--gr-violet); color: #fff; font-weight: 900; border-radius: 0 0 1vw 0; padding: .25vw .8vw; font-size: .95vw; }
+#grid .tick { background: #FFD166; color: #fff; border-radius: 50%; width: 2.6vw; height: 2.6vw; line-height: 2.6vw; text-align: center; font-size: 1.4vw; right: .4vw; top: .4vw; box-shadow: 0 .3vw .6vw rgba(160, 100, 0, .35); }
+#grid .card.done .thumb { border-color: #FFE3A3; }
+#grid .card.focus { -webkit-transform: translateY(-.6vw) scale(1.12); transform: translateY(-.6vw) scale(1.12); }
+#grid .card.focus .thumb { box-shadow: 0 0 0 .3vw rgba(128, 85, 245, .35), 0 1.2vw 2vw rgba(104, 66, 220, .35); border-color: var(--violet); }
+#grid .card.focus .t { color: var(--violet-deep); }
+#grid .play { background: var(--gr-violet); }
+#grid.dim .card { opacity: .6; }
+#grid.dim .card.focus { opacity: 1; }
+#empty { color: var(--text-2); }
+
+/* ================= Các màn khác: nền sáng, chữ đậm ================= */
+#ov, #rm, #al, #fd { color: var(--text); }
+#loading, #pair { background: linear-gradient(180deg, #EDE6FF 0%, #F8F7FC 100%); }
+#pair-row, #pair-code { background: #fff; box-shadow: var(--sh); border: 0; }
+
+/* Cân lại chiều cao để cả bản đồ đảo, thẻ thông tin và đường màn chơi nằm gọn trên thanh dưới */
+#wd-hi { margin-top: .9vw; }
+#wd-hi img { width: 3.8vw; height: 3.8vw; }
+#wd-hi b { font-size: 1.8vw; }
+#channels { height: 18.6vw; margin-top: 0; }
+#isles { padding-top: 3.4vw; }
+#isles:before { top: 8.6vw; }
+.isle-pic { width: 8.8vw; height: 8.8vw; border-radius: 2.2vw; }
+.ch.isle { width: 11vw; margin: 0 1vw; }
+.ch.isle:nth-child(even) { margin-top: 1.6vw; }
+.ch.isle .name { font-size: 1.1vw; margin-top: .5vw; }
+.isle-st { font-size: .85vw; margin-top: .2vw; }
+#hopper, #hopper img { width: 3.6vw; height: 3.6vw; }
+#hopper { margin-left: -1.8vw; }
+#hero { height: 4.6vw; margin-top: .3vw; }
+#hero-kicker { font-size: .8vw; margin-bottom: .1vw; }
+#ch-title { font-size: 1.5vw; }
+#ch-note { display: none; }
+#hero-text { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+#hero-kicker { -webkit-order: 2; order: 2; margin-left: 1.2vw; }
+#ch-title { -webkit-order: 1; order: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+#hero-prog { -webkit-order: 3; order: 3; margin: 0 0 0 auto; }
+#grid { padding-top: 1.4vw; }
+#grid:before { top: 4.9vw; }
+#grid .card { width: 12vw; margin: 0 1vw; }
+#grid .card:nth-child(even) { margin-top: 1.4vw; }
+
+/* ===== Nổi lên: đảo và bài "bật" lên lần lượt mỗi khi hiện ===== */
+@-webkit-keyframes ct-pop { 0% { opacity: 0; -webkit-transform: translateY(2vw) scale(.6); } 70% { opacity: 1; -webkit-transform: translateY(-.4vw) scale(1.06); } 100% { -webkit-transform: none; } }
+@keyframes ct-pop { 0% { opacity: 0; transform: translateY(2vw) scale(.6); } 70% { opacity: 1; transform: translateY(-.4vw) scale(1.06); } 100% { transform: none; } }
+.ch.isle .isle-pic, #grid .card .thumb { -webkit-animation: ct-pop .5s cubic-bezier(.2, .8, .2, 1) backwards; animation: ct-pop .5s cubic-bezier(.2, .8, .2, 1) backwards; -webkit-animation-delay: inherit; animation-delay: inherit; }
+
+/* Đảo Bất ngờ: hộp quà trên nền gradient tím → hồng */
+.ch.isle.gift .isle-pic { background: linear-gradient(135deg, #A68AF9 0%, #FF8CBD 100%); display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+.gift-ic { font-size: 4.6vw; line-height: 1; }
+.ch.isle.gift .isle-st { color: #C8327A; }
+
+/* Đảo Bất ngờ đang mở: mỗi video là một quả bóng tròn bay lơ lửng ở độ cao khác nhau */
+@-webkit-keyframes ct-float { 50% { -webkit-transform: translateY(-.7vw); } }
+@keyframes ct-float { 50% { transform: translateY(-.7vw); } }
+#grid.bubbles:before { display: none; }
+#grid.bubbles .card { width: 11vw; margin: 0 1.6vw; }
+#grid.bubbles .card:nth-child(3n+2) { margin-top: 2.2vw; }
+#grid.bubbles .card:nth-child(3n) { margin-top: .6vw; }
+#grid.bubbles .thumb { width: 10.4vw; height: 10.4vw; padding: 0; margin: 0 auto; border-radius: 50%; border-width: .45vw; }
+#grid.bubbles .thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+#grid.bubbles .card:nth-child(6n+1) .thumb { border-color: #FFD166; } #grid.bubbles .card:nth-child(6n+2) .thumb { border-color: #FF8CBD; }
+#grid.bubbles .card:nth-child(6n+3) .thumb { border-color: #73C9F5; } #grid.bubbles .card:nth-child(6n+4) .thumb { border-color: #7DDDC1; }
+#grid.bubbles .card:nth-child(6n+5) .thumb { border-color: #FFB77B; } #grid.bubbles .card:nth-child(6n) .thumb { border-color: #A68AF9; }
+#grid.bubbles .card { -webkit-animation: ct-float 3s ease-in-out infinite; animation: ct-float 3s ease-in-out infinite; }
+#grid.bubbles .card:nth-child(2n) { -webkit-animation-duration: 3.6s; animation-duration: 3.6s; }
+#grid.bubbles .card.focus { -webkit-animation: none; animation: none; }
+#grid.bubbles .card.focus .thumb { border-color: #8055F5; }
+#grid.bubbles .tick { right: .9vw; top: .9vw; }
+
+/* ===== Ô bài & bóng bay: một biểu tượng to, đơn giản, trên nền pastel một màu (không dùng ảnh video nhiều chữ) ===== */
+#grid .thumb img { display: none; }
+#grid .thumb { height: 8.4vw; padding: 0; background: #E8E0FF; position: relative; overflow: hidden; }
+#grid .thumb:after { content: ''; position: absolute; left: 8%; top: 6%; width: 46%; height: 34%; border-radius: 50%; background: rgba(255, 255, 255, .55); -webkit-filter: blur(.4vw); filter: blur(.4vw); }
+#grid .sym { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center;
+  font-size: 4.6vw; line-height: 1; text-shadow: 0 .5vw .8vw rgba(64, 44, 140, .28); z-index: 1; transition: transform .2s; }
+#grid .card:nth-child(6n+1) .thumb { background: linear-gradient(160deg, #FFF1C2 0%, #FFD166 100%); }
+#grid .card:nth-child(6n+2) .thumb { background: linear-gradient(160deg, #FFE0EE 0%, #FF8CBD 100%); }
+#grid .card:nth-child(6n+3) .thumb { background: linear-gradient(160deg, #DDF2FD 0%, #73C9F5 100%); }
+#grid .card:nth-child(6n+4) .thumb { background: linear-gradient(160deg, #DDF7EE 0%, #7DDDC1 100%); }
+#grid .card:nth-child(6n+5) .thumb { background: linear-gradient(160deg, #FFE8D4 0%, #FFB77B 100%); }
+#grid .card:nth-child(6n) .thumb { background: linear-gradient(160deg, #EEE7FF 0%, #A68AF9 100%); }
+#grid .card.focus .sym { -webkit-transform: scale(1.18) rotate(-6deg); transform: scale(1.18) rotate(-6deg); }
+#grid .play { z-index: 2; }
+#grid .card.focus .play { opacity: .92; -webkit-transform: scale(.8); transform: scale(.8); top: auto; bottom: .4vw; left: auto; right: .4vw; margin: 0; }
+#grid .num, #grid .tick, #grid .lock-ic { z-index: 2; }
+#grid .card.locked .sym { -webkit-filter: grayscale(1); filter: grayscale(1); opacity: .5; }
+#grid.bubbles .thumb { height: 10.4vw; }
+#grid.bubbles .sym { font-size: 5.4vw; }
+#grid.bubbles .thumb:after { left: 14%; top: 10%; width: 38%; height: 28%; }
+#grid .card .t { font-size: 1vw; }

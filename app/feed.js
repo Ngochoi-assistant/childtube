@@ -24,21 +24,7 @@ const Feed = {
     const v = $('#view');
     this.sig = this.sigOf(this.list);
     v.innerHTML = this.html(k); v.dataset.feed = this.sig;
-    this.duo();
     if (typeof UpQ !== 'undefined') UpQ.paint();
-  },
-  // iPhone Duo mở ra: xếp bài lần lượt vào trang (trái/phải) đang ngắn hơn để hai trang cân nhau, bài mới vẫn ở trên cùng.
-  // Ảnh chưa tải xong thì tính trước chiều cao ~300px để không dồn hết bài sang một bên.
-  duo() {
-    const side = document.querySelector('.fd-side'), col = document.querySelector('.fd-col');
-    if (!side || !col || !DUO_BOOK.matches) return;
-    const L = document.createElement('div'); L.className = 'fd-colL'; side.appendChild(L);
-    const items = [...col.children].filter((x) => !x.classList.contains('fd-game'));
-    let hl = side.offsetHeight, hr = 0;
-    items.forEach((x) => {
-      const h = x.offsetHeight + [...x.querySelectorAll('.fd-media.n1 img, .fd-media.n1 video')].reduce((a, m) => a + (m.offsetHeight < 60 ? 300 : 0), 0) + 12;
-      if (hl + 1 < hr) { L.appendChild(x); hl += h; } else { hr += h; }
-    });
   },
   // Lưu bảng tin trong máy 2 tiếng (link ảnh/video còn hạn) để mở app là thấy ngay
   cached(key) {
@@ -195,9 +181,6 @@ $('#view').addEventListener('click', async (e) => {
   } catch (err) { toast(err.message, true); }
 });
 // Như Facebook: video tự chạy (không tiếng) khi cuộn tới giữa màn hình, cuộn qua thì dừng
-// Bố cục hai trang của duo.css (giữ đúng điều kiện ở đó); gập/mở máy thì xếp lại bài
-const DUO_BOOK = matchMedia('(min-width: 680px) and (min-height: 540px) and (orientation: landscape)');
-DUO_BOOK.addEventListener && DUO_BOOK.addEventListener('change', () => { if (tab === 'feed' && Feed.list) Feed.paint(curKid()); });
 
 const feedSeen = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => ents.forEach((en) => {
   const v = en.target, tile = v.closest('.fd-vid');

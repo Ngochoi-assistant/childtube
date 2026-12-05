@@ -40,16 +40,15 @@ const Hub = {
     if (!this.sub) {
       const row = (key, icon, title) => `<div class="item tap" data-a="H-open" data-v="${key}"><div class="ic">${icon}</div><div class="info"><div class="t">${title}</div><div class="m">${this.summary(key)}</div></div><span class="chev">›</span></div>`;
       const g = Object.fromEntries(this.GROUPS.map((x) => [x[0], x]));
-      v.innerHTML = `<div class="v-head"><h1>Gia đình</h1><div class="v-subt">Cài một lần rồi quên — mọi cài đặt ở đây</div></div>
+      v.innerHTML = `${artBanner("trophy", "Gia đình của bé", "Cài một lần rồi quên — mọi cài đặt ở đây", "sun")}
         <div class="card hub">${['kids', 'tv', 'members'].map((k) => row(k, g[k][1], g[k][2])).join('')}</div>
         <div class="card hub"><div class="item tap" data-a="H-open" data-v="events"><div class="ic">📅</div><div class="info"><div class="t">Ngày quan trọng</div><div class="m">${Events.summary()}</div></div><span class="chev">›</span></div>
           <div class="item tap" data-a="H-open" data-v="remind"><div class="ic">⏰</div><div class="info"><div class="t">Nhắc hằng ngày</div><div class="m">${Remind.summary()}</div></div><span class="chev">›</span></div></div>
         <div class="card hub">${row('privacy', '🔐', 'Quyền riêng tư')}<div class="item tap" data-a="F-audit"><div class="ic">📜</div><div class="info"><div class="t">Lịch sử hoạt động</div><div class="m">Ai đã làm gì, kể cả lần bị chặn</div></div><span class="chev">›</span></div></div>
         <div class="card hub">${row('account', '🔑', 'Tài khoản')}</div>
         <p class="hint" id="h-ver" style="text-align:center"></p>`;
-      // Số bản app + kích thước màn hình: để biết máy đã nhận bản mới chưa, và màn hình (vd. iPhone Duo mở ra) rộng bao nhiêu
-      const ver = () => { const el = $('#h-ver'); if (!el) return; const two = matchMedia('(min-width: 680px) and (min-height: 540px) and (orientation: landscape)').matches;
-        (window.caches ? caches.keys() : Promise.resolve([])).then((ks) => { const k = ks.find((x) => x.startsWith('childtube-v')); const outer = document.body.classList.contains('duo-o'); el.textContent = `Bản ${k ? k.replace('childtube-', '') : '?'} · màn hình ${innerWidth}×${innerHeight} · ${two ? 'hai trang' : outer ? 'màn ngoài Duo' : 'điện thoại'} · máy ${screen.width}×${screen.height}${window.__sa ? ` · lề ${['t', 'r', 'b', 'l'].map((x) => Math.round(window.__sa[x])).join('/')}` : ''}${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? ' · app' : ' · Safari'}`; }).catch(() => {}); };
+      // Số bản app + kích thước màn hình: để biết máy đã nhận bản mới chưa
+      const ver = () => { const el = $('#h-ver'); if (!el) return; (window.caches ? caches.keys() : Promise.resolve([])).then((ks) => { const k = ks.find((x) => x.startsWith('childtube-v')); el.textContent = `Bản ${k ? k.replace('childtube-', '') : '?'} · màn hình ${innerWidth}×${innerHeight} · ${navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'app' : 'trình duyệt'}`; }); };
       ver(); window.removeEventListener('resize', Hub._ver || ver); Hub._ver = ver; window.addEventListener('resize', ver);
       return;
     }
