@@ -21,9 +21,15 @@ const kidAge = (k) => (k && k.birth ? ageOf(k.birth) : '');
 // Avatar 3D và "thế giới khám phá" của bé (lưu ở children.look = 'avatar:thế giới'); TV dùng để đổi nhân vật và kiểu các lựa chọn nổi lên
 const AVATARS = [['mascot', 'Bé Mèo'], ['astro', 'Phi hành gia'], ['buddy', 'Bạn Cà Tím'], ['learn', 'Sách Thông thái'], ['star', 'Ngôi Sao'], ['trophy', 'Cúp Vàng']];
 const WORLDS = [['candy', '🎈', 'Bóng bay kẹo ngọt'], ['space', '🪐', 'Hành tinh vũ trụ'], ['garden', '🌼', 'Hoa trong vườn'], ['lab', '🧪', 'Bong bóng thí nghiệm'], ['night', '⭐', 'Sao lấp lánh'], ['sport', '⚽', 'Bóng sân chơi']];
-const lookOf = (k) => { const [a, w] = String((k && k.look) || '').split(':'); const i = AVATARS.findIndex((x) => x[0] === a); return i < 0 ? null : { a, w: WORLDS.some((x) => x[0] === w) ? w : WORLDS[i][0] }; };
+// 'photo:<thế giới>' = ảnh thật của bé (children.photo); thiếu ảnh thì coi như Bé Mèo
+const lookOf = (k) => {
+  const [a, w] = String((k && k.look) || '').split(':'), ww = (d) => (WORLDS.some((x) => x[0] === w) ? w : d);
+  if (a === 'photo') return k.photo ? { a, w: ww('candy') } : { a: 'mascot', w: ww('candy') };
+  const i = AVATARS.findIndex((x) => x[0] === a); return i < 0 ? null : { a, w: ww(WORLDS[i][0]) };
+};
+const avSrc = (k, l) => ((l = l || lookOf(k)) && l.a === 'photo' ? k.photo : 'art/' + (l ? l.a : 'mascot') + '.webp');
 // Ảnh đại diện: avatar 3D nếu đã chọn, không thì biểu tượng cũ
-const kidAv = (k, fb) => { const l = lookOf(k); return l ? `<img src="art/${l.a}.webp" alt="">` : esc((k && k.emoji) || fb || '🧒'); };
+const kidAv = (k, fb) => { const l = lookOf(k); return l ? `<img src="${avSrc(k, l)}" alt="">` : esc((k && k.emoji) || fb || '🧒'); };
 function setKid(id) { V.child = id; try { localStorage.setItem('ct-child', id); } catch (e) { /* bỏ qua */ } render(); }
 
 // Thanh chọn bé + chuông

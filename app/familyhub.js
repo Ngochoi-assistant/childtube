@@ -41,7 +41,7 @@ const Hub = {
       const row = (key, icon, title) => `<div class="item tap" data-a="H-open" data-v="${key}"><div class="ic">${icon}</div><div class="info"><div class="t">${title}</div><div class="m">${this.summary(key)}</div></div><span class="chev">›</span></div>`;
       const g = Object.fromEntries(this.GROUPS.map((x) => [x[0], x]));
       v.innerHTML = `${artBanner("trophy", "Gia đình của bé", "Cài một lần rồi quên — mọi cài đặt ở đây", "sun")}
-        <div class="card hub">${['kids', 'tv', 'members'].map((k) => row(k, g[k][1], g[k][2])).join('')}</div>
+        <div class="card hub">${['kids', 'tv'].map((k) => row(k, g[k][1], g[k][2])).join('')}${YtTV.row()}${row('members', g.members[1], g.members[2])}</div>
         <div class="card hub"><div class="item tap" data-a="H-open" data-v="events"><div class="ic">📅</div><div class="info"><div class="t">Ngày quan trọng</div><div class="m">${Events.summary()}</div></div><span class="chev">›</span></div>
           <div class="item tap" data-a="H-open" data-v="remind"><div class="ic">⏰</div><div class="info"><div class="t">Nhắc hằng ngày</div><div class="m">${Remind.summary()}</div></div><span class="chev">›</span></div></div>
         <div class="card hub">${row('privacy', '🔐', 'Quyền riêng tư')}<div class="item tap" data-a="F-audit"><div class="ic">📜</div><div class="info"><div class="t">Lịch sử hoạt động</div><div class="m">Ai đã làm gì, kể cả lần bị chặn</div></div><span class="chev">›</span></div></div>

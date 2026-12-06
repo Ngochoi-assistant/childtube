@@ -302,9 +302,31 @@ body.v2 .td-ask, body.v2 .td-ask.done { position: relative; background: var(--ca
 .look-pick button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: var(--r-tile); border: 2px solid transparent;
   background: var(--card, #fff); box-shadow: var(--sh-card); font: 700 12px/1.2 var(--font); color: var(--text); min-height: var(--touch); transition: transform var(--t-fast) var(--ease), border-color var(--t-fast); }
 .look-pick img { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; }
+.look-pick .ph img { border-radius: 50%; border: 3px solid #fff; box-shadow: var(--sh-raise); }
+.look-pick .cam { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; background: var(--violet-50); border: 2px dashed var(--violet); }
 .look-pick button.on { border-color: var(--violet); background: var(--violet-50); transform: translateY(-2px); }
 .world-pick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 4px; }
 .world-pick button { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r-tile); border: 2px solid transparent; background: var(--card, #fff);
   box-shadow: var(--sh-card); font: 700 13px/1.2 var(--font); color: var(--text); text-align: left; min-height: var(--touch); }
 .world-pick .e { font-size: 22px; }
 .world-pick button.on { border-color: var(--violet); background: var(--violet-50); }
+
+/* ---------- YouTube trên TV: sơ đồ 3 bước + tiến trình TV báo về ---------- */
+.yt-flow { display: flex; align-items: stretch; gap: 4px; margin: 10px 0 6px; }
+.yt-flow > div { flex: 1; background: var(--violet-50); border-radius: var(--r-tile); padding: 10px 6px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.yt-flow span { font-size: 26px; line-height: 1.1; }
+.yt-flow b { font: 800 12.5px/1.2 var(--font); color: var(--text); }
+.yt-flow em { font: 600 11px/1.25 var(--font); color: var(--text-2); font-style: normal; }
+.yt-flow > i { align-self: center; color: var(--violet); font-style: normal; font-weight: 900; }
+.yt-steps { margin: 14px 0 6px; display: flex; flex-direction: column; gap: 10px; }
+.yt-step { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-tile); background: var(--card); box-shadow: var(--sh-card); }
+.yt-step b { display: block; font: 800 14px/1.3 var(--font); }
+.yt-step em { display: block; font: 600 12.5px/1.4 var(--font); color: var(--text-2); font-style: normal; margin-top: 2px; }
+.yt-step.wait { opacity: .5; }
+.yt-step.now { outline: 2px solid var(--violet); }
+.yt-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--border); color: #fff; font-weight: 900; font-size: 14px; }
+.yt-step.done .yt-dot { background: var(--mint, #7DDDC1); }
+.yt-step.now .yt-dot { background: var(--violet-50); }
+.yt-dot .spin { width: 16px; height: 16px; border: 3px solid var(--lavender); border-top-color: var(--violet); border-radius: 50%; animation: ytspin .8s linear infinite; display: block; }
+@keyframes ytspin { to { transform: rotate(360deg); } }
+.yt-step em b { display: inline; font: inherit; font-weight: 800; color: var(--text); }

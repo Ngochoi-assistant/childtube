@@ -42,7 +42,7 @@ body.playing { background: #000; }
 #al-btn.focus, #rm-btn.focus { background: var(--gr-violet); color: #fff; -webkit-transform: scale(1.06); transform: scale(1.06); }
 
 #wd-hi { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin: 1.2vw 0 0; }
-#wd-hi img { width: 4.6vw; height: 4.6vw; border-radius: 1.4vw; margin-right: 1.1vw; box-shadow: var(--sh-clay); border: .25vw solid #fff; }
+#wd-hi img { width: 4.6vw; height: 4.6vw; border-radius: 1.4vw; object-fit: cover; margin-right: 1.1vw; box-shadow: var(--sh-clay); border: .25vw solid #fff; }
 #wd-hi b { display: block; font-family: 'Baloo 2', Nunito, sans-serif; font-size: 2.1vw; font-weight: 700; line-height: 1.1; }
 #wd-hi span { display: block; font-size: 1vw; color: var(--text-2); font-weight: 700; margin-top: .2vw; }
 
@@ -74,7 +74,7 @@ body.playing { background: #000; }
 
 /* Nhân vật nhảy theo đảo */
 #hopper { position: absolute; left: 0; top: 0; width: 4.4vw; margin-left: -2.2vw; z-index: 3; transition: transform .35s cubic-bezier(.2, .8, .2, 1); pointer-events: none; }
-#hopper img { display: block; width: 4.4vw; height: 4.4vw; border-radius: 50%; border: .3vw solid #fff; box-shadow: 0 .5vw 1vw rgba(64, 44, 140, .35); }
+#hopper img { display: block; width: 4.4vw; height: 4.4vw; border-radius: 50%; object-fit: cover; background: #fff; border: .3vw solid #fff; box-shadow: 0 .5vw 1vw rgba(64, 44, 140, .35); }
 #hopper img.jump { -webkit-animation: ct-jump .45s ease-out; animation: ct-jump .45s ease-out; }
 @-webkit-keyframes ct-jump { 0% { -webkit-transform: translateY(0); } 40% { -webkit-transform: translateY(-1.6vw) scale(1.08); } 100% { -webkit-transform: translateY(0); } }
 @keyframes ct-jump { 0% { transform: translateY(0); } 40% { transform: translateY(-1.6vw) scale(1.08); } 100% { transform: translateY(0); } }
@@ -268,3 +268,15 @@ body.playing { background: #000; }
 @media (prefers-reduced-motion: reduce) { #deco span, #grid .card, #grid .card .thumb { -webkit-animation: none !important; animation: none !important; } }
 
 .ov-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+
+/* ===== Kết nối YouTube từ điện thoại: màn đếm ngược trước khi mở trang Google ===== */
+#ytgo { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 90; background: rgba(35, 35, 54, .55); display: -webkit-flex; display: flex;
+  -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; }
+#ytgo.hidden { display: none; }
+#ytgo .yt-card { width: 52vw; background: #fff; border-radius: 2vw; padding: 2.6vw 3vw; box-shadow: 0 2vw 4vw rgba(64, 44, 140, .35); color: #232336; }
+#ytgo .yt-ic { font-size: 3.4vw; text-align: center; }
+#ytgo h2 { font-family: 'Baloo 2', Nunito, sans-serif; font-size: 2.4vw; text-align: center; margin: .6vw 0 1.4vw; color: #6842DC; }
+#ytgo ol { margin: 0; padding-left: 2vw; font-size: 1.35vw; line-height: 1.5; }
+#ytgo li { margin-bottom: .7vw; }
+#ytgo .yt-n { margin-top: 1.4vw; text-align: center; font-size: 1.2vw; color: #77778C; font-weight: 700; }
+#ytgo .yt-n b { color: #8055F5; font-size: 1.8vw; }

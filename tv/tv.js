@@ -240,21 +240,25 @@
         '<span class="name">' + esc(g.title) + '</span><span class="isle-st">' + (g.surprise ? '🎲 mỗi lần một khác' : g.numbered ? '⭐ ' + d + '/' + n + ' bài' : '▶ ' + n + ' video') + '</span></div>';
     });
     html += '<div class="ch isle parent" data-i="' + lib.length + '"><div class="isle-pic"><span class="lock">🔒</span></div><span class="name">Bố mẹ</span><span class="isle-st">cần mã PIN</span></div>';
-    $('#channels').innerHTML = '<div id="isles">' + html + '<div id="hopper"><img src="../app/art/' + myLook().a + '.webp" alt=""></div></div>';
+    $('#channels').innerHTML = '<div id="isles">' + html + '<div id="hopper"><img src="' + myLook().src + '" alt=""></div></div>';
   }
   // Avatar + thế giới của bé (app: Hồ sơ bé). TV gán cho một bé → bé đó; TV cả nhà có đúng một bé → bé đó; còn lại dùng mặc định.
   var LOOK_A = ['mascot', 'astro', 'buddy', 'learn', 'star', 'trophy'], LOOK_W = ['candy', 'space', 'garden', 'lab', 'night', 'sport'];
   var DECO = { candy: ['🍭', '🎈', '🍬', '💖', '🎀', '🍓'], space: ['⭐', '🪐', '🌙', '✨', '🚀', '🌟'], garden: ['🌼', '🍃', '🐞', '🌷', '🦋', '🍀'],
     lab: ['🧪', '💡', '✨', '🔬', '🧲', '💧'], night: ['⭐', '✨', '🌙', '🌟', '💫', '✨'], sport: ['⚽', '🏀', '🎾', '🏅', '⚾', '🏆'] };
   function myKid() { var ks = (ov && ov.kids) || []; return me || (ks.length === 1 ? ks[0] : null); }
-  function myLook() {
-    var k = myKid(), p = String((k && k.look) || '').split(':'), i = LOOK_A.indexOf(p[0]);
-    if (i < 0) return { a: 'mascot', w: '', k: k };
-    return { a: p[0], w: LOOK_W.indexOf(p[1]) >= 0 ? p[1] : LOOK_W[i], k: k };
+  // src: ảnh nhân vật 3D, hoặc ảnh thật của bé (look = 'photo:<thế giới>', ảnh nằm trong children.photo)
+  function lookOf(k) {
+    var p = String((k && k.look) || '').split(':'), i = LOOK_A.indexOf(p[0]), w = LOOK_W.indexOf(p[1]) >= 0 ? p[1] : '';
+    if (p[0] === 'photo' && k.photo) return { a: 'photo', w: w || 'candy', src: k.photo, k: k };
+    if (p[0] === 'photo') return { a: 'mascot', w: w || 'candy', src: '../app/art/mascot.webp', k: k };
+    if (i < 0) return { a: 'mascot', w: '', src: '../app/art/mascot.webp', k: k };
+    return { a: p[0], w: w || LOOK_W[i], src: '../app/art/' + p[0] + '.webp', k: k };
   }
+  function myLook() { return lookOf(myKid()); }
   var lookKey = '';
   function applyLook() {
-    var l = myLook(), key = l.a + ':' + l.w + ':' + (l.k ? l.k.name : '');
+    var l = myLook(), key = l.a + ':' + l.w + ':' + (l.k ? l.k.name : '') + ':' + l.src.length + l.src.slice(-24);
     if (key === lookKey) return;
     lookKey = key;
     var home = $('#home'), d = $('#deco');
@@ -262,9 +266,9 @@
     if (!d) { d = document.createElement('div'); d.id = 'deco'; home.insertBefore(d, home.firstChild); }
     d.innerHTML = l.w ? '<span>' + DECO[l.w].join('</span><span>') + '</span>' : '';
     var hi = $('#wd-hi');
-    hi.querySelector('img').src = '../app/art/' + l.a + '.webp';
+    hi.querySelector('img').src = l.src;
     hi.querySelector('b').textContent = 'Chào ' + (l.k ? l.k.name : 'bé') + '! Hôm nay mình khám phá gì nào?';
-    var h = $('#hopper img'); if (h) h.src = '../app/art/' + l.a + '.webp';
+    var h = $('#hopper img'); if (h) h.src = l.src;
     if (zone === 'side' || zone === 'grid') renderGrid();
   }
   // Nhân vật nhảy tới đảo đang chọn (chỉ đổi transform để TV chạy mượt)
@@ -576,7 +580,7 @@
     $('#ov-kids').className = 'n' + Math.min(kids.length, 3);
     $('#ov-kids').innerHTML = kids.length ? kids.slice(0, 3).map(function (k, i) {
       return '<div class="ov-kid">' +
-        '<div class="ov-kh"><span class="ov-av">' + (LOOK_A.indexOf(String(k.look || '').split(':')[0]) >= 0 ? '<img src="../app/art/' + String(k.look).split(':')[0] + '.webp" alt="">' : esc(k.emoji || '🧒')) + '</span><div><h2>' + esc(k.name) + '</h2><div class="ov-sub">' + (k.age != null ? k.age + ' tuổi · ' : '') +
+        '<div class="ov-kh"><span class="ov-av">' + (k.look ? '<img src="' + lookOf(k).src + '" alt="">' : esc(k.emoji || '🧒')) + '</span><div><h2>' + esc(k.name) + '</h2><div class="ov-sub">' + (k.age != null ? k.age + ' tuổi · ' : '') +
           ((k.paths || []).length ? 'đang học ' + k.paths.length + ' giáo trình' : 'chưa có giáo trình') + (k.streak ? ' · 🔥 ' + k.streak + ' ngày liên tiếp' : '') + '</div></div></div>' +
         roadNotice(k) + kidActs(k, i) + '</div>';
     }).join('') : familyCard();
@@ -1744,9 +1748,9 @@
     }
     if (act === 'ytlogin') {
       // Mở trang đăng nhập Google ngay trong app TV. Đăng nhập xong YouTube hiện trang chủ → bấm Home, mở lại ChildTube: trình phát dùng tài khoản đó.
-      try { localStorage.setItem('ct-yt', '1'); } catch (e) { /* bỏ qua */ }
-      $('#parent-msg').textContent = 'Đăng nhập tài khoản YouTube Premium. Xong thì bấm Home trên remote rồi mở lại ChildTube.';
-      setTimeout(function () { location.href = 'https://accounts.google.com/ServiceLogin?service=youtube&passive=true&continue=' + encodeURIComponent('https://www.youtube.com/'); }, 2500);
+      try { localStorage.setItem('ct-yt', '1'); localStorage.setItem('ct-yt-wait', String(Date.now())); } catch (e) { /* bỏ qua */ }
+      $('#parent-msg').textContent = 'Dễ hơn: trong app ChildTube trên điện thoại → Gia đình → YouTube trên TV. Đang mở trang Google… xong bấm ↩ trên remote.';
+      setTimeout(function () { location.href = ytGoogle(''); }, 3500);
       return;
     }
     if (act === 'exit') {
@@ -1845,6 +1849,69 @@
     }
   });
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  // ---------- Kết nối YouTube từ điện thoại ----------
+  // Bố mẹ bấm "Kết nối YouTube cho TV" trong app → TV (hỏi 6 giây/lần) hiện màn đếm ngược rồi tự mở trang đăng nhập Google,
+  // điền sẵn email; Google gửi thông báo "Có phải bạn?" tới điện thoại để xác nhận. Xong bấm ↩ trên remote là về ChildTube.
+  var ytBusy = false, ytTimer = null;
+  function ytAck(s) { return rpc('ct_tv_yt_ack', { p_device: device.id, p_secret: device.secret, p_state: s }).catch(function () { /* mạng chậm */ }); }
+  function ytGoogle(email) {
+    return 'https://accounts.google.com/ServiceLogin?service=youtube&passive=true' + (email ? '&Email=' + encodeURIComponent(email) : '') +
+      '&continue=' + encodeURIComponent('https://www.youtube.com/');
+  }
+  function ytShow(html) {
+    var o = $('#ytgo');
+    if (!o) { o = document.createElement('div'); o.id = 'ytgo'; document.body.appendChild(o); }
+    o.innerHTML = html; o.className = '';
+  }
+  function ytHide() { var o = $('#ytgo'); if (o) o.className = 'hidden'; ytBusy = false; clearInterval(ytTimer); }
+  function ytLoginNow(email) {
+    if (ytBusy) return;
+    ytBusy = true;
+    var n = 5;
+    var paint = function () {
+      ytShow('<div class="yt-card"><div class="yt-ic">📱 ➜ 📺</div><h2>Bố mẹ đang kết nối YouTube</h2>' +
+        '<ol><li><b>TV</b> mở trang đăng nhập Google' + (email ? ' cho <b>' + esc(email) + '</b>' : '') + '</li>' +
+        '<li><b>Điện thoại</b> hiện thông báo của Google <i>"Có phải bạn đang đăng nhập?"</i> → chọn <b>Có</b></li>' +
+        '<li>Xong thì bấm <b>↩ Quay lại</b> trên remote để về ChildTube</li></ol>' +
+        '<div class="yt-n">Mở sau <b>' + n + '</b> giây · bấm ↩ để huỷ</div></div>');
+    };
+    paint();
+    ytTimer = setInterval(function () {
+      n--;
+      if (n > 0) return paint();
+      clearInterval(ytTimer);
+      try { localStorage.setItem('ct-yt', '1'); localStorage.setItem('ct-yt-wait', String(Date.now())); } catch (e) { /* bỏ qua */ }
+      ytAck('opening').then(function () { location.href = ytGoogle(email); });
+    }, 1000);
+  }
+  function ytOffNow() {
+    try { localStorage.removeItem('ct-yt'); localStorage.removeItem('ct-yt-wait'); } catch (e) { /* bỏ qua */ }
+    ytAck('off').then(function () { toast('Đã tắt YouTube Premium trên TV này'); setTimeout(function () { location.reload(); }, 1200); });
+  }
+  // Đang hiện màn đếm ngược: ↩ để huỷ (bắt trước mọi phím khác)
+  document.addEventListener('keydown', function (e) {
+    if (!ytBusy) return;
+    var k = e.keyCode;
+    e.preventDefault(); e.stopPropagation();
+    if (BACK.indexOf(k) >= 0) { ytHide(); ytAck('cancel'); toast('Đã huỷ kết nối YouTube'); }
+  }, true);
+  function ytPoll() {
+    if (!device || !device.secret || ytBusy || zone === 'player' || zone === 'pair' || zone === 'loading') return;
+    rpc('ct_tv_cmd', { p_device: device.id, p_secret: device.secret }).then(function (r) {
+      var y = r && r.yt;
+      if (!y || ytBusy) return;
+      if (y.action === 'off') ytOffNow(); else ytLoginNow(y.email);
+    }).catch(function () { /* mạng chậm: lần sau */ });
+  }
+  setInterval(ytPoll, 6000);
+  // Vừa đăng nhập xong, quay lại ChildTube: báo cho điện thoại biết
+  (function () {
+    var w = 0; try { w = +localStorage.getItem('ct-yt-wait') || 0; } catch (e) { /* bỏ qua */ }
+    if (!w) return;
+    try { localStorage.removeItem('ct-yt-wait'); } catch (e) { /* bỏ qua */ }
+    if (Date.now() - w < 30 * 60000) { ytAck('back'); setTimeout(function () { toast('Đã kết nối YouTube ✓ Video sẽ phát bằng tài khoản vừa đăng nhập'); }, 1500); }
+  })();
 
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem('ct-lib')); } catch (e) { cached = null; }

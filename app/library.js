@@ -634,14 +634,36 @@ function sortable(root, type, onDrop) {
 }
 
 // ---------- Hồ sơ các bé (Cài đặt) ----------
+// Ảnh của bé → ô vuông 256px JPEG (cắt giữa ảnh), đủ nét cho TV mà chỉ ~20 KB. Ảnh gốc không rời điện thoại.
+async function squarePhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight), N = 256, cv = document.createElement('canvas');
+    cv.width = cv.height = N;
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, N, N);
+    // Ảnh dọc (chân dung): lấy phần trên một chút để giữ khuôn mặt
+    const sx = (img.naturalWidth - s) / 2, sy = img.naturalHeight > img.naturalWidth ? (img.naturalHeight - s) * 0.3 : (img.naturalHeight - s) / 2;
+    g.drawImage(img, sx, sy, s, s, 0, 0, N, N);
+    return cv.toDataURL('image/jpeg', 0.82);
+  } finally { URL.revokeObjectURL(url); }
+}
 const KID_EMOJI = ['🧒', '👦', '👧', '👶', '🧑', '🐣', '🦄', '🐻'];
 function childSheet(c) {
   let emoji = c ? c.emoji : '🧒';
   const l0 = lookOf(c) || { a: 'mascot', w: 'candy' };
-  let ava = l0.a, world = l0.w;
+  let ava = l0.a, world = l0.w, photo = (c && c.photo) || null;
+  const photoBtn = () => `<button data-a="ch-ph" class="ph ${ava === 'photo' ? 'on' : ''}">${photo ? `<img src="${photo}" alt="">` : '<span class="cam">📷</span>'}<span>${photo ? 'Ảnh của bé' : 'Chọn ảnh'}</span></button>`;
+  const usePhoto = (p) => {
+    photo = p; ava = 'photo';
+    const b = $('.look-pick .ph'); b.outerHTML = photoBtn();
+    document.querySelectorAll('.look-pick button').forEach((x) => x.classList.toggle('on', x.dataset.a === 'ch-ph'));
+    $('#ch-ph-hint').hidden = false;
+  };
   sheet(`<h3>${c ? 'Sửa hồ sơ' : 'Thêm hồ sơ bé'}</h3>
     <label>Tên bé</label><input id="ch-name" value="${esc(c ? c.name : '')}" placeholder="Ví dụ: Bin">
-    <label>Nhân vật của bé (hiện trên TV và trong app)</label><div class="look-pick">${AVATARS.map(([k, n]) => `<button data-a="ch-av" data-v="${k}" class="${k === ava ? 'on' : ''}"><img src="art/${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>
+    <label>Nhân vật của bé (hiện trên TV và trong app)</label><div class="look-pick">${photoBtn()}${AVATARS.map(([k, n]) => `<button data-a="ch-av" data-v="${k}" class="${k === ava ? 'on' : ''}"><img src="art/${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>
+    <input id="ch-file" type="file" accept="image/*" hidden><p class="hint" id="ch-ph-hint" ${ava === 'photo' ? '' : 'hidden'}>Ảnh được cắt vuông, thu nhỏ ngay trên điện thoại rồi mới lưu. Bấm lại ô ảnh để chọn ảnh khác.</p>
     <label>Thế giới khám phá — các lựa chọn trên TV nổi lên thành…</label><div class="world-pick">${WORLDS.map(([k, e, n]) => `<button data-a="ch-w" data-v="${k}" class="${k === world ? 'on' : ''}"><span class="e">${e}</span><span>${n}</span></button>`).join('')}</div>
     <label>Biểu tượng nhỏ (dùng trong danh sách chữ)</label><div class="emoji-pick">${KID_EMOJI.map((e) => `<button data-a="ch-e" class="${e === emoji ? 'on' : ''}">${e}</button>`).join('')}</div>
     <label>Ngày sinh (để gợi ý theo tuổi)</label><input id="ch-birth" type="date" value="${c && c.birth ? c.birth : ''}">
@@ -651,11 +673,20 @@ function childSheet(c) {
     if (a === 'ch-e') { emoji = b.textContent; document.querySelectorAll('.emoji-pick button').forEach((x) => x.classList.toggle('on', x === b)); return; }
     if (a === 'ch-av') {                                   // đổi nhân vật: thế giới đi kèm đổi theo (bố mẹ vẫn chọn lại được)
       ava = b.dataset.v; world = WORLDS[AVATARS.findIndex((x) => x[0] === ava)][0];
-      document.querySelectorAll('.look-pick button').forEach((x) => x.classList.toggle('on', x === b));
+      document.querySelectorAll('.look-pick button').forEach((x) => x.classList.toggle('on', x === b)); $('#ch-ph-hint').hidden = true;
       document.querySelectorAll('.world-pick button').forEach((x) => x.classList.toggle('on', x.dataset.v === world)); return;
     }
+    if (a === 'ch-ph') {                                  // ảnh thật: chưa có thì chọn ngay; đang dùng ảnh thì bấm lại để đổi ảnh
+      if (photo && ava !== 'photo') return usePhoto(photo);
+      const f = $('#ch-file'); f.value = '';
+      f.onchange = async () => {
+        if (!f.files[0]) return;
+        try { usePhoto(await squarePhoto(f.files[0])); } catch (e) { toast('Không đọc được ảnh này, thử ảnh khác nhé'); }
+      };
+      f.click(); return;
+    }
     if (a === 'ch-w') { world = b.dataset.v; document.querySelectorAll('.world-pick button').forEach((x) => x.classList.toggle('on', x === b)); return; }
-    if (a === 'ch-save') { const id = await act(() => rpc('ct_child_save', { p_id: c ? c.id : null, p: { name: $('#ch-name').value, emoji, birth: $('#ch-birth').value, look: ava + ':' + world } }), 'Đã lưu'); if (!id) return; closeSheet(); return load(); }
+    if (a === 'ch-save') { const id = await act(() => rpc('ct_child_save', { p_id: c ? c.id : null, p: { name: $('#ch-name').value, emoji, birth: $('#ch-birth').value, look: ava + ':' + world, photo: ava === 'photo' ? photo : null } }), 'Đã lưu'); if (!id) return; closeSheet(); return load(); }
     if (a === 'ch-del') { if (!confirm(`Xoá hồ sơ ${c.name}?`)) return; await act(() => rpc('ct_child_delete', { p_id: c.id }), 'Đã xoá'); closeSheet(); return load(); }
   });
 }

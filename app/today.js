@@ -18,7 +18,7 @@ const Today = {
   // Đầu trang kiểu "Hi, Champ! 👋 / Ready to learn…": lời chào nhỏ, tiêu đề lớn, ảnh đại diện bé bên phải
   helloHtml(name, emoji, fam, kid) {
     const l = kid && lookOf(kid);
-    return `<div class="td-hello"><div><div class="td-hello-s">${this.hello()}, bố mẹ 👋</div><h1>${fam ? "Hôm nay của " + name : "Hôm nay " + name + " thế nào?"}</h1></div><img class="td-hello-art" src="art/${l ? l.a : 'mascot'}.webp" alt=""></div>`;
+    return `<div class="td-hello"><div><div class="td-hello-s">${this.hello()}, bố mẹ 👋</div><h1>${fam ? "Hôm nay của " + name : "Hôm nay " + name + " thế nào?"}</h1></div><img class="td-hello-art" src="${kid ? avSrc(kid, l) : 'art/mascot.webp'}" alt=""></div>`;
   },
   // Thẻ tím "Mục tiêu tuần": số bài đã học / mục tiêu + thanh tiến độ
   goalHtml(done, target, streak) {
