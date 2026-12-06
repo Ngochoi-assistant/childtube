@@ -196,3 +196,75 @@ body.playing { background: #000; }
 #grid.bubbles .sym { font-size: 5.4vw; }
 #grid.bubbles .thumb:after { left: 14%; top: 10%; width: 38%; height: 28%; }
 #grid .card .t { font-size: 1vw; }
+
+/* ===== Thế giới của bé (chọn trong app: Hồ sơ bé → Nhân vật + Thế giới khám phá) =====
+   #home[data-w]: các lựa chọn ở Khám phá có hình và kiểu nổi lên riêng; vài hình nhỏ trôi chậm ở nền. Chỉ dùng transform/opacity để TV chạy mượt. */
+#side, #main { position: relative; z-index: 1; }
+#deco { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+#deco span { position: absolute; font-size: 2.4vw; opacity: .35; -webkit-animation: ct-drift 14s ease-in-out infinite; animation: ct-drift 14s ease-in-out infinite; }
+#deco span:nth-child(1) { left: 46%; top: 6%; } #deco span:nth-child(2) { left: 70%; top: 14%; -webkit-animation-delay: -4s; animation-delay: -4s; font-size: 1.8vw; }
+#deco span:nth-child(3) { left: 92%; top: 30%; -webkit-animation-delay: -8s; animation-delay: -8s; } #deco span:nth-child(4) { left: 3%; top: 58%; -webkit-animation-delay: -2s; animation-delay: -2s; font-size: 1.8vw; }
+#deco span:nth-child(5) { left: 60%; top: 52%; -webkit-animation-delay: -10s; animation-delay: -10s; font-size: 1.6vw; } #deco span:nth-child(6) { left: 95%; top: 86%; -webkit-animation-delay: -6s; animation-delay: -6s; }
+@-webkit-keyframes ct-drift { 50% { -webkit-transform: translateY(-1.4vw) rotate(10deg); } }
+@keyframes ct-drift { 50% { transform: translateY(-1.4vw) rotate(10deg); } }
+#home[data-w=space] { background: linear-gradient(180deg, #E4E9FF 0%, #F4F0FF 70%); }
+#home[data-w=night] { background: linear-gradient(180deg, #E9E3FF 0%, #FFF6DC 100%); }
+#home[data-w=garden] { background: linear-gradient(180deg, #E3F7F0 0%, #F8F7FC 70%); }
+#home[data-w=candy] { background: linear-gradient(180deg, #FFEAF3 0%, #F8F7FC 70%); }
+#home[data-w=lab] { background: linear-gradient(180deg, #E0F7F5 0%, #F4F0FF 70%); }
+#home[data-w=sport] { background: linear-gradient(180deg, #FFF0E3 0%, #F8F7FC 70%); }
+
+/* Kích thước hình lựa chọn: tròn/đứng, giữa ô */
+#home[data-w] #grid .thumb { width: 8.4vw; height: 8.4vw; margin: 0 auto; border-radius: 50%; }
+#home[data-w] #grid.bubbles .thumb { width: 10.4vw; height: 10.4vw; }
+#home[data-w] #grid .card .t { margin-top: .5vw; }
+
+/* 🎈 Kẹo ngọt: bóng bay có dây, bay lên */
+#home[data-w=candy] #grid .thumb { height: 9.4vw; border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%; }
+#home[data-w=candy] #grid.bubbles .thumb { height: 11.6vw; }
+#home[data-w=candy] #grid .card:before { content: ''; position: absolute; left: 50%; top: 9.2vw; height: 1.6vw; border-left: .2vw solid rgba(200, 50, 122, .45); }
+#home[data-w=candy] #grid.bubbles .card:before { top: 11.4vw; }
+#home[data-w=candy] #grid .card .t { margin-top: 1.8vw; }
+#home[data-w=candy] #grid .card .thumb { -webkit-animation-name: ct-rise; animation-name: ct-rise; -webkit-animation-duration: .7s; animation-duration: .7s; }
+@-webkit-keyframes ct-rise { 0% { opacity: 0; -webkit-transform: translateY(9vw) scale(.7); } 70% { opacity: 1; -webkit-transform: translateY(-.8vw); } 100% { -webkit-transform: none; } }
+@keyframes ct-rise { 0% { opacity: 0; transform: translateY(9vw) scale(.7); } 70% { opacity: 1; transform: translateY(-.8vw); } 100% { transform: none; } }
+
+/* 🪐 Vũ trụ: hành tinh có vành, bay vòng vào */
+#home[data-w=space] #grid .card:before { content: ''; position: absolute; left: 50%; top: 3.3vw; width: 12.4vw; height: 2.2vw; margin-left: -6.2vw; border: .3vw solid rgba(255, 183, 59, .85); border-radius: 50%;
+  -webkit-transform: rotate(-14deg); transform: rotate(-14deg); z-index: 3; pointer-events: none; }
+#home[data-w=space] #grid.bubbles .card:before { top: 4.2vw; width: 14.6vw; margin-left: -7.3vw; }
+#home[data-w=space] #grid .card .thumb { box-shadow: 0 0 0 .3vw rgba(255, 255, 255, .9), 0 1vw 2vw rgba(60, 70, 160, .3); -webkit-animation-name: ct-orbit; animation-name: ct-orbit; -webkit-animation-duration: .75s; animation-duration: .75s; }
+@-webkit-keyframes ct-orbit { 0% { opacity: 0; -webkit-transform: translateX(10vw) rotate(-120deg) scale(.4); } 75% { opacity: 1; -webkit-transform: rotate(8deg) scale(1.05); } 100% { -webkit-transform: none; } }
+@keyframes ct-orbit { 0% { opacity: 0; transform: translateX(10vw) rotate(-120deg) scale(.4); } 75% { opacity: 1; transform: rotate(8deg) scale(1.05); } 100% { transform: none; } }
+
+/* 🌼 Khu vườn: chiếc lá mọc lên từ cuống */
+#home[data-w=garden] #grid .thumb { border-radius: 50% 6% 50% 6%; }
+#home[data-w=garden] #grid .card:before { content: ''; position: absolute; left: 50%; top: 8.2vw; height: 1.6vw; border-left: .3vw solid #5DBB8A; }
+#home[data-w=garden] #grid.bubbles .card:before { top: 10.2vw; }
+#home[data-w=garden] #grid .card .t { margin-top: 1.8vw; }
+#home[data-w=garden] #grid .card .thumb { -webkit-transform-origin: 50% 100%; transform-origin: 50% 100%; -webkit-animation-name: ct-grow; animation-name: ct-grow; -webkit-animation-duration: .7s; animation-duration: .7s; }
+@-webkit-keyframes ct-grow { 0% { opacity: 0; -webkit-transform: scale(0); } 70% { opacity: 1; -webkit-transform: scale(1.1); } 100% { -webkit-transform: none; } }
+@keyframes ct-grow { 0% { opacity: 0; transform: scale(0); } 70% { opacity: 1; transform: scale(1.1); } 100% { transform: none; } }
+
+/* 🧪 Thí nghiệm: bong bóng trong, lắc lư nổi lên */
+#home[data-w=lab] #grid .thumb { border-color: rgba(101, 216, 209, .95); box-shadow: inset 0 -.8vw 1.6vw rgba(255, 255, 255, .6), 0 1vw 2vw rgba(40, 150, 150, .25); }
+#home[data-w=lab] #grid .card .thumb { -webkit-animation-name: ct-bubble; animation-name: ct-bubble; -webkit-animation-duration: .8s; animation-duration: .8s; }
+@-webkit-keyframes ct-bubble { 0% { opacity: 0; -webkit-transform: translateY(7vw) scale(.3); } 40% { -webkit-transform: translateX(-.8vw) translateY(2vw) scale(.8); } 70% { opacity: 1; -webkit-transform: translateX(.6vw) scale(1.08); } 100% { -webkit-transform: none; } }
+@keyframes ct-bubble { 0% { opacity: 0; transform: translateY(7vw) scale(.3); } 40% { transform: translateX(-.8vw) translateY(2vw) scale(.8); } 70% { opacity: 1; transform: translateX(.6vw) scale(1.08); } 100% { transform: none; } }
+
+/* ⭐ Bầu trời sao: hình tròn phát sáng, xoay lấp lánh hiện ra */
+#home[data-w=night] #grid .thumb { border-color: #FFE7A3; box-shadow: 0 0 1.6vw rgba(255, 209, 102, .85), 0 1vw 2vw rgba(104, 66, 220, .25); }
+#home[data-w=night] #grid .card .thumb { -webkit-animation-name: ct-twinkle; animation-name: ct-twinkle; -webkit-animation-duration: .7s; animation-duration: .7s; }
+@-webkit-keyframes ct-twinkle { 0% { opacity: 0; -webkit-transform: rotate(-180deg) scale(.2); } 60% { opacity: 1; -webkit-transform: rotate(10deg) scale(1.12); } 100% { -webkit-transform: none; } }
+@keyframes ct-twinkle { 0% { opacity: 0; transform: rotate(-180deg) scale(.2); } 60% { opacity: 1; transform: rotate(10deg) scale(1.12); } 100% { transform: none; } }
+
+/* ⚽ Sân chơi: quả bóng rơi xuống nảy lên */
+#home[data-w=sport] #grid .thumb { border: .45vw solid #fff; box-shadow: 0 0 0 .25vw rgba(35, 35, 54, .15), 0 1vw 2vw rgba(200, 110, 40, .3); }
+#home[data-w=sport] #grid .card .thumb { -webkit-animation-name: ct-bounce; animation-name: ct-bounce; -webkit-animation-duration: .8s; animation-duration: .8s; }
+@-webkit-keyframes ct-bounce { 0% { opacity: 0; -webkit-transform: translateY(-9vw); } 45% { opacity: 1; -webkit-transform: translateY(0) scale(1.1, .9); } 65% { -webkit-transform: translateY(-2vw); } 85% { -webkit-transform: translateY(0) scale(1.04, .96); } 100% { -webkit-transform: none; } }
+@keyframes ct-bounce { 0% { opacity: 0; transform: translateY(-9vw); } 45% { opacity: 1; transform: translateY(0) scale(1.1, .9); } 65% { transform: translateY(-2vw); } 85% { transform: translateY(0) scale(1.04, .96); } 100% { transform: none; } }
+
+/* Bóng (đảo Bất ngờ) vẫn trôi lơ lửng; giảm chuyển động khi TV bật chế độ này */
+@media (prefers-reduced-motion: reduce) { #deco span, #grid .card, #grid .card .thumb { -webkit-animation: none !important; animation: none !important; } }
+
+.ov-av img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }

@@ -637,15 +637,25 @@ function sortable(root, type, onDrop) {
 const KID_EMOJI = ['🧒', '👦', '👧', '👶', '🧑', '🐣', '🦄', '🐻'];
 function childSheet(c) {
   let emoji = c ? c.emoji : '🧒';
+  const l0 = lookOf(c) || { a: 'mascot', w: 'candy' };
+  let ava = l0.a, world = l0.w;
   sheet(`<h3>${c ? 'Sửa hồ sơ' : 'Thêm hồ sơ bé'}</h3>
     <label>Tên bé</label><input id="ch-name" value="${esc(c ? c.name : '')}" placeholder="Ví dụ: Bin">
-    <label>Biểu tượng</label><div class="emoji-pick">${KID_EMOJI.map((e) => `<button data-a="ch-e" class="${e === emoji ? 'on' : ''}">${e}</button>`).join('')}</div>
+    <label>Nhân vật của bé (hiện trên TV và trong app)</label><div class="look-pick">${AVATARS.map(([k, n]) => `<button data-a="ch-av" data-v="${k}" class="${k === ava ? 'on' : ''}"><img src="art/${k}.webp" alt=""><span>${n}</span></button>`).join('')}</div>
+    <label>Thế giới khám phá — các lựa chọn trên TV nổi lên thành…</label><div class="world-pick">${WORLDS.map(([k, e, n]) => `<button data-a="ch-w" data-v="${k}" class="${k === world ? 'on' : ''}"><span class="e">${e}</span><span>${n}</span></button>`).join('')}</div>
+    <label>Biểu tượng nhỏ (dùng trong danh sách chữ)</label><div class="emoji-pick">${KID_EMOJI.map((e) => `<button data-a="ch-e" class="${e === emoji ? 'on' : ''}">${e}</button>`).join('')}</div>
     <label>Ngày sinh (để gợi ý theo tuổi)</label><input id="ch-birth" type="date" value="${c && c.birth ? c.birth : ''}">
     <button class="btn primary" data-a="ch-save">${c ? 'Lưu' : 'Thêm'}</button>
     ${c ? '<button class="btn link danger" data-a="ch-del">Xoá hồ sơ (giáo trình của bé chuyển về Cả nhà)</button>' : ''}`,
   async (a, b) => {
     if (a === 'ch-e') { emoji = b.textContent; document.querySelectorAll('.emoji-pick button').forEach((x) => x.classList.toggle('on', x === b)); return; }
-    if (a === 'ch-save') { const id = await act(() => rpc('ct_child_save', { p_id: c ? c.id : null, p: { name: $('#ch-name').value, emoji, birth: $('#ch-birth').value } }), 'Đã lưu'); if (!id) return; closeSheet(); return load(); }
+    if (a === 'ch-av') {                                   // đổi nhân vật: thế giới đi kèm đổi theo (bố mẹ vẫn chọn lại được)
+      ava = b.dataset.v; world = WORLDS[AVATARS.findIndex((x) => x[0] === ava)][0];
+      document.querySelectorAll('.look-pick button').forEach((x) => x.classList.toggle('on', x === b));
+      document.querySelectorAll('.world-pick button').forEach((x) => x.classList.toggle('on', x.dataset.v === world)); return;
+    }
+    if (a === 'ch-w') { world = b.dataset.v; document.querySelectorAll('.world-pick button').forEach((x) => x.classList.toggle('on', x === b)); return; }
+    if (a === 'ch-save') { const id = await act(() => rpc('ct_child_save', { p_id: c ? c.id : null, p: { name: $('#ch-name').value, emoji, birth: $('#ch-birth').value, look: ava + ':' + world } }), 'Đã lưu'); if (!id) return; closeSheet(); return load(); }
     if (a === 'ch-del') { if (!confirm(`Xoá hồ sơ ${c.name}?`)) return; await act(() => rpc('ct_child_delete', { p_id: c.id }), 'Đã xoá'); closeSheet(); return load(); }
   });
 }
@@ -654,7 +664,7 @@ viewSettings = function () {
   const kids = S.children || [];
   const html = `<h2>👧 Hồ sơ các bé<button class="btn small" data-a="L-kidnew">+ Thêm bé</button></h2>
   <div class="card">
-    ${kids.length ? kids.map((k) => `<div class="row tap" data-a="L-kid" data-id="${k.id}"><div class="av">${esc(k.emoji)}</div><div class="info"><div class="t">${esc(k.name)}</div><div class="m">${ageOf(k.birth) || 'Chưa nhập ngày sinh'}</div></div><span class="m">›</span></div>`).join('')
+    ${kids.length ? kids.map((k) => `<div class="row tap" data-a="L-kid" data-id="${k.id}"><div class="av kid-av">${kidAv(k)}</div><div class="info"><div class="t">${esc(k.name)}</div><div class="m">${ageOf(k.birth) || 'Chưa nhập ngày sinh'}</div></div><span class="m">›</span></div>`).join('')
       : '<div class="empty">Chưa có hồ sơ. Mỗi bé một hồ sơ để giáo trình và TV hiện đúng cho từng bé; không tạo thì cả nhà dùng chung.</div>'}
     ${S.tvs.length ? `<label>TV xem theo hồ sơ</label>${S.tvs.map((t) => `<div class="add" style="align-items:center"><span class="lb-tvname" style="flex:1">📺 ${esc(t.name)}</span>
       <select data-a="L-tvchild" data-tv="${t.id}"><option value="">👨‍👩‍👧 Cả nhà (mọi giáo trình)</option>${kids.map((k) => `<option value="${k.id}" ${t.child_id === k.id ? 'selected' : ''}>${esc(k.emoji)} ${esc(k.name)}</option>`).join('')}</select></div>`).join('')}

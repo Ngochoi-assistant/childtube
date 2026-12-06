@@ -16,8 +16,9 @@ const Today = {
   },
   hello() { const h = new Date().getHours(); return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'; },
   // Đầu trang kiểu "Hi, Champ! 👋 / Ready to learn…": lời chào nhỏ, tiêu đề lớn, ảnh đại diện bé bên phải
-  helloHtml(name, emoji, fam) {
-    return `<div class="td-hello"><div><div class="td-hello-s">${this.hello()}, bố mẹ 👋</div><h1>${fam ? "Hôm nay của " + name : "Hôm nay " + name + " thế nào?"}</h1></div><img class="td-hello-art" src="art/mascot.webp" alt=""></div>`;
+  helloHtml(name, emoji, fam, kid) {
+    const l = kid && lookOf(kid);
+    return `<div class="td-hello"><div><div class="td-hello-s">${this.hello()}, bố mẹ 👋</div><h1>${fam ? "Hôm nay của " + name : "Hôm nay " + name + " thế nào?"}</h1></div><img class="td-hello-art" src="art/${l ? l.a : 'mascot'}.webp" alt=""></div>`;
   },
   // Thẻ tím "Mục tiêu tuần": số bài đã học / mục tiêu + thanh tiến độ
   goalHtml(done, target, streak) {
@@ -59,7 +60,7 @@ const Today = {
           <div class="m">${esc(d.next.emoji || '📘')} ${esc(d.next.group)} · ${esc(d.next.chapter)}${d.next.minutes ? ' · ~' + d.next.minutes + ' phút' : ''}</div></div><span class="chev">›</span></div>`
       : `<div class="card"><div class="empty">Chưa có giáo trình nào cho ${name}. <button class="btn small" data-a="T-add">＋ Thêm</button></div></div>`;
     return `${pageHead('', '')}${this.alertHtml()}
-      ${this.helloHtml(name, d.child.emoji)}
+      ${this.helloHtml(name, d.child.emoji, false, d.child)}
       ${this.goalHtml(d.lessons_week.done, d.lessons_week.target, d.streak)}
       ${ask}
       ${this.statsHtml([

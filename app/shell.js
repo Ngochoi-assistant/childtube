@@ -18,28 +18,34 @@ function curKid() {
   return V.child === 'all' ? null : ks.find((k) => k.id === V.child) || null;
 }
 const kidAge = (k) => (k && k.birth ? ageOf(k.birth) : '');
+// Avatar 3D và "thế giới khám phá" của bé (lưu ở children.look = 'avatar:thế giới'); TV dùng để đổi nhân vật và kiểu các lựa chọn nổi lên
+const AVATARS = [['mascot', 'Bé Mèo'], ['astro', 'Phi hành gia'], ['buddy', 'Bạn Cà Tím'], ['learn', 'Sách Thông thái'], ['star', 'Ngôi Sao'], ['trophy', 'Cúp Vàng']];
+const WORLDS = [['candy', '🎈', 'Bóng bay kẹo ngọt'], ['space', '🪐', 'Hành tinh vũ trụ'], ['garden', '🌼', 'Hoa trong vườn'], ['lab', '🧪', 'Bong bóng thí nghiệm'], ['night', '⭐', 'Sao lấp lánh'], ['sport', '⚽', 'Bóng sân chơi']];
+const lookOf = (k) => { const [a, w] = String((k && k.look) || '').split(':'); const i = AVATARS.findIndex((x) => x[0] === a); return i < 0 ? null : { a, w: WORLDS.some((x) => x[0] === w) ? w : WORLDS[i][0] }; };
+// Ảnh đại diện: avatar 3D nếu đã chọn, không thì biểu tượng cũ
+const kidAv = (k, fb) => { const l = lookOf(k); return l ? `<img src="art/${l.a}.webp" alt="">` : esc((k && k.emoji) || fb || '🧒'); };
 function setKid(id) { V.child = id; try { localStorage.setItem('ct-child', id); } catch (e) { /* bỏ qua */ } render(); }
 
 // Thanh chọn bé + chuông
 function kidbarHtml() {
   const ks = kids(), k = curKid();
   const n = V.counts == null ? (typeof pendTotal === 'function' ? pendTotal() : 0) : V.counts;
-  const av = (id, emoji, label, on) => `<button class="kb-kid ${on ? 'on' : ''}" data-a="V-kid" data-id="${id}"><span class="kb-av">${esc(emoji)}</span><span class="kb-n">${esc(label)}</span></button>`;
-  return `<div class="kb">${ks.map((x) => av(x.id, x.emoji, x.name + (kidAge(x) ? ' · ' + kidAge(x).replace(' tuổi', 't') : ''), k && k.id === x.id)).join('')}
+  const av = (id, emoji, label, on) => `<button class="kb-kid ${on ? 'on' : ''}" data-a="V-kid" data-id="${id}"><span class="kb-av">${emoji}</span><span class="kb-n">${esc(label)}</span></button>`;
+  return `<div class="kb">${ks.map((x) => av(x.id, kidAv(x), x.name + (kidAge(x) ? ' · ' + kidAge(x).replace(' tuổi', 't') : ''), k && k.id === x.id)).join('')}
     ${ks.length > 1 ? av('all', '👨‍👩‍👧', 'Cả nhà', !k) : ''}${!ks.length ? '<button class="kb-kid" data-a="V-addkid"><span class="kb-av">＋</span><span class="kb-n">Thêm bé</span></button>' : ''}</div>`;
 }
 // Nút bé ở cuối thanh tab: ảnh đại diện + tên bé đang xem; chạm để đổi bé
 function kidTab() {
   const el = $('#tab-kid'); if (!el) return;
   const ks = kids(), k = curKid();
-  el.querySelector('.tk-av').textContent = k ? k.emoji || '🧒' : ks.length ? '👨‍👩‍👧' : '＋';
+  el.querySelector('.tk-av').innerHTML = k ? kidAv(k) : ks.length ? '👨‍👩‍👧' : '＋';
   el.querySelector('.tk-n').textContent = k ? k.name + (kidAge(k) ? ' · ' + kidAge(k).replace(' tuổi', 't') : '') : ks.length ? 'Cả nhà' : 'Thêm bé';
 }
 function kidPicker() {
   const ks = kids(), k = curKid();
   if (!ks.length) return vGo('settings');
-  const row = (id, emoji, name, sub, on) => `<button class="kp-row ${on ? 'on' : ''}" data-a="kp" data-id="${id}"><span class="kb-av">${esc(emoji)}</span><span><b>${esc(name)}</b><em>${esc(sub)}</em></span>${on ? '<i>✓</i>' : ''}</button>`;
-  sheet(`<h3>Đang xem nhật ký, bài học của</h3><div class="kp">${ks.map((x) => row(x.id, x.emoji || '🧒', x.name, kidAge(x) || '', k && k.id === x.id)).join('')}
+  const row = (id, emoji, name, sub, on) => `<button class="kp-row ${on ? 'on' : ''}" data-a="kp" data-id="${id}"><span class="kb-av">${emoji}</span><span><b>${esc(name)}</b><em>${esc(sub)}</em></span>${on ? '<i>✓</i>' : ''}</button>`;
+  sheet(`<h3>Đang xem nhật ký, bài học của</h3><div class="kp">${ks.map((x) => row(x.id, kidAv(x), x.name, kidAge(x) || '', k && k.id === x.id)).join('')}
     ${ks.length > 1 ? row('all', '👨‍👩‍👧', 'Cả nhà', 'Tất cả các bé', !k) : ''}
     ${S.restricted ? '' : '<button class="kp-row" data-a="kp-add"><span class="kb-av">＋</span><span><b>Thêm bé</b><em>Tên, ngày sinh</em></span></button>'}</div>`, (a, b) => {
     closeSheet();

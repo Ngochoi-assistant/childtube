@@ -294,3 +294,17 @@ body.v2 .td-ask, body.v2 .td-ask.done { position: relative; background: var(--ca
 
 /* Ô trống có nhân vật nhỏ (trừ lúc đang tải) */
 .card > .empty:not(:has(.spin)):before { content: ''; display: block; width: 64px; height: 64px; margin: 0 auto 8px; border-radius: 20px; background: url(art/buddy.webp) center / cover; box-shadow: var(--sh-clay); }
+
+/* ---------- Avatar 3D của bé + thế giới khám phá (hồ sơ bé) ---------- */
+.kb-av img, .tk-av img, .kid-av img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.kb-av:has(img), .tk-av:has(img), .kid-av:has(img) { padding: 0; overflow: hidden; }
+.look-pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 4px; }
+.look-pick button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: var(--r-tile); border: 2px solid transparent;
+  background: var(--card, #fff); box-shadow: var(--sh-card); font: 700 12px/1.2 var(--font); color: var(--text); min-height: var(--touch); transition: transform var(--t-fast) var(--ease), border-color var(--t-fast); }
+.look-pick img { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; }
+.look-pick button.on { border-color: var(--violet); background: var(--violet-50); transform: translateY(-2px); }
+.world-pick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 8px 0 4px; }
+.world-pick button { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--r-tile); border: 2px solid transparent; background: var(--card, #fff);
+  box-shadow: var(--sh-card); font: 700 13px/1.2 var(--font); color: var(--text); text-align: left; min-height: var(--touch); }
+.world-pick .e { font-size: 22px; }
+.world-pick button.on { border-color: var(--violet); background: var(--violet-50); }

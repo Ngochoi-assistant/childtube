@@ -15,6 +15,7 @@
   var zone = 'loading';   // loading | pair | ov | side | grid | pin | parent | player
   var sideIdx = 0, gridIdx = 0, pinIdx = 0, parentIdx = 0, ovIdx = 0;
   var ov = null;           // dữ liệu màn tổng quan (ct_tv_overview)
+  var me = null;           // bé của TV này (TV gán cho một bé trong app); null = cả nhà
   var pin = '', pinFails = 0, pinLockUntil = 0;
   var player = null, playerReady = false, pending = null;
   var queue = null;
@@ -109,7 +110,8 @@
     return rpc('ct_tv_hello', { p_device: device.id, p_secret: device.secret }).then(function (r) {
       if (!r.paired) { try { localStorage.removeItem('ct-lib'); } catch (e) { /* bỏ qua */ } return showPair(r.code); }
       var rows = (r.rows || []).filter(function (g) { return g && g.videos && g.videos.length; });
-      try { localStorage.setItem('ct-lib', JSON.stringify({ rows: rows, family: r.family, screen: r.screen })); } catch (e) { /* bộ nhớ đầy */ }
+      me = r.child || null;
+      try { localStorage.setItem('ct-lib', JSON.stringify({ rows: rows, family: r.family, screen: r.screen, child: me })); } catch (e) { /* bộ nhớ đầy */ }
       setQuota(r.screen);
       showHome(rows, r.family);
     }).catch(function (err) {
@@ -195,6 +197,7 @@
     for (var i = 0; i < lib.length; i++) if (lib[i].id === curId) chIdx = i;
     if (zone === 'side') sideIdx = Math.min(sideIdx, lib.length);
     renderSide();
+    applyLook();
     renderGrid(family);
     if (gridIdx >= gridItems().length) gridIdx = 0;
     if (zone === 'grid' && !gridItems().length) zone = 'side';
@@ -237,7 +240,32 @@
         '<span class="name">' + esc(g.title) + '</span><span class="isle-st">' + (g.surprise ? '🎲 mỗi lần một khác' : g.numbered ? '⭐ ' + d + '/' + n + ' bài' : '▶ ' + n + ' video') + '</span></div>';
     });
     html += '<div class="ch isle parent" data-i="' + lib.length + '"><div class="isle-pic"><span class="lock">🔒</span></div><span class="name">Bố mẹ</span><span class="isle-st">cần mã PIN</span></div>';
-    $('#channels').innerHTML = '<div id="isles">' + html + '<div id="hopper"><img src="../app/art/mascot.webp" alt=""></div></div>';
+    $('#channels').innerHTML = '<div id="isles">' + html + '<div id="hopper"><img src="../app/art/' + myLook().a + '.webp" alt=""></div></div>';
+  }
+  // Avatar + thế giới của bé (app: Hồ sơ bé). TV gán cho một bé → bé đó; TV cả nhà có đúng một bé → bé đó; còn lại dùng mặc định.
+  var LOOK_A = ['mascot', 'astro', 'buddy', 'learn', 'star', 'trophy'], LOOK_W = ['candy', 'space', 'garden', 'lab', 'night', 'sport'];
+  var DECO = { candy: ['🍭', '🎈', '🍬', '💖', '🎀', '🍓'], space: ['⭐', '🪐', '🌙', '✨', '🚀', '🌟'], garden: ['🌼', '🍃', '🐞', '🌷', '🦋', '🍀'],
+    lab: ['🧪', '💡', '✨', '🔬', '🧲', '💧'], night: ['⭐', '✨', '🌙', '🌟', '💫', '✨'], sport: ['⚽', '🏀', '🎾', '🏅', '⚾', '🏆'] };
+  function myKid() { var ks = (ov && ov.kids) || []; return me || (ks.length === 1 ? ks[0] : null); }
+  function myLook() {
+    var k = myKid(), p = String((k && k.look) || '').split(':'), i = LOOK_A.indexOf(p[0]);
+    if (i < 0) return { a: 'mascot', w: '', k: k };
+    return { a: p[0], w: LOOK_W.indexOf(p[1]) >= 0 ? p[1] : LOOK_W[i], k: k };
+  }
+  var lookKey = '';
+  function applyLook() {
+    var l = myLook(), key = l.a + ':' + l.w + ':' + (l.k ? l.k.name : '');
+    if (key === lookKey) return;
+    lookKey = key;
+    var home = $('#home'), d = $('#deco');
+    if (l.w) home.setAttribute('data-w', l.w); else home.removeAttribute('data-w');
+    if (!d) { d = document.createElement('div'); d.id = 'deco'; home.insertBefore(d, home.firstChild); }
+    d.innerHTML = l.w ? '<span>' + DECO[l.w].join('</span><span>') + '</span>' : '';
+    var hi = $('#wd-hi');
+    hi.querySelector('img').src = '../app/art/' + l.a + '.webp';
+    hi.querySelector('b').textContent = 'Chào ' + (l.k ? l.k.name : 'bé') + '! Hôm nay mình khám phá gì nào?';
+    var h = $('#hopper img'); if (h) h.src = '../app/art/' + l.a + '.webp';
+    if (zone === 'side' || zone === 'grid') renderGrid();
   }
   // Nhân vật nhảy tới đảo đang chọn (chỉ đổi transform để TV chạy mượt)
   var hopAt = -1;
@@ -484,6 +512,7 @@
       ov = r;
       try { localStorage.setItem('ct-ov', JSON.stringify(r)); } catch (e) { /* bộ nhớ đầy */ }
       if (zone === 'ov' || (zone === 'tab' && tab === 'ov')) paintOverview();
+      applyLook();
     }).catch(function () { /* mạng chậm: giữ bản đã lưu */ });
   }
   var MOOD = { 'vui': '😄', 'bình thường': '🙂', 'mệt': '🥱', 'buồn': '😢', 'cáu': '😠' };
@@ -547,7 +576,7 @@
     $('#ov-kids').className = 'n' + Math.min(kids.length, 3);
     $('#ov-kids').innerHTML = kids.length ? kids.slice(0, 3).map(function (k, i) {
       return '<div class="ov-kid">' +
-        '<div class="ov-kh"><span class="ov-av">' + esc(k.emoji || '🧒') + '</span><div><h2>' + esc(k.name) + '</h2><div class="ov-sub">' + (k.age != null ? k.age + ' tuổi · ' : '') +
+        '<div class="ov-kh"><span class="ov-av">' + (LOOK_A.indexOf(String(k.look || '').split(':')[0]) >= 0 ? '<img src="../app/art/' + String(k.look).split(':')[0] + '.webp" alt="">' : esc(k.emoji || '🧒')) + '</span><div><h2>' + esc(k.name) + '</h2><div class="ov-sub">' + (k.age != null ? k.age + ' tuổi · ' : '') +
           ((k.paths || []).length ? 'đang học ' + k.paths.length + ' giáo trình' : 'chưa có giáo trình') + (k.streak ? ' · 🔥 ' + k.streak + ' ngày liên tiếp' : '') + '</div></div></div>' +
         roadNotice(k) + kidActs(k, i) + '</div>';
     }).join('') : familyCard();
@@ -1819,6 +1848,7 @@
 
   var cached = null;
   try { cached = JSON.parse(localStorage.getItem('ct-lib')); } catch (e) { cached = null; }
+  if (cached && cached.child) me = cached.child;
   if (cached && cached.screen) setQuota(cached.screen, true);
   if (cached && cached.rows && cached.rows.length) showHome(cached.rows, cached.family);
   hello().then(checkVersion).then(schedule, schedule);
