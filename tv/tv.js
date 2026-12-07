@@ -276,7 +276,8 @@
   function hop() {
     var at = zone === 'side' ? sideIdx : chIdx, el = sideItems()[at], h = $('#hopper');
     if (!el || !h) return;
-    h.style.webkitTransform = h.style.transform = 'translateX(' + Math.round(el.offsetLeft + el.offsetWidth / 2) + 'px)';
+    var y = Math.round(el.offsetTop - h.offsetHeight * 0.8);
+    h.style.webkitTransform = h.style.transform = 'translate(' + Math.round(el.offsetLeft + el.offsetWidth / 2) + 'px,' + y + 'px)';
     if (at !== hopAt) { hopAt = at; var im = h.firstChild; im.className = ''; void im.offsetWidth; im.className = 'jump'; }
   }
   function revealX(el, box) {
@@ -394,8 +395,12 @@
     var old = document.querySelectorAll('.focus');
     for (var i = 0; i < old.length; i++) old[i].classList.remove('focus');
     var el = null;
-    if (zone === 'side') { el = sideItems()[sideIdx]; if (el) revealX(el, $('#channels')); hop(); }
-    else if (zone === 'grid') { el = gridItems()[gridIdx]; if (el) revealX(el, $('#grid')); hop(); }
+    var inside = zone === 'grid';
+    $('#home').classList.toggle('inside', inside);
+    $('#home').classList.toggle('onparent', zone === 'side' && sideIdx >= lib.length);
+    if (zone === 'side') { el = sideItems()[sideIdx]; if (el) reveal(el, $('#channels')); hop(); }
+    else if (zone === 'grid') { el = gridItems()[gridIdx]; if (el) reveal(el, $('#grid')); }
+    if (!inside) peekScroll();
     else if (zone === 'pin') el = $('#pin-pad').children[pinIdx];
     else if (zone === 'parent') el = $('#parent-btns').children[parentIdx];
     else if (zone === 'end') el = $('#end-btns').children[endIdx];
@@ -421,27 +426,51 @@
     renderGrid();
   }
 
+  // Số ô trên một hàng (đo trên màn hình, đúng với mọi cỡ TV)
+  function cols(items, box) {
+    if (!items.length) return 1;
+    var t = items[0].offsetTop, c = 0;
+    for (var i = 0; i < items.length && Math.abs(items[i].offsetTop - t) < 4; i++) c++;
+    return Math.max(1, c);
+  }
+  // Dải "Xem nhanh" dưới bản đồ: cho thấy từ 2 bài trước bài bé đang học
+  function peekScroll() {
+    var g = lib[chIdx], it = gridItems(), box = $('#grid');
+    if (!g || !it.length) return;
+    var s = Math.max(0, startIndex(g) - 2);
+    box.scrollTop = 0; box.scrollLeft = it[s] ? it[s].offsetLeft - it[0].offsetLeft : 0;
+  }
+
   // ---------- Điều hướng trang chủ ----------
   function homeKey(k) {
     var n;
-    if (zone === 'side') {                               // bản đồ đảo: ◀ ▶ đi giữa các đảo, OK / ▼ vào đảo
-      n = sideItems().length;
-      if (k === K.UP) { zone = 'albtn'; focus(); return; }
+    var c;
+    if (zone === 'side') {                               // bản đồ đảo (toàn màn hình): ◀ ▶ ▲ ▼ đi giữa các đảo, OK vào đảo. Dải "Xem nhanh" chỉ để xem.
+      n = sideItems().length; c = cols(sideItems(), $('#isles'));
       if (k === K.LEFT && sideIdx > 0) sideIdx--;
       else if (k === K.RIGHT && sideIdx < n - 1) sideIdx++;
+      else if (k === K.UP) { if (sideIdx - c >= 0) sideIdx -= c; else { zone = 'albtn'; focus(); return; } }
+      else if (k === K.DOWN) {
+        if (sideIdx + c < n) sideIdx += c;
+        else if (Math.floor(sideIdx / c) < Math.floor((n - 1) / c)) sideIdx = n - 1;
+        else { zone = 'tab'; focus(); return; }
+      }
       else if (BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); return; }
-      else if ((k === K.DOWN || k === K.ENTER) && sideIdx < lib.length) {
+      else if (k === K.ENTER && sideIdx < lib.length) {
         if (sideIdx === 0 && lib[0].surprise) { showChannel(0); reshuffle(); }
-        if (gridItems().length) { zone = 'grid'; gridIdx = startIndex(lib[chIdx]); }
-      } else if (k === K.DOWN) { zone = 'tab'; focus(); return; }
+        showChannel(sideIdx);
+        if (gridItems().length) { zone = 'grid'; gridIdx = startIndex(lib[chIdx]); $('#grid').scrollTop = 0; }
+      }
       else if (k === K.ENTER && sideIdx === lib.length) { openPin(); return; }
       showChannel(sideIdx);
-    } else if (zone === 'grid') {                        // đường màn chơi: ◀ ▶ đi theo bài, ▲ / Back về bản đồ đảo
-      n = gridItems().length;
+    } else if (zone === 'grid') {                        // trong đảo (toàn màn hình): ◀ ▶ ▲ ▼ chọn bài, OK xem, ↩ về bản đồ đảo
+      n = gridItems().length; c = cols(gridItems(), $('#grid'));
       if (k === K.LEFT && gridIdx > 0) gridIdx--;
       else if (k === K.RIGHT && gridIdx + 1 < n) gridIdx++;
-      else if (k === K.UP || k === K.LEFT || BACK.indexOf(k) >= 0) { zone = 'side'; sideIdx = chIdx; }
-      else if (k === K.DOWN) { zone = 'tab'; focus(); return; }
+      else if (k === K.UP && gridIdx - c >= 0) gridIdx -= c;
+      else if (k === K.DOWN && gridIdx + c < n) gridIdx += c;
+      else if (k === K.DOWN && Math.floor(gridIdx / c) < Math.floor((n - 1) / c)) gridIdx = n - 1;
+      else if (k === K.UP || BACK.indexOf(k) >= 0) { zone = 'side'; sideIdx = chIdx; }
       else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {
         if (isLocked(lib[chIdx], gridIdx)) { toast('Hãy xem bài trước nhé! 🔒'); return; }
         play(lib[chIdx].videos, gridIdx); return;

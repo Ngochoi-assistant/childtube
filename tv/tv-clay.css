@@ -280,3 +280,61 @@ body.playing { background: #000; }
 #ytgo li { margin-bottom: .7vw; }
 #ytgo .yt-n { margin-top: 1.4vw; text-align: center; font-size: 1.2vw; color: #77778C; font-weight: 700; }
 #ytgo .yt-n b { color: #8055F5; font-size: 1.8vw; }
+
+/* ================= Khám phá 2 màn (2026-12): bản đồ đảo toàn màn hình + dải "Xem nhanh"; OK vào đảo → nội dung đảo toàn màn hình =================
+   #home (không .inside): bản đồ nhiều hàng; #main thu lại thành dải xem nhanh (chỉ để xem, không chọn được).
+   #home.inside: ẩn bản đồ; tên đảo + lưới bài/video chiếm cả màn hình, ↩ về bản đồ. */
+#side { padding-top: 1.2vw; }
+#wd-hi { display: inline-flex; display: -webkit-inline-flex; vertical-align: middle; margin: 0 0 0 1.2vw; background: #fff; border-radius: 3vw; padding: .35vw 1.4vw .35vw .35vw; box-shadow: var(--sh); }
+#wd-hi img { width: 3.2vw; height: 3.2vw; border-radius: 50%; margin-right: .8vw; }
+#wd-hi b { font-size: 1.35vw; }
+#wd-hi span { font-size: .85vw; margin-top: 0; }
+#al-btn, #rm-btn { margin-left: .6vw; margin-right: 0; }
+
+/* Bản đồ: mỗi hàng 5 đảo, nối bằng đường chấm; cuộn dọc khi nhiều đảo */
+#channels { height: 30.4vw; margin: .4vw -2.6vw 0; overflow: hidden; }
+#isles { white-space: normal; height: auto; padding: 3.4vw 2.6vw 0; font-size: 0; }
+#isles:before { display: none; }
+.ch.isle, .ch.isle:nth-child(even) { width: 18.9vw; margin: 0 0 2.6vw; vertical-align: top; }
+.ch.isle:after { content: ''; position: absolute; left: 50%; top: 4.2vw; width: 18.9vw; border-top: .35vw dashed rgba(128, 85, 245, .3); z-index: -1; }
+.ch.isle:nth-child(5n):after, .ch.isle.parent:after { display: none; }
+.isle-pic { width: 8.4vw; height: 8.4vw; }
+.ch.isle .name { font-size: 1.15vw; }
+.ch.isle.focus { -webkit-transform: translateY(-.4vw) scale(1.1); transform: translateY(-.4vw) scale(1.1); }
+
+/* Dải "Xem nhanh" */
+#home:not(.inside) #main { -webkit-flex: 0 0 auto; flex: 0 0 auto; height: auto; margin: 0 2.6vw .8vw; padding: .8vw 1.4vw 0; background: rgba(255, 255, 255, .92); border-radius: 2vw; box-shadow: var(--sh); position: relative; }
+#home.onparent #main { visibility: hidden; }
+#home:not(.inside) #top { display: none; }
+#home:not(.inside) #hero { height: auto; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0; }
+#home:not(.inside) #hero-text { padding: 0 12vw 0 7.4vw; position: relative; }
+#home:not(.inside) #hero-text:before { content: '👀 Xem nhanh'; position: absolute; left: 0; top: .15vw; background: #F1EBFF; color: var(--violet); font-weight: 800; font-size: .9vw; padding: .15vw .7vw; border-radius: 1vw; }
+#home:not(.inside) #hero:after { content: 'OK vào đảo ›'; position: absolute; right: 1.4vw; top: .8vw; background: var(--gr-violet); color: #fff; font-weight: 900; font-size: .95vw; padding: .35vw 1.1vw; border-radius: 1.4vw; }
+#home:not(.inside) #hero-kicker { font-size: .8vw; margin: 0; }
+#home:not(.inside) #ch-title { font-size: 1.35vw; }
+#home:not(.inside) #hero-prog { display: none; }
+#home:not(.inside) #grid { -webkit-flex: none; flex: none; height: 10.2vw; padding: .5vw 0 0; margin: 0; overflow: hidden; white-space: nowrap; }
+#home:not(.inside) #grid:before { display: none; }
+#home:not(.inside) #grid .card, #home:not(.inside) #grid .card:nth-child(even), #home:not(.inside) #grid.bubbles .card { width: 10.6vw; margin: 0 1vw 0 0; -webkit-animation: none; animation: none; }
+#home:not(.inside) #grid .thumb { max-height: 6.4vw; }
+#home:not(.inside) #grid .card .t { font-size: .85vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: .3vw; }
+#home:not(.inside) #grid .sym { font-size: 3.2vw; }
+#home:not(.inside) #grid .num { font-size: .7vw; padding: .1vw .5vw; }
+#home:not(.inside) #grid .tick { width: 1.8vw; height: 1.8vw; line-height: 1.8vw; font-size: 1vw; }
+#home:not(.inside) #grid .play { display: none; }
+#home[data-w]:not(.inside) #grid .thumb, #home[data-w]:not(.inside) #grid.bubbles .thumb { width: 6.4vw; height: 6.4vw; }
+#home[data-w]:not(.inside) #grid .card:before { display: none; }
+#home[data-w]:not(.inside) #grid .card .t { margin-top: .3vw; }
+
+/* Trong đảo: toàn màn hình */
+#home.inside #side { display: none; }
+#home.inside #main { padding: 1.4vw 2.6vw 0; }
+#home.inside #top { display: none; }
+#home.inside #hero { height: 5.6vw; margin: 0; padding-left: 10vw; position: relative; }
+#home.inside #hero:before { content: '↩ Bản đồ'; position: absolute; left: 1.2vw; top: 50%; margin-top: -1.3vw; height: 2.6vw; line-height: 2.6vw; padding: 0 1.2vw; border-radius: 1.6vw; background: #F1EBFF; color: var(--violet-deep); font-weight: 900; font-size: 1.05vw; }
+#home.inside #ch-title { font-size: 2vw; }
+#home.inside #grid { white-space: normal; overflow: hidden; padding: 2.2vw 1vw 2vw; margin: 0 -1vw; }
+#home.inside #grid:before { display: none; }
+#home.inside #grid .card, #home.inside #grid .card:nth-child(even), #home.inside #grid.bubbles .card { width: 16.4vw; margin: 0 1vw 2.4vw 1vw; }
+#home.inside #grid .card .t { font-size: 1.1vw; }
+#home.inside #grid.dim .card { opacity: .75; }
