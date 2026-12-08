@@ -354,3 +354,13 @@ body.playing { background: #000; }
 #home:not(.inside) #grid .sym { width: 1.9vw; height: 1.9vw; font-size: 1.1vw; left: .25vw; bottom: .25vw; }
 #grid .card.locked .thumb img { -webkit-filter: grayscale(1); filter: grayscale(1); opacity: .6; }
 #home.inside #grid .card .t { margin-top: .5vw; }
+
+/* ===== v33: bản đồ tách 2 vùng — Chủ đề & giáo trình / Kênh YouTube ===== */
+#channels { overflow: hidden; }
+#isles { padding-top: 1vw; }
+.isle-sec { display: block; font-size: 1.25vw; font-weight: 900; color: var(--violet-deep); margin: 0 0 2.4vw; padding: .5vw 1.2vw; border-radius: 1.4vw; background: rgba(255, 255, 255, .7); box-shadow: 0 .3vw .8vw rgba(104, 66, 220, .1); width: auto; text-align: left; }
+.isle-sec em { font-style: normal; font-weight: 700; font-size: .95vw; color: var(--muted, #8A84A8); margin-left: .6vw; }
+.isle-sec.chan { color: #C2364A; background: rgba(255, 240, 242, .85); margin-top: .4vw; }
+.ch.isle:nth-child(5n):after { display: block; }
+.ch.isle.eol:after, .ch.isle.parent:after { display: none; }
+.ch.isle.is-chan:after { border-top-color: rgba(230, 70, 90, .3); }

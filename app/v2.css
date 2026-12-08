@@ -623,3 +623,29 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .fd-media.n2 { grid-template-rows: minmax(0, 1fr); overflow: hidden; }
 .fd-media.n3, .fd-media.n4 { grid-template-rows: repeat(2, minmax(0, 1fr)); overflow: hidden; }
 .fd-media.n2 > *, .fd-media.n3 > *, .fd-media.n4 > * { min-width: 0; min-height: 0; }
+
+/* ===== Trình phát video kiểu YouTube (Bảng tin, Tin nhắn, Album) ===== */
+.mv-stage.vp { position: relative; background: #000; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+.mv-stage.vp video { width: 100%; height: 100%; object-fit: contain; }
+.vp-ctl { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.6));
+  opacity: 0; pointer-events: none; transition: opacity .2s; }
+.mv-stage.vp.show .vp-ctl { opacity: 1; pointer-events: auto; }
+.vp-mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 34px; }
+.vp-mid button { border: 0; background: rgba(0,0,0,.45); color: #fff; width: 52px; height: 52px; border-radius: 50%; font: 600 24px system-ui, sans-serif; display: flex; align-items: center; justify-content: center; position: relative; }
+.vp-mid button small { position: absolute; font-size: 9px; font-weight: 800; }
+.vp-mid .vp-pp { width: 68px; height: 68px; font-size: 26px; }
+.vp-bar { display: flex; align-items: center; gap: 10px; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); color: #fff; }
+.vp-t { font: 600 12px system-ui, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vp-bar button { border: 0; background: none; color: #fff; font-size: 20px; width: 36px; height: 36px; padding: 0; flex: none; }
+.vp-bar .vp-fs { font-size: 22px; }
+.vp-seek { flex: 1; min-width: 0; height: 24px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; --p: 0%; }
+.vp-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, #FF3B5C var(--p), rgba(255,255,255,.35) var(--p)); }
+.vp-seek::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,.35); }
+.vp-seek::-moz-range-progress { height: 4px; background: #FF3B5C; }
+.vp-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #FF3B5C; border: 0; }
+.vp-seek::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #FF3B5C; border: 0; }
+/* Phóng to: chỉ còn video + nút; nút ⤡ để thu nhỏ luôn ở góc dưới phải */
+.mv.full .mv-top, .mv.full .mv-cap, .mv.full .mv-nav { display: none; }
+.mv.full .mv-stage { flex: 1; }
+.mv.full .vp-bar { padding-left: calc(12px + env(safe-area-inset-left)); padding-right: calc(12px + env(safe-area-inset-right)); }
+.mv input.vp-seek { width: auto; height: 24px; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; font-size: 0; }

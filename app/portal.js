@@ -386,24 +386,101 @@ function entrySheet(e, opts) {
 }
 // ---------- Xem ảnh/video toàn màn hình (vuốt trái/phải), tải về máy ----------
 // items: [{ url, mime }]. Trên iPhone, "Tải về" mở bảng chia sẻ để chọn "Lưu hình ảnh" / "Lưu video".
+// Video dùng trình phát riêng giống YouTube: chạm để hiện/ẩn nút, ⏪10 ⏯ 10⏩, thanh tua, tắt tiếng,
+// ⛶ phóng to / ⤡ thu nhỏ. Thoát: nút ✕, vuốt xuống, hoặc nút Quay lại của điện thoại (đang phóng to thì thu nhỏ trước).
 function mediaViewer(items, start, cap) {
   items = (items || []).filter((m) => m && m.url);
   if (!items.length) return;
-  let k = Math.max(0, Math.min(start || 0, items.length - 1)), ready = null, x0 = null;
+  let k = Math.max(0, Math.min(start || 0, items.length - 1)), ready = null, x0 = null, y0 = null, full = false, hideT = null;
   let el = $('#mv');
   if (!el) { el = document.createElement('div'); el.id = 'mv'; el.className = 'mv hidden'; document.body.appendChild(el); }
   const name = (m, i) => `childtube-${new Date().toISOString().slice(0, 10)}-${i + 1}.${({ 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/heic': 'heic', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' })[m.mime] || 'jpg'}`;
+  const tm = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const vid = () => el.querySelector('.mv-stage video');
+  const ctl = () => `<div class="vp-ctl">
+      <div class="vp-mid"><button data-vp="b10" aria-label="Lùi 10 giây">⟲<small>10</small></button><button data-vp="pp" class="vp-pp" aria-label="Phát / tạm dừng">❚❚</button><button data-vp="f10" aria-label="Tới 10 giây">⟳<small>10</small></button></div>
+      <div class="vp-bar"><span class="vp-t">0:00 / 0:00</span><input class="vp-seek" type="range" min="0" max="1000" value="0" aria-label="Tua">
+        <button data-vp="mute" aria-label="Bật/tắt tiếng">🔊</button><button data-vp="fs" class="vp-fs" aria-label="Phóng to">⛶</button></div></div>`;
   const paint = () => {
-    const m = items[k], vid = m.mime.startsWith('video/');
+    const m = items[k], isV = m.mime.startsWith('video/');
     ready = null;
     el.innerHTML = `<div class="mv-top"><button data-mv="x" aria-label="Đóng">✕</button><span>${items.length > 1 ? `${k + 1} / ${items.length}` : ''}</span><button data-mv="dl" class="mv-dl">⬇ Tải về</button></div>
-      <div class="mv-stage">${vid ? `<video src="${esc(m.url)}" controls playsinline autoplay></video>` : `<img src="${esc(m.url)}" alt="">`}</div>
+      <div class="mv-stage${isV ? ' vp show' : ''}">${isV ? `<video src="${esc(m.url)}" playsinline webkit-playsinline autoplay preload="auto"></video>${ctl()}` : `<img src="${esc(m.url)}" alt="">`}</div>
       ${items.length > 1 ? `<button class="mv-nav l" data-mv="prev" aria-label="Trước">‹</button><button class="mv-nav r" data-mv="next" aria-label="Sau">›</button>` : ''}
       ${cap ? `<div class="mv-cap">${esc(cap)}</div>` : ''}`;
+    if (isV) wire(vid());
   };
+  // Hiện nút điều khiển; đang phát thì 3 giây sau tự ẩn
+  const showCtl = (on = true) => {
+    const st = el.querySelector('.mv-stage.vp'); if (!st) return;
+    clearTimeout(hideT); st.classList.toggle('show', on);
+    const v = vid();
+    if (on && v && !v.paused) hideT = setTimeout(() => st.classList.remove('show'), 3000);
+  };
+  const wire = (v) => {
+    const st = el.querySelector('.mv-stage'), seek = st.querySelector('.vp-seek'), t = st.querySelector('.vp-t'), pp = st.querySelector('.vp-pp'), mu = st.querySelector('[data-vp="mute"]');
+    let drag = false;
+    const upd = () => {
+      const d = v.duration || 0;
+      if (!drag) seek.value = d ? Math.round(v.currentTime / d * 1000) : 0;
+      seek.style.setProperty('--p', (seek.value / 10) + '%');
+      t.textContent = tm(v.currentTime) + ' / ' + tm(d);
+    };
+    const icon = () => { pp.textContent = v.ended ? '↻' : v.paused ? '▶' : '❚❚'; mu.textContent = v.muted ? '🔇' : '🔊'; };
+    v.addEventListener('timeupdate', upd); v.addEventListener('loadedmetadata', upd); v.addEventListener('durationchange', upd);
+    v.addEventListener('play', () => { icon(); showCtl(); }); v.addEventListener('pause', () => { icon(); showCtl(); });
+    v.addEventListener('ended', () => { icon(); showCtl(); }); v.addEventListener('volumechange', icon);
+    seek.addEventListener('input', () => { drag = true; showCtl(); seek.style.setProperty('--p', (seek.value / 10) + '%'); if (v.duration) t.textContent = tm(seek.value / 1000 * v.duration) + ' / ' + tm(v.duration); });
+    seek.addEventListener('change', () => { drag = false; if (v.duration) v.currentTime = seek.value / 1000 * v.duration; showCtl(); });
+    const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => icon()); });
+    icon(); showCtl();
+  };
+  const vpAct = (a) => {
+    const v = vid(); if (!v) return;
+    if (a === 'pp') { if (v.ended) v.currentTime = 0; if (v.paused) v.play().catch(() => {}); else v.pause(); }
+    else if (a === 'b10') v.currentTime = Math.max(0, v.currentTime - 10);
+    else if (a === 'f10') v.currentTime = Math.min(v.duration || 0, v.currentTime + 10);
+    else if (a === 'mute') v.muted = !v.muted;
+    else if (a === 'fs') return setFull(!full);
+    showCtl();
+  };
+  // Phóng to: Android/máy tính dùng toàn màn hình thật (video ngang thì xoay ngang); iPhone phủ kín màn hình trong app
+  const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const setFull = (on) => {
+    full = on; el.classList.toggle('full', on);
+    const b = el.querySelector('.vp-fs'); if (b) { b.textContent = on ? '⤡' : '⛶'; b.setAttribute('aria-label', on ? 'Thu nhỏ' : 'Phóng to'); }
+    try {
+      if (on && !fsEl()) {
+        const r = el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen ? el.webkitRequestFullscreen() : null;
+        const v = vid();
+        if (r && r.then) r.then(() => { if (v && v.videoWidth > v.videoHeight && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {}); }).catch(() => {});
+      } else if (!on && fsEl()) {
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) { /* không hỗ trợ */ }
+        (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen && document.webkitExitFullscreen());
+      }
+    } catch (e) { /* trình duyệt không cho: vẫn phủ kín bằng CSS */ }
+    showCtl();
+  };
+  const fsChange = () => { if (!fsEl() && full) { full = false; el.classList.remove('full'); const b = el.querySelector('.vp-fs'); if (b) b.textContent = '⛶'; } };
   const go = (d) => { const n = k + d; if (n < 0 || n >= items.length) return; k = n; paint(); };
-  const close = () => { el.classList.add('hidden'); el.innerHTML = ''; document.body.classList.remove('mv-open'); document.removeEventListener('keydown', key); };
-  const key = (e) => { if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') go(-1); else if (e.key === 'ArrowRight') go(1); };
+  // Nút Quay lại của điện thoại / trình duyệt: đang phóng to thì thu nhỏ, không thì đóng
+  const onPop = () => { if (full) { setFull(false); history.pushState({ mv: 1 }, ''); } else close(true); };
+  const close = (fromPop) => {
+    if (fsEl()) setFull(false);
+    const v = vid(); if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+    clearTimeout(hideT); full = false;
+    el.classList.add('hidden'); el.classList.remove('full'); el.innerHTML = ''; document.body.classList.remove('mv-open');
+    document.removeEventListener('keydown', key); window.removeEventListener('popstate', onPop);
+    document.removeEventListener('fullscreenchange', fsChange); document.removeEventListener('webkitfullscreenchange', fsChange);
+    if (!fromPop && history.state && history.state.mv) history.back();
+  };
+  const key = (e) => {
+    if (e.key === 'Escape') { if (full) setFull(false); else close(); }
+    else if (e.key === ' ' && vid()) { e.preventDefault(); vpAct('pp'); }
+    else if (e.key === 'ArrowLeft') vid() ? vpAct('b10') : go(-1);
+    else if (e.key === 'ArrowRight') vid() ? vpAct('f10') : go(1);
+    else if (e.key === 'f' && vid()) setFull(!full);
+  };
   const save = async (btn) => {
     const m = items[k];
     try {
@@ -421,15 +498,34 @@ function mediaViewer(items, start, cap) {
       setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
     } catch (e) { btn.disabled = false; btn.textContent = '⬇ Tải về'; if (e.name !== 'AbortError') toast('Chưa tải về được: ' + e.message, true); }
   };
+  let lastTap = 0;
   el.onclick = (e) => {
+    const vb = e.target.closest('[data-vp]');
+    if (vb) { e.stopPropagation(); return vpAct(vb.dataset.vp); }
+    if (e.target.closest('.vp-bar')) return;
+    const st = e.target.closest('.mv-stage.vp');
+    if (st) {   // chạm video: hiện/ẩn nút; chạm đúp nửa trái/phải: lùi/tới 10 giây
+      const now = Date.now(), r = st.getBoundingClientRect();
+      if (now - lastTap < 300) { vpAct(e.clientX < r.left + r.width / 2 ? 'b10' : 'f10'); lastTap = 0; return; }
+      lastTap = now;
+      return showCtl(!st.classList.contains('show'));
+    }
     const b = e.target.closest('[data-mv]');
     if (!b) { if (e.target === el || e.target.classList.contains('mv-stage')) close(); return; }
     const a = b.dataset.mv;
     if (a === 'x') close(); else if (a === 'prev') go(-1); else if (a === 'next') go(1); else if (a === 'dl') save(b);
   };
-  el.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
-  el.ontouchend = (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); };
+  // Vuốt trái/phải: ảnh/video khác. Vuốt xuống: đóng (đang phóng to thì thu nhỏ).
+  el.ontouchstart = (e) => { if (e.target.closest('.vp-bar')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; };
+  el.ontouchend = (e) => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) { if (full) setFull(false); else close(); return; }
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  };
   document.addEventListener('keydown', key);
+  document.addEventListener('fullscreenchange', fsChange); document.addEventListener('webkitfullscreenchange', fsChange);
+  history.pushState({ mv: 1 }, ''); window.addEventListener('popstate', onPop);
   document.body.classList.add('mv-open');
   el.classList.remove('hidden');
   paint();

@@ -139,7 +139,12 @@ $('#view').addEventListener('click', async (e) => {
     if (en) mediaViewer(en.media.filter((m) => m.url).map((m) => ({ url: mediaUrl(m.url), mime: m.mime })), +b.dataset.i || 0, en.title || en.body || '');
     return;
   }
-  if (a === 'F2-play') {   // chạm video: bật tiếng + thanh điều khiển ngay trong bài; video khác đang chạy thì dừng
+  if (a === 'F2-play') {   // chạm video: mở trình phát kiểu YouTube (⏯, tua, ⛶ phóng to / ⤡ thu nhỏ, ✕ hoặc Quay lại để thoát)
+    const fb = b.querySelector('.fd-full'), en = fb && (Feed.list || []).find((x) => x.id === fb.dataset.id);
+    if (en) {
+      document.querySelectorAll('.fd-vid video').forEach((x) => x.pause());
+      return mediaViewer(en.media.filter((m) => m.url).map((m) => ({ url: mediaUrl(m.url), mime: m.mime })), +fb.dataset.i || 0, en.title || en.body || '');
+    }
     const v = b.querySelector('video');
     if (b.classList.contains('on')) return;
     if (v.dataset.src) { v.src = v.dataset.src; delete v.dataset.src; }

@@ -192,6 +192,8 @@
     libKey = key;
     paintWho(family);
     var curId = lib[chIdx] && lib[chIdx].id;
+    var topics = rows.filter(function (g) { return !isChan(g); }), chans = rows.filter(isChan);
+    rows = topics.concat(chans);                           // chủ đề trước, kênh sau (mỗi loại một vùng riêng trên bản đồ)
     lib = rows.length ? [surprise(rows)].concat(rows) : rows;
     chIdx = 0;
     for (var i = 0; i < lib.length; i++) if (lib[i].id === curId) chIdx = i;
@@ -230,12 +232,20 @@
 
   // Bản đồ "Thế giới khám phá": mỗi nhóm (giáo trình, kênh, playlist) là một hòn đảo hình 3D; nhân vật nhảy tới đảo đang chọn.
   var ART = ['learn', 'astro', 'star', 'buddy', 'trophy', 'mascot'], TONE = ['lav', 'mint', 'sun', 'pink', 'sky', 'peach'];
+  function isChan(g) { return g && g.section === 'source'; }
   function renderSide() {
-    var html = '';
+    var html = '', sec = '', col = 0;
+    var nChan = lib.filter(isChan).length;
     lib.forEach(function (g, i) {
+      var s = isChan(g) ? 'chan' : 'topic';
+      if (s !== sec) {                                    // đầu mỗi vùng: một dòng tiêu đề
+        sec = s; col = 0;
+        html += '<div class="isle-sec ' + s + '">' + (s === 'chan' ? '📺 Kênh YouTube <em>' + nChan + ' kênh</em>' : '📚 Chủ đề & giáo trình <em>' + (lib.length - nChan) + ' nhóm</em>') + '</div>';
+      }
+      var next = lib[i + 1], eol = (++col % 5 === 0) || !next || (isChan(next) ? 'chan' : 'topic') !== s;
       var n = g.videos.length, d = doneCount(g);
       var badge = g.thumb ? '<img class="isle-badge" src="' + esc(g.thumb) + '" alt="">' : g.emoji ? '<span class="isle-badge emo">' + esc(g.emoji) + '</span>' : '';
-      html += '<div class="ch isle t-' + TONE[i % 6] + (g.surprise ? ' gift' : '') + (i === chIdx ? ' current' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.07) + 's;-webkit-animation-delay:' + (i * 0.07) + 's"><div class="isle-pic">' +
+      html += '<div class="ch isle t-' + TONE[i % 6] + (s === 'chan' ? ' is-chan' : '') + (eol ? ' eol' : '') + (g.surprise ? ' gift' : '') + (i === chIdx ? ' current' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.07) + 's;-webkit-animation-delay:' + (i * 0.07) + 's"><div class="isle-pic">' +
         (g.surprise ? '<span class="gift-ic">🎁</span>' : '<img src="../app/art/' + ART[i % 6] + '.webp" alt="">' + badge) + '</div>' +
         '<span class="name">' + esc(g.title) + '</span><span class="isle-st">' + (g.surprise ? '🎲 mỗi lần một khác' : g.numbered ? '⭐ ' + d + '/' + n + ' bài' : '▶ ' + n + ' video') + '</span></div>';
     });
@@ -427,6 +437,20 @@
   }
 
   // Số ô trên một hàng (đo trên màn hình, đúng với mọi cỡ TV)
+  function rowStep(items, idx, dir) {
+    var cur = items[idx]; if (!cur) return -1;
+    var y = cur.offsetTop, x = cur.offsetLeft + cur.offsetWidth / 2, row = null, best = -1, bd = 1e9, i, ty;
+    for (i = 0; i < items.length; i++) {
+      ty = items[i].offsetTop;
+      if (dir > 0 ? ty > y + 4 : ty < y - 4) if (row === null || (dir > 0 ? ty < row : ty > row)) row = ty;
+    }
+    if (row === null) return -1;
+    for (i = 0; i < items.length; i++) if (Math.abs(items[i].offsetTop - row) < 4) {
+      var d = Math.abs(items[i].offsetLeft + items[i].offsetWidth / 2 - x);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
   function cols(items, box) {
     if (!items.length) return 1;
     var t = items[0].offsetTop, c = 0;
@@ -449,12 +473,8 @@
       n = sideItems().length; c = cols(sideItems(), $('#isles'));
       if (k === K.LEFT && sideIdx > 0) sideIdx--;
       else if (k === K.RIGHT && sideIdx < n - 1) sideIdx++;
-      else if (k === K.UP) { if (sideIdx - c >= 0) sideIdx -= c; else { zone = 'albtn'; focus(); return; } }
-      else if (k === K.DOWN) {
-        if (sideIdx + c < n) sideIdx += c;
-        else if (Math.floor(sideIdx / c) < Math.floor((n - 1) / c)) sideIdx = n - 1;
-        else { zone = 'tab'; focus(); return; }
-      }
+      else if (k === K.UP) { c = rowStep(sideItems(), sideIdx, -1); if (c >= 0) sideIdx = c; else { zone = 'albtn'; focus(); return; } }
+      else if (k === K.DOWN) { c = rowStep(sideItems(), sideIdx, 1); if (c >= 0) sideIdx = c; else { zone = 'tab'; focus(); return; } }
       else if (BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); return; }
       else if (k === K.ENTER && sideIdx < lib.length) {
         if (sideIdx === 0 && lib[0].surprise) { showChannel(0); reshuffle(); }
