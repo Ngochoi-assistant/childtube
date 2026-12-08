@@ -338,3 +338,19 @@ body.playing { background: #000; }
 #home.inside #grid .card, #home.inside #grid .card:nth-child(even), #home.inside #grid.bubbles .card { width: 16.4vw; margin: 0 1vw 2.4vw 1vw; }
 #home.inside #grid .card .t { font-size: 1.1vw; }
 #home.inside #grid.dim .card { opacity: .75; }
+
+/* ===== v32: hiện ảnh video (thumbnail) trên mọi ô bài — ở dải Xem nhanh, trong đảo và đảo Bất ngờ =====
+   Ô luôn là hình chữ nhật 16:9 bo góc để thấy rõ ảnh; biểu tượng chủ đề thu nhỏ thành huy hiệu tròn ở góc dưới trái. */
+#grid .card .thumb, #home[data-w] #grid .card .thumb, #home[data-w] #grid.bubbles .card .thumb {
+  width: auto !important; height: 0 !important; max-height: none !important; padding: 56.25% 0 0 !important; margin: 0 !important;
+  border-radius: 1.2vw !important; background: #E8E0FF; }
+#grid .thumb img, #grid.bubbles .thumb img { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; z-index: 0; }
+#grid .thumb:after { display: none; }
+#home[data-w] #grid .card:before, #home[data-w] #grid.bubbles .card:before { display: none; }
+#home[data-w][data-w] #grid .card .t { margin-top: .5vw; }
+#grid .sym, #grid.bubbles .sym { left: .4vw; top: auto; right: auto; bottom: .4vw; width: 2.6vw; height: 2.6vw; font-size: 1.5vw; border-radius: 50%;
+  background: rgba(255, 255, 255, .92); text-shadow: none; box-shadow: 0 .2vw .5vw rgba(64, 44, 140, .3); }
+#grid .card.focus .sym { -webkit-transform: none; transform: none; }
+#home:not(.inside) #grid .sym { width: 1.9vw; height: 1.9vw; font-size: 1.1vw; left: .25vw; bottom: .25vw; }
+#grid .card.locked .thumb img { -webkit-filter: grayscale(1); filter: grayscale(1); opacity: .6; }
+#home.inside #grid .card .t { margin-top: .5vw; }
