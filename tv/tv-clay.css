@@ -412,3 +412,10 @@ body.playing { background: #000; }
 .fx-keys span { display: inline-block; font-size: 1.1vw; font-weight: 800; color: var(--violet-deep); background: var(--panel-2); border-radius: 1vw; padding: .35vw .9vw; margin: .5vw .5vw 0 0; }
 .fd-empty { margin: 14vh auto 0; max-width: 56vw; padding: 3vw 4vw; background: #fff; border-radius: 2vw; box-shadow: var(--sh); font-size: 1.7vw; line-height: 1.6; text-align: center; color: var(--text-2); }
 .fd-empty span { display: block; font-size: 5vw; margin-bottom: 1vw; }
+
+/* ---------- v36: vùng ✨ Video mới trên bản đồ (bé xem thử, bố mẹ nhập mã phê duyệt để xem tiếp) ---------- */
+.isle-sec.sg { color: #B26A00; background: rgba(255, 246, 220, .9); margin-top: .4vw; }
+.ch.isle.is-sg .isle-pic { box-shadow: 0 0 0 .3vw #FFD66B, 0 .6vw 1.4vw rgba(255, 170, 40, .35); }
+.ch.isle.is-sg .isle-st { color: #B26A00; }
+.thumb .pv-tag { position: absolute; right: .5vw; bottom: .5vw; z-index: 2; background: #FFD66B; color: #6B4000; font-weight: 900; font-size: .95vw; padding: .2vw .7vw; border-radius: .8vw; }
+#home:not(.inside) .thumb .pv-tag { font-size: .7vw; padding: .1vw .5vw; }

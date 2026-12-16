@@ -546,7 +546,7 @@ function approvalCenterHtml() {
       <div class="info"><div class="t">${esc(g.name)}</div><div class="m">${kidLabel(g.child_id)} · Bản nháp${g.ai ? ' · có phần AI soạn' : ''} — xem lại rồi bấm Xuất bản</div></div><span class="m">›</span></div>`);
   const total = req.length + ai.length + drafts.length;
   return `<div class="card pt-apsum"><b>✅ Trung tâm phê duyệt</b><div class="m">Mọi thứ mới (video, giáo trình, đề xuất của AI) chỉ đến với bé sau khi bạn duyệt.</div>
-      <div class="pt-echips">${[ap.videos.reduce((n, s) => n + s.n, 0) && `🎬 ${ap.videos.reduce((n, s) => n + s.n, 0)} video`, drafts.length && `📝 ${drafts.length} nháp`, ai.length && `🤖 ${ai.length} đề xuất AI`, req.length && `🧩 ${req.length} đề xuất khác`].filter(Boolean).map((x) => `<span>${x}</span>`).join('') || '<span>Không có gì chờ duyệt 🎉</span>'}</div></div>
+      <div class="pt-echips">${[ap.videos.reduce((n, s) => n + s.n, 0) && `🎬 ${ap.videos.reduce((n, s) => n + s.n, 0)} video`, drafts.length && `📝 ${drafts.length} nháp`, ai.length && `🤖 ${ai.length} đề xuất AI`, req.length && `🧩 ${req.length} đề xuất khác`].filter(Boolean).map((x) => `<span>${x}</span>`).join('') || '<span id="ap-none">Không có gì chờ duyệt 🎉</span>'}<span id="ap-sg" class="hidden"></span></div></div>
     ${block('🧩 Đề xuất chờ duyệt', req)}${block('🤖 Đề xuất AI chưa chốt', ai)}${block('📝 Giáo trình nháp', drafts)}`;
 }
 const _renderReview = renderReview;

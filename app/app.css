@@ -226,3 +226,8 @@ h2 .btn { flex-shrink: 0; }
 .gs-item:first-child { border-top: 0; }
 .gs-t { font-weight: 600; font-size: 15px; line-height: 1.35; margin: 2px 0; }
 .gs-item .btn { margin-top: 8px; }
+/* Gợi ý video mới (tab Cần bạn) */
+.sg-item .sg-act { display: flex; gap: 8px; margin-top: 4px; }
+.sg-item .sg-act .btn { margin-top: 0; }
+.sg-item .sg-act .btn.primary { flex: 1; }
+.sg-item .badge { white-space: normal; line-height: 1.5; }

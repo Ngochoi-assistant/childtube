@@ -820,8 +820,46 @@ async function renderReview() {
   box.innerHTML = '<div class="empty"><span class="spin"></span></div>';
   try { pend = await rpc('ct_pending'); } catch (e) { return toast(e.message, true); }
   if (tab === 'review') box.innerHTML = viewReview();
+  loadSuggest(false);
+}
+// ---------- Gợi ý video mới theo tuổi + năng lực: bố mẹ xem thử rồi duyệt ----------
+let sug = { items: null, children: [], busy: false, err: '' };
+async function loadSuggest(refresh) {
+  sug.busy = true; sug.err = ''; paintSuggest();
+  try {
+    const r = await rpc('ct_suggestions', { p_child: V.child || null, p_refresh: !!refresh });
+    sug.items = r.items; sug.children = r.children;
+    if (refresh) toast(r.added ? `Đã thêm ${r.added} gợi ý mới` : 'Chưa tìm được video mới phù hợp, thử lại sau nhé');
+  } catch (e) { sug.err = e.message; }
+  sug.busy = false; paintSuggest();
+}
+function paintSuggest() {
+  const el = $('#sg-box'); if (el && tab === 'review') el.innerHTML = viewSuggestInner();
+  const n = (sug.items || []).length, chip = $('#ap-sg'), none = $('#ap-none');   // ô tóm tắt của Trung tâm phê duyệt
+  if (chip) { chip.textContent = `✨ ${n} video gợi ý`; chip.classList.toggle('hidden', !n); }
+  if (none) none.classList.toggle('hidden', !!n);
+}
+const sgDur = (s) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '');
+function viewSuggestInner() {
+  const kids = sug.children.length > 1, list = sug.items || [];
+  const head = `<h2>✨ Gợi ý mới cho bé${list.length ? ` (${list.length})` : ''}<button class="btn small" data-a="sg-more" ${sug.busy ? 'disabled' : ''}>${sug.busy ? '<span class="spin"></span>' : '🔄 Gợi ý thêm'}</button></h2>
+    <p class="hint" style="margin-top:-4px">Chọn theo tuổi và lĩnh vực bé cần phát triển. Bấm vào ảnh để xem thử. Video chỉ lên TV (mục ❤️ Yêu thích) khi bạn bấm <b>✅ Duyệt</b>.
+      Trên TV, bé thấy các video này ở vùng <b>✨ Video mới</b> nhưng chỉ xem thử 45 giây; muốn xem tiếp, bố mẹ nhập mã phê duyệt (mã PIN TV) ngay trên TV.</p>`;
+  if (sug.err) return head + `<div class="card"><div class="empty">${esc(sug.err)}</div></div>`;
+  if (sug.items === null) return head + '<div class="card"><div class="empty"><span class="spin"></span> Đang tìm video hợp với bé…</div></div>';
+  if (!list.length) return head + '<div class="card"><div class="empty">Chưa có gợi ý mới. Bấm <b>🔄 Gợi ý thêm</b> để tìm ngay.</div></div>';
+  return head + list.map((v) => `<div class="card sg-item" data-id="${v.id}">
+      ${previewBox(v.video_id)}
+      <div class="t" style="font-size:15px;font-weight:700">${esc(v.title)}</div>
+      <div class="m">${esc(v.channel || '')}${v.seconds ? ' · ' + sgDur(v.seconds) : ''}${kids && v.child ? ' · cho ' + esc((v.child_emoji || '') + ' ' + v.child) : ''}</div>
+      <div style="margin:6px 0"><span class="badge">${esc(v.reason || '')}</span></div>
+      <div class="sg-act"><button class="btn primary small" data-a="sg-ok">✅ Duyệt cho bé xem</button><button class="btn small" data-a="sg-no">Bỏ qua</button></div>
+    </div>`).join('');
 }
 function viewReview() {
+  return `<div id="sg-box">${viewSuggestInner()}</div>` + viewPending();
+}
+function viewPending() {
   if (!pend.length) {
     return `<h2>✅ Duyệt video</h2><div class="card"><div class="empty">Không có video nào đang chờ duyệt. 🎉<br>Khi kênh có video mới, chúng hiện ở đây trước khi lên TV.</div></div>
     <p class="hint">Kênh nào để chế độ <b>Cho xem tất cả</b> thì không cần duyệt. Đổi chế độ ở trang chi tiết của kênh (tab Danh sách).</p>`;
@@ -1036,6 +1074,15 @@ $('#view').addEventListener('click', async (e) => {
   }
   if (a === 'gorev') return $('#tabs [data-tab="review"]').click();
   // --- Tab Duyệt ---
+  if (a === 'sg-more') return loadSuggest(true);
+  if (a === 'sg-ok' || a === 'sg-no') {
+    const card = b.closest('.sg-item'), id = card.dataset.id, ok = a === 'sg-ok';
+    const n = await act(() => rpc('ct_suggest_decide', { p_ids: [id], p_on: ok }), ok ? 'Đã duyệt: video lên TV ở mục ❤️ Yêu thích' : 'Đã bỏ qua, sẽ không gợi ý lại');
+    if (n === undefined) return;
+    sug.items = (sug.items || []).filter((x) => x.id !== id); paintSuggest();
+    if (V.counts) { V.counts = Math.max(0, V.counts - 1); topbar(); }
+    return ok ? quietLoad() : null;
+  }
   if (a === 'rv-all') {
     if (!confirm(`Cho bé xem tất cả ${pend.length} video đang chờ?`)) return;
     await act(() => rpc('ct_approve', { p_videos: pend.map((v) => v.id), p_on: true }), 'Đã duyệt tất cả');

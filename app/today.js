@@ -33,7 +33,7 @@ const Today = {
   alertHtml() {
     const a = this.ov.approvals;
     if (!a.total) return '';
-    const parts = [a.videos && `${a.videos} video mới`, a.ai_proposals && `${a.ai_proposals} giáo trình AI soạn`, a.drafts && `${a.drafts} giáo trình đang soạn`, a.requests && `${a.requests} đề xuất`].filter(Boolean);
+    const parts = [a.videos && `${a.videos} video mới`, a.ai_proposals && `${a.ai_proposals} giáo trình AI soạn`, a.drafts && `${a.drafts} giáo trình đang soạn`, a.requests && `${a.requests} đề xuất`, a.suggest && `${a.suggest} video gợi ý cho bé`].filter(Boolean);
     return `<div class="td-alert" data-a="V-go" data-v="review"><span>✋</span><b>${a.total} việc chờ bạn: ${esc(parts.join(', '))}</b><button class="btn small dark">Xem</button></div>`;
   },
   kidHtml(d) {

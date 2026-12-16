@@ -192,9 +192,10 @@
     libKey = key;
     paintWho(family);
     var curId = lib[chIdx] && lib[chIdx].id;
-    var topics = rows.filter(function (g) { return !isChan(g); }), chans = rows.filter(isChan);
-    rows = topics.concat(chans);                           // chủ đề trước, kênh sau (mỗi loại một vùng riêng trên bản đồ)
-    lib = rows.length ? [surprise(rows)].concat(rows) : rows;
+    var topics = rows.filter(function (g) { return !isChan(g) && !isSg(g); }), chans = rows.filter(isChan), sgs = rows.filter(isSg);
+    rows = topics.concat(sgs, chans);                      // chủ đề → ✨ video mới (xem thử) → kênh: mỗi loại một vùng riêng trên bản đồ
+    var ok = topics.concat(chans);                         // Bất ngờ chỉ bốc video bố mẹ đã duyệt
+    lib = ok.length ? [surprise(ok)].concat(rows) : rows;
     chIdx = 0;
     for (var i = 0; i < lib.length; i++) if (lib[i].id === curId) chIdx = i;
     if (zone === 'side') sideIdx = Math.min(sideIdx, lib.length);
@@ -235,19 +236,19 @@
   function isChan(g) { return g && g.section === 'source'; }
   function renderSide() {
     var html = '', sec = '', col = 0;
-    var nChan = lib.filter(isChan).length;
+    var nChan = lib.filter(isChan).length, nSg = lib.filter(isSg).length;
     lib.forEach(function (g, i) {
-      var s = isChan(g) ? 'chan' : 'topic';
+      var s = isChan(g) ? 'chan' : isSg(g) ? 'sg' : 'topic';
       if (s !== sec) {                                    // đầu mỗi vùng: một dòng tiêu đề
         sec = s; col = 0;
-        html += '<div class="isle-sec ' + s + '">' + (s === 'chan' ? '📺 Kênh YouTube <em>' + nChan + ' kênh</em>' : '📚 Chủ đề & giáo trình <em>' + (lib.length - nChan) + ' nhóm</em>') + '</div>';
+        html += '<div class="isle-sec ' + s + '">' + (s === 'chan' ? '📺 Kênh YouTube <em>' + nChan + ' kênh</em>' : s === 'sg' ? '✨ Video mới cho bé <em>xem thử · bố mẹ duyệt để xem hết</em>' : '📚 Chủ đề & giáo trình <em>' + (lib.length - nChan - nSg) + ' nhóm</em>') + '</div>';
       }
-      var next = lib[i + 1], eol = (++col % 5 === 0) || !next || (isChan(next) ? 'chan' : 'topic') !== s;
+      var next = lib[i + 1], eol = (++col % 5 === 0) || !next || (isChan(next) ? 'chan' : isSg(next) ? 'sg' : 'topic') !== s;
       var n = g.videos.length, d = doneCount(g);
       var badge = g.thumb ? '<img class="isle-badge" src="' + esc(g.thumb) + '" alt="">' : g.emoji ? '<span class="isle-badge emo">' + esc(g.emoji) + '</span>' : '';
-      html += '<div class="ch isle t-' + TONE[i % 6] + (s === 'chan' ? ' is-chan' : '') + (eol ? ' eol' : '') + (g.surprise ? ' gift' : '') + (i === chIdx ? ' current' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.07) + 's;-webkit-animation-delay:' + (i * 0.07) + 's"><div class="isle-pic">' +
+      html += '<div class="ch isle t-' + TONE[i % 6] + (s === 'chan' ? ' is-chan' : s === 'sg' ? ' is-sg' : '') + (eol ? ' eol' : '') + (g.surprise ? ' gift' : '') + (i === chIdx ? ' current' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.07) + 's;-webkit-animation-delay:' + (i * 0.07) + 's"><div class="isle-pic">' +
         (g.surprise ? '<span class="gift-ic">🎁</span>' : '<img src="../app/art/' + ART[i % 6] + '.webp" alt="">' + badge) + '</div>' +
-        '<span class="name">' + esc(g.title) + '</span><span class="isle-st">' + (g.surprise ? '🎲 mỗi lần một khác' : g.numbered ? '⭐ ' + d + '/' + n + ' bài' : '▶ ' + n + ' video') + '</span></div>';
+        '<span class="name">' + esc(g.title) + '</span><span class="isle-st">' + (g.surprise ? '🎲 mỗi lần một khác' : isSg(g) ? '👀 xem thử ' + n + ' video' : g.numbered ? '⭐ ' + d + '/' + n + ' bài' : '▶ ' + n + ' video') + '</span></div>';
     });
     html += '<div class="ch isle parent" data-i="' + lib.length + '"><div class="isle-pic"><span class="lock">🔒</span></div><span class="name">Bố mẹ</span><span class="isle-st">cần mã PIN</span></div>';
     $('#channels').innerHTML = '<div id="isles">' + html + '<div id="hopper"><img src="' + myLook().src + '" alt=""></div></div>';
@@ -309,7 +310,7 @@
   // Vào lại đảo Bất ngờ: bốc lượt mới
   function reshuffle() {
     if (!lib[0] || !lib[0].surprise) return;
-    lib[0] = surprise(lib.slice(1));
+    lib[0] = surprise(lib.slice(1).filter(function (g) { return !isSg(g); }));
     if (chIdx === 0) renderGrid();
   }
   // Biểu tượng theo chủ đề (đọc từ tên video + tên nhóm). Không khớp thì dùng biểu tượng của nhóm, rồi tới bộ vui mặc định.
@@ -342,7 +343,7 @@
     }
     $('#grid').innerHTML = g ? g.videos.map(function (v, i) {
       var locked = isLocked(g, i);
-      var badges = (g.numbered ? '<span class="num">' + lessonLabel(v, i) + '</span>' : '') + (v.done ? '<span class="tick">⭐</span>' : '') + (locked ? '<span class="lock-ic">🔒</span>' : '<span class="play"></span>');
+      var badges = (g.numbered ? '<span class="num">' + lessonLabel(v, i) + '</span>' : '') + (v.done ? '<span class="tick">⭐</span>' : '') + (locked ? '<span class="lock-ic">🔒</span>' : '<span class="play"></span>') + (isSg(g) && v.sg && !v.ok ? '<span class="pv-tag">✨ Xem thử</span>' : '');
       return '<div class="card' + (locked ? ' locked' : '') + (v.done ? ' done' : '') + '" data-i="' + i + '"><div class="thumb"><img src="' + thumb(v.id) + '" alt="" loading="lazy" decoding="async"><span class="sym">' + symOf(v, g, i) + '</span>' + badges + '</div><div class="t">' + esc(v.title) + '</div></div>';
     }).join('') : '';
     $('#grid').scrollTop = 0; $('#grid').scrollLeft = 0;
@@ -1161,6 +1162,22 @@
     if (q && q.it.media) list.push(q.it.media[0]);
     list.forEach(function (m) { if (m && m.type === 'img') new Image().src = phUrl(m); });
   }
+  // TV Samsung (Tizen) vẽ video trên lớp phần cứng, bỏ qua object-fit → video bị kéo méo.
+  // Tự tính khung đúng tỉ lệ cho từng video theo kích thước thật của nó.
+  function fitVid(v) {
+    var w = v.videoWidth, h = v.videoHeight, box = v.parentNode;
+    if (!w || !h || !box) return;
+    var bw = box.clientWidth, bh = box.clientHeight;
+    if (!bw || !bh) return;
+    var s = Math.min(bw / w, bh / h), fw = Math.round(w * s), fh = Math.round(h * s);
+    v.style.width = fw + 'px'; v.style.height = fh + 'px';
+    v.style.left = Math.round((bw - fw) / 2) + 'px'; v.style.top = Math.round((bh - fh) / 2) + 'px';
+  }
+  document.addEventListener('loadedmetadata', function (e) { if (e.target && e.target.tagName === 'VIDEO') fitVid(e.target); }, true);
+  window.addEventListener('resize', function () {
+    var vs = document.querySelectorAll('.fx-media video, #alv-vid');
+    for (var i = 0; i < vs.length; i++) fitVid(vs[i]);
+  });
   function fdItems() { return $('#fd-list').querySelectorAll('.fx'); }
   function fdFocus() {
     var el = fdItems()[0];
@@ -1278,6 +1295,7 @@
     $('#osd-title').textContent = videos[idx].title;
     showOsd();
     watchStart(videos[idx]);
+    if (pvOn()) toast('✨ Video mới: con xem thử ' + PV_SEC + ' giây nhé');
     // Giáo trình có thể chỉ định đoạn video (giây bắt đầu s / kết thúc e)
     var req = { videoId: videos[idx].id };
     if (videos[idx].s) req.startSeconds = videos[idx].s;
@@ -1576,6 +1594,7 @@
     if (hasNext() && left > 0) {
       btns.push(['next', left < 300 ? '▶ Xem video cuối cùng' : g && g.numbered ? '▶ Tiếp: ' + lessonLabel(queue.videos[queue.idx + 1], queue.idx + 1) : '▶ Video tiếp']);
     }
+    $('#end-h').textContent = 'Con xem xong rồi!';
     $('#end-title').textContent = (g && g.numbered ? lessonLabel(v, queue.idx) + ' · ' : '') + v.title;
     $('#end-btns').innerHTML = btns.map(function (b) { return '<button class="ebtn" data-act="' + b[0] + '">' + esc(b[1]) + '</button>'; }).join('');
     $('#end-idea').textContent = IDEAS[Math.floor(Math.random() * IDEAS.length)];
@@ -1590,6 +1609,7 @@
 
   function endAct(act) {
     clearTimeout(endTimer);
+    if (act === 'pvpin') { openPin('pv'); return; }
     if (act === 'again') play(queue.videos, queue.idx);
     else if (act === 'next') { play(queue.videos, queue.idx + 1); gridIdx = queue.idx; }
     else stop();
@@ -1653,6 +1673,7 @@
     var d = player.getDuration();
     if (wl && player.getPlayerState() === 1) { wl.played += 1; if (d > 0) wl.duration = d; watchFlush(wl, false); countSec(d); }
     if (zone === 'player' && !$('#osd').classList.contains('off')) paintOsd();
+    pvCheck();
   }
 
   // Đếm giờ xem; báo trước lúc còn 5 phút và 1 phút (qua OSD, lớp duy nhất được hiện trên video).
@@ -1703,10 +1724,57 @@
     else showOsd();
   }
 
+  // ---------- ✨ Video mới (vùng trên bản đồ): bé chỉ xem thử, xem tiếp cần mã phê duyệt ----------
+  // Gợi ý theo tuổi + năng lực (cloud gửi kèm danh sách, section 'sg', mỗi video có id gợi ý v.sg).
+  // Xem thử PV_SEC giây thì dừng; bố mẹ nhập mã phê duyệt (mã PIN) → video được duyệt (vào ❤️ Yêu thích) và chạy tiếp từ chỗ dừng.
+  var PV_SEC = 45, pinMode = '', pvAt = 0;
+  function isSg(g) { return g && g.section === 'sg'; }
+  function pvOn() { var v = queue && queue.videos[queue.idx]; return !!(queue && isSg(queue.group) && v && v.sg && !v.ok); }
+  function pvCheck() {
+    if (zone !== 'player' || !pvOn() || !playerReady) return;
+    var t = player.getCurrentTime ? player.getCurrentTime() : 0;
+    if (t >= PV_SEC) pvEnd(Math.floor(t));
+  }
+  function pvEnd(t) {
+    pvAt = t;
+    var v = queue.videos[queue.idx];
+    endPlayback();
+    clearTimeout(endTimer);
+    $('#end-h').textContent = 'Hết phần xem thử rồi! 👀';
+    $('#end-title').textContent = '✨ ' + v.title;
+    $('#end-btns').innerHTML = '<button class="ebtn" data-act="pvpin">🔑 Bố mẹ nhập mã · xem tiếp</button><button class="ebtn" data-act="home">🏠 Chọn video khác</button>';
+    $('#end-idea').textContent = 'Video này mới, bố mẹ chưa duyệt. Muốn xem tiếp, con nhờ bố mẹ nhập mã phê duyệt nhé!';
+    $('#end-left').textContent = '';
+    $('#end').classList.remove('hidden');
+    zone = 'end'; endIdx = 0; focus();
+    endTimer = setTimeout(function () { if (zone === 'end') stop(); }, 180000);
+  }
+  // Mã đúng: duyệt trên cloud rồi phát tiếp
+  function pvApprove(code) {
+    var v = queue && queue.videos[queue.idx];
+    if (!v) return;
+    $('#pin-msg').textContent = 'Đang duyệt…';
+    rpc('ct_tv_suggest_decide', { p_device: device.id, p_secret: device.secret, p_pin: code, p_id: v.sg, p_on: true }).then(function () {
+      $('#pin').classList.add('hidden'); pinMode = '';
+      v.ok = true; v.s = Math.max(0, pvAt - 2);
+      toast('✅ Đã duyệt · video nằm ở mục ❤️ Yêu thích');
+      play(queue.videos, queue.idx);
+      setTimeout(hello, 3000);   // cập nhật bản đồ: video chuyển sang Yêu thích
+    }).catch(function (e) { pin = ''; drawPin(); $('#pin-msg').textContent = /mã phê duyệt/.test(e.message) ? 'Sai mã phê duyệt' : 'Không kết nối được, thử lại'; });
+  }
+  // Bố mẹ: mở YouTube thường (app YouTube của TV; TV chưa cho mở app khác thì mở giao diện YouTube TV ngay trong ChildTube)
+  function openYouTube() {
+    try { tizen.application.launch('111299001912', function () {}, function () { location.href = 'https://www.youtube.com/tv'; }); return; } catch (e) { /* chưa có quyền mở app khác */ }
+    location.href = 'https://www.youtube.com/tv';
+  }
+
   // ---------- PIN bố mẹ ----------
   var PAD = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'];
 
-  function openPin() {
+  function openPin(mode) {
+    pinMode = mode || '';
+    $('#pin-title').textContent = pinMode === 'pv' ? 'Mã phê duyệt' : 'Dành cho bố mẹ';
+    $('#pin-sub').textContent = pinMode === 'pv' ? 'Bố mẹ nhập mã PIN để duyệt video này cho bé xem tiếp' : 'Nhập mã PIN';
     pin = '';
     pinIdx = 0;
     $('#pin-pad').innerHTML = PAD.map(function (d, i) { return '<button class="key" data-i="' + i + '">' + d + '</button>'; }).join('');
@@ -1742,6 +1810,7 @@
     if (Date.now() < pinLockUntil) { $('#pin-msg').textContent = 'Sai nhiều lần, đợi ' + Math.ceil((pinLockUntil - Date.now()) / 1000) + ' giây'; return; }
     if (pin.length < 4) { $('#pin-msg').textContent = 'Mã PIN có 4–6 số'; return; }
     rpc('ct_tv_pin', { p_device: device.id, p_secret: device.secret, p_pin: pin }).then(function (ok) {
+      if (ok && pinMode === 'pv') { pinFails = 0; pvApprove(pin); return; }
       if (ok && qzPin) { pinFails = 0; qzPin = false; $('#pin').classList.add('hidden'); qzEnd(); return; }   // bố mẹ cho bỏ qua giải lao
       if (ok) { pinFails = 0; $('#pin').classList.add('hidden'); openParent(); return; }
       if (++pinFails >= 5) { pinFails = 0; pinLockUntil = Date.now() + 60000; }
@@ -1761,6 +1830,7 @@
     else if (k === K.ENTER) pressPad(PAD[pinIdx]);
     else if (BACK.indexOf(k) >= 0) {
       if (qzPin) { qzPin = false; $('#pin').classList.add('hidden'); zone = 'qz'; focus(); return; }
+      if (pinMode === 'pv') { pinMode = ''; $('#pin').classList.add('hidden'); zone = 'end'; focus(); return; }
       closeModal(); return;
     }
     focus();
@@ -1771,6 +1841,7 @@
     $('#admin-url').textContent = APP_URL.replace(/^https?:\/\//, '');
     $('#parent-msg').textContent = '';
     var btns = quota.limit ? [['more15', 'Cho xem thêm 15 phút'], ['more30', 'Cho xem thêm 30 phút']] : [];
+    btns.unshift(['youtube', '▶ Mở YouTube thường (cho bố mẹ)']);
     btns.push(['refresh', 'Tải lại danh sách']);
     if (ytLogin()) btns.push(['ytlogin', '▶ YouTube Premium: đang bật · đăng nhập lại'], ['ytoff', 'Tắt YouTube Premium (phát ẩn danh)']);
     else btns.push(['ytlogin', '▶ Đăng nhập YouTube Premium (bỏ quảng cáo)']);
@@ -1785,6 +1856,7 @@
 
   function parentAct(act) {
     if (act === 'close') return closeModal();
+    if (act === 'youtube') { $('#parent-msg').textContent = 'Đang mở YouTube… xem xong bấm ↩ hoặc mở lại ChildTube.'; setTimeout(openYouTube, 600); return; }
     if (act === 'more15' || act === 'more30') {
       extra.n += act === 'more15' ? 15 : 30;
       saveDay('ct-extra', extra);
@@ -1885,7 +1957,7 @@
       else if (at) { al.tab = [].indexOf.call($('#al-tabs').children, at); al.idx = 0; paintAlbum(); }
       return;
     }
-    if (zone === 'pin') { if (key) { pinIdx = +key.getAttribute('data-i'); focus(); pressPad(PAD[pinIdx]); } else if (t === $('#pin')) closeModal(); return; }
+    if (zone === 'pin') { if (key) { pinIdx = +key.getAttribute('data-i'); focus(); pressPad(PAD[pinIdx]); } else if (t === $('#pin')) { if (pinMode === 'pv') pinKey(27); else closeModal(); } return; }
     if (zone === 'parent') { if (pb) parentAct(pb.getAttribute('data-act')); else if (t === $('#parent')) closeModal(); return; }
     if (zone === 'end') { var eb = t.closest('.ebtn'); if (eb) endAct(eb.getAttribute('data-act')); return; }
     if (zone === 'limit') { if (t.closest('.ebtn')) openPin(); return; }
