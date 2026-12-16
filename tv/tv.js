@@ -167,7 +167,7 @@
     // Chưa ghép: hỏi mỗi 4 giây. Đã ghép: mỗi 2 phút (chỉ khi bé đang ở trang chủ).
     var wait = zone === 'pair' || zone === 'loading' ? 4000 : 120000;
     pollTimer = setTimeout(function () {
-      if (zone === 'pair' || zone === 'loading' || zone === 'ov' || zone === 'tab' || zone === 'fd' || zone === 'side' || zone === 'grid' || zone === 'limit') hello().then(function () { if (tab === 'ov' && (zone === 'ov' || zone === 'tab')) return loadOverview(); }).then(checkVersion).then(schedule, schedule); else schedule();
+      if (zone === 'pair' || zone === 'loading' || zone === 'ov' || zone === 'tab' || zone === 'fd' || zone === 'side' || zone === 'grid' || zone === 'limit') hello().then(function () { if (zone === 'side' || zone === 'tab') return loadOverview(); }).then(checkVersion).then(schedule, schedule); else schedule();
     }, wait);
   }
   // TV bật lại từ chế độ chờ / quay lại app: cập nhật ngay.
@@ -410,7 +410,6 @@
     $('#home').classList.toggle('onparent', zone === 'side' && sideIdx >= lib.length);
     if (zone === 'side') { el = sideItems()[sideIdx]; if (el) reveal(el, $('#channels')); hop(); }
     else if (zone === 'grid') { el = gridItems()[gridIdx]; if (el) reveal(el, $('#grid')); }
-    if (!inside) peekScroll();
     else if (zone === 'pin') el = $('#pin-pad').children[pinIdx];
     else if (zone === 'parent') el = $('#parent-btns').children[parentIdx];
     else if (zone === 'end') el = $('#end-btns').children[endIdx];
@@ -424,6 +423,7 @@
     else if (zone === 'albtn') el = $('#al-btn');
     else if (zone === 'al') el = alFocusEl();
     if (el) el.classList.add('focus');
+    if (!inside && (zone === 'side' || zone === 'tab')) peekScroll();
     $('#grid').classList.toggle('dim', zone === 'grid');   // đang chọn video: làm mờ các video còn lại
   }
 
@@ -473,7 +473,7 @@
       n = sideItems().length; c = cols(sideItems(), $('#isles'));
       if (k === K.LEFT && sideIdx > 0) sideIdx--;
       else if (k === K.RIGHT && sideIdx < n - 1) sideIdx++;
-      else if (k === K.UP) { c = rowStep(sideItems(), sideIdx, -1); if (c >= 0) sideIdx = c; else { zone = 'albtn'; focus(); return; } }
+      else if (k === K.UP) { c = rowStep(sideItems(), sideIdx, -1); if (c >= 0) sideIdx = c; else return; }
       else if (k === K.DOWN) { c = rowStep(sideItems(), sideIdx, 1); if (c >= 0) sideIdx = c; else { zone = 'tab'; focus(); return; } }
       else if (BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); return; }
       else if (k === K.ENTER && sideIdx < lib.length) {
@@ -502,7 +502,7 @@
   // ---------- Thanh dưới: Trang chính · Xem video · Bảng tin ----------
   // Mỗi tab là một màn hình; các màn phụ (Hành trình, Album) mở toàn màn hình và ẩn thanh dưới.
   // Remote: Back từ nội dung → xuống thanh dưới; ◀ ▶ đổi tab ngay; ▲ hoặc OK → vào nội dung.
-  var tab = 'ov', TABS = ['ov', 'home', 'fd'];
+  var tab = 'home', TABS = ['home', 'fd'];
   function screen(id) {
     ['ov', 'home', 'fd', 'rm', 'al', 'end'].forEach(function (s) { $('#' + s).classList.toggle('hidden', s !== id); });
     $('#tabbar').classList.toggle('hidden', TABS.indexOf(id) < 0);
@@ -514,8 +514,8 @@
   // stay: giữ con trỏ ở thanh dưới (đang lướt qua các tab)
   function goTab(t, stay) {
     clearTimeout(endTimer);
-    if (t === 'ov') showOverview();
-    else if (t === 'fd') showFeed();
+    if (t === 'ov') t = 'home';   // màn báo cáo đã bỏ
+    if (t === 'fd') showFeed();
     else {
       screen('home'); zone = 'side'; sideIdx = chIdx < 0 ? 0 : chIdx;
       if (!stay && timeUp()) { showLimit(); return; }
@@ -529,7 +529,7 @@
     else if (k === K.RIGHT && i < TABS.length - 1) goTab(TABS[i + 1], true);
     else if (k === K.UP || k === K.ENTER) goTab(tab, false);
     else if (BACK.indexOf(k) >= 0) {
-      if (tab !== 'ov') goTab('ov', true);
+      if (tab !== 'home') goTab('home', true);
       else try { tizen.application.getCurrentApplication().exit(); } catch (err) { /* không phải TV */ }
     }
   }
@@ -552,13 +552,11 @@
   // ---------- Trang chính ----------
   // Mở TV: mỗi bé một thẻ gọn — lộ trình tuần này đúng hay lệch, gợi ý điều chỉnh, và các giáo trình để chọn luôn.
   try { ov = JSON.parse(localStorage.getItem('ct-ov')); } catch (e) { ov = null; }
+  // Màn báo cáo (thống kê, lộ trình) đã bỏ khỏi TV: mở TV là vào thẳng bản đồ đảo của bé.
+  // Vẫn tải dữ liệu bé (tên, nhân vật) ngầm để trang chủ đúng bé.
   function showOverview() {
-    clearTimeout(endTimer);
-    screen('ov');
-    zone = 'ov';
-    ovIdx = 0;
-    paintOverview();
     loadOverview();
+    goTab('home');
   }
   function loadOverview() {
     return rpc('ct_tv_overview', { p_device: device.id, p_secret: device.secret }).then(function (r) {
@@ -814,7 +812,7 @@
   function hideRoad() {
     if (rmFrom === 'ov') { showOverview(); return; }
     screen('home');
-    zone = 'rmbtn'; focus();
+    zone = 'side'; focus();
   }
   function paintRoad() {
     var m = mapNodes(), nodes = m.nodes, i, nowI = 0;
@@ -928,7 +926,7 @@
   function hideAlbum() {
     if (al.from === 'ov') { showOverview(); return; }
     screen('home');
-    zone = 'albtn'; focus();
+    zone = 'side'; focus();
   }
   function alThumb(s, k) {
     var it = s.it, m = s.m, cap = '<div class="al-cap"><b>' + esc(it.title || it.text || (it.child ? 'Khoảnh khắc của ' + it.child : 'Khoảnh khắc gia đình')) + '</b>' +
@@ -1039,7 +1037,7 @@
     clearTimeout(al.timer);
     var v = $('#alv-vid'); v.pause(); v.removeAttribute('src'); v.load();
     $('#alv').classList.add('hidden');
-    if (al.back === 'fd') { zone = 'fd'; focus(); return; }   // mở từ Bảng tin
+    if (al.back === 'fd') { zone = 'fd'; if (fd.mi !== al.vIdx && al.vIdx < al.slides.length) fdGo(fd.idx, al.vIdx); else focus(); return; }   // mở từ Bảng tin
     zone = 'al'; al.at = 'row';
     var off = al.slides.length > 1 && !al.slides[0].lesson ? 1 : 0;
     al.idx = Math.min(al.vIdx + off, alCards().length - 1);
@@ -1074,7 +1072,7 @@
   // Cùng dữ liệu với Album (ct_tv_album, mức "Gia đình", 45 ngày). ▲ ▼ lướt từng bài.
   // Bài có video: video tự chạy ngay trong bảng tin (tắt tiếng), OK bật tiếng → tạm dừng → chạy tiếp. Bài chỉ có ảnh: OK xem toàn màn hình.
   // Ảnh/video chỉ tải cho vài bài quanh bài đang chọn để TV không bị nặng.
-  var fd = { idx: 0, posts: [], sound: false };
+  var fd = { idx: 0, mi: 0, posts: [], sound: false };
   var ROLE_I = { owner: '👤', parent: '👤', relative: '👵', teacher: '🧑‍🏫' };
   var KIND_T = { milestone: '🌟 Cột mốc', achievement: '🏆 Thành tích', feedback: '🎤 Nhận xét', activity: '🎨 Hoạt động' };
   function loadAlbum() {
@@ -1094,76 +1092,82 @@
     if (!fd.posts.length) paintFeed();
     loadAlbum().then(function () { if (tab === 'fd') paintFeed(); }, function () { if (tab === 'fd' && !fd.posts.length) paintFeed(); });
   }
-  function fdMedia(ms) {
-    if (!ms.length) return '';
-    var tile = function (m, i, more) {
-      return '<div class="fm' + (m.type === 'video' ? ' v' : '') + '"><' + (m.type === 'video' ? 'video muted preload="metadata"' : 'img alt=""') + ' data-src="' + esc(phUrl(m) + (m.type === 'video' ? '#t=0.5' : '')) + '">' +
-        (m.type === 'video' ? '</video><i class="al-play">▶</i><span class="fm-snd"></span>' : '') + (more ? '<span class="fm-more">+' + more + '</span>' : '') + '</div>';
-    };
-    var n = Math.min(ms.length, 4), more = ms.length - 4;
-    if (n === 1) {
-      // Một ảnh/video: tràn bề ngang, cao theo tỉ lệ ảnh (tối đa ~3/4 màn hình). Ảnh ngang phủ kín bề ngang;
-      // ảnh dọc để nguyên cả ảnh ở giữa, hai bên là nền mờ của chính ảnh.
-      var m = ms[0], W = window.innerWidth, H = m.w && m.h ? Math.round(W * m.h / m.w) : Math.round(W * 9 / 16), tall = m.w && m.h && m.h > m.w;
-      return '<div class="fd-media n1' + (tall ? ' tall' : '') + '" style="height:' + Math.min(H, Math.round(window.innerHeight * 0.74)) + 'px">' +
-        (tall && m.type === 'img' ? '<div class="fm-bg" data-bg="' + esc(phUrl(m)) + '"></div>' : '') + tile(m, 0) + '</div>';
+  // Bảng tin trên TV lớn (kiểu khung ảnh): mỗi lần một bài, vừa khít màn hình, không phải cuộn.
+  // Trái: ảnh/video to · Phải: ai đăng, khi nào, nội dung chữ to.
+  // ▲ ▼ đổi bài · ◀ ▶ đổi ảnh trong bài · OK xem to (video: bật tiếng → tạm dừng → chạy tiếp)
+  function fdMedia(it) {
+    var ms = it.media || [], m = ms[fd.mi];
+    if (!m) {
+      var ic = it.kind === 'feedback' ? '🎤' : it.kind === 'achievement' ? '🏆' : it.kind === 'milestone' ? '🌟' : (it.mood && MOOD[it.mood]) || '📝';
+      return '<div class="fx-media none k-' + esc(it.kind || 'note') + '"><div class="fx-big"><span>' + ic + '</span><b>' +
+        esc(it.title || (it.child ? it.child + ' hôm nay' : 'Hôm nay')) + '</b></div></div>';
     }
-    if (n === 2) return '<div class="fd-media n2">' + tile(ms[0]) + tile(ms[1]) + '</div>';
-    if (n === 3) return '<div class="fd-media n3">' + tile(ms[0]) + '<div class="fm-col">' + tile(ms[1]) + tile(ms[2]) + '</div></div>';
-    return '<div class="fd-media n4"><div class="fm-col">' + tile(ms[0]) + tile(ms[1]) + '</div><div class="fm-col">' + tile(ms[2]) + tile(ms[3], 3, more > 0 ? more : 0) + '</div></div>';
+    var u = esc(phUrl(m));
+    return '<div class="fx-media">' + (m.type === 'video'
+      ? '<video muted loop playsinline preload="auto" src="' + u + '"></video><i class="al-play">▶</i><span class="fm-snd"></span>'
+      : '<div class="fx-bg" style="background-image:url(&quot;' + u + '&quot;)"></div><img alt="" src="' + u + '">') +
+      (ms.length > 1 ? '<div class="fx-dots">' + ms.map(function (x, i) { return '<i' + (i === fd.mi ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+        (fd.mi > 0 ? '<span class="fx-arr l">‹</span>' : '') + (fd.mi < ms.length - 1 ? '<span class="fx-arr r">›</span>' : '') : '') + '</div>';
   }
-  function fdPost(p, i) {
-    var it = p.it, special = it.kind === 'milestone' || it.kind === 'achievement' || it.kind === 'feedback';
-    var rx = it.reacts || {}, rk = Object.keys(rx), rn = 0, j;
+  function fdPost(p) {
+    var it = p.it, rx = it.reacts || {}, rk = Object.keys(rx), rn = 0, j, n = fd.posts.length, ms = it.media || [], m = ms[fd.mi];
     for (j = 0; j < rk.length; j++) rn += rx[rk[j]];
-    var feel = it.mood ? (MOOD[it.mood] || '🙂') + ' đang cảm thấy ' + esc(it.mood) : '';
-    var head = '<div class="fp-head"><span class="fp-av">' + (ROLE_I[it.role] || '👤') + '</span><div class="fp-who"><div><b>' + esc(it.by || 'Gia đình') + '</b>' +
-      (it.child ? ' cùng <b>' + esc((it.emoji || '🧒') + ' ' + it.child) + '</b>' : '') + (feel ? ' <span class="fp-feel">— ' + feel + '</span>' : '') + '</div>' +
-      '<span class="fp-when">' + alDayName(p.day) + (it.time ? ' lúc ' + it.time : '') + ' · 👨‍👩‍👧 Gia đình</span></div></div>';
-    var body = special
-      ? '<div class="fp-mile"><span>' + (it.kind === 'feedback' ? '🎤' : it.kind === 'achievement' ? '🏆' : '🌟') + '</span><div><b>' + esc(it.title || KIND_T[it.kind]) + '</b>' + (it.text ? '<p>' + esc(it.text) + '</p>' : '') + '</div></div>'
-      : (it.title || it.text || (it.acts || []).length ? '<div class="fp-text">' + (KIND_T[it.kind] ? '<span class="fp-tag">' + KIND_T[it.kind] + '</span>' : '') +
-        (it.title ? '<b>' + esc(it.title) + '</b> ' : '') + esc(it.text || '') +
-        ((it.acts || []).length ? '<div class="fp-chips">' + it.acts.map(function (a) { return '<span>✔ ' + esc(a) + '</span>'; }).join('') + '</div>' : '') + '</div>' : '');
-    var sum = rn || it.n_cm ? '<div class="fp-sum"><span>' + (rn ? rk.join('') + ' ' + rn : '') + '</span><span>' + (it.n_cm ? it.n_cm + ' bình luận' : '') + '</span></div>' : '';
-    var cms = (it.comments || []).map(function (c) { return '<div class="fp-cm"><b>' + esc(c.by || 'Người thân') + '</b>' + esc(c.body) + '</div>'; }).join('');
-    return '<article class="fp" data-i="' + i + '">' + head + body + fdMedia(it.media || []) + sum + (cms ? '<div class="fp-cms">' + cms + '</div>' : '') + '</article>';
+    var cms = (it.comments || []).slice(0, 2).map(function (c) { return '<div class="fx-cm"><b>' + esc(c.by || 'Người thân') + '</b>' + esc(c.body) + '</div>'; }).join('');
+    var keys = (fd.idx > 0 ? '<span>▲ Bài trước</span>' : '') + (fd.idx < n - 1 ? '<span>▼ Bài sau</span>' : '') + (ms.length > 1 ? '<span>◀ ▶ Ảnh khác</span>' : '') +
+      '<span>OK ' + (m && m.type === 'video' ? 'Bật tiếng' : 'Xem to') + '</span>';
+    return '<article class="fx">' + fdMedia(it) +
+      '<div class="fx-info">' +
+        '<div class="fx-head"><b>📰 Bảng tin gia đình</b><span>' + (fd.idx + 1) + ' / ' + n + '</span></div>' +
+        '<div class="fx-who"><span class="fx-av">' + (ROLE_I[it.role] || '👤') + '</span><div><b>' + esc(it.by || 'Gia đình') + '</b>' +
+          (it.child ? ' cùng <b>' + esc((it.emoji || '🧒') + ' ' + it.child) + '</b>' : '') +
+          '<em>' + alDayName(p.day) + (it.time ? ' · ' + it.time : '') + '</em></div></div>' +
+        (KIND_T[it.kind] ? '<span class="fx-tag">' + KIND_T[it.kind] + '</span>' : '') +
+        (ms.length && it.title ? '<h2>' + esc(it.title) + '</h2>' : '') +
+        (it.text ? '<p class="fx-text">' + esc(it.text) + '</p>' : '') +
+        (it.mood ? '<div class="fx-feel">' + (MOOD[it.mood] || '🙂') + ' Đang cảm thấy ' + esc(it.mood) + '</div>' : '') +
+        ((it.acts || []).length ? '<div class="fx-chips">' + it.acts.map(function (a) { return '<span>✔ ' + esc(a) + '</span>'; }).join('') + '</div>' : '') +
+        (rn || it.n_cm ? '<div class="fx-sum">' + (rn ? '<span>' + rk.join('') + ' ' + rn + '</span>' : '') + (it.n_cm ? '<span>💬 ' + it.n_cm + ' bình luận</span>' : '') + '</div>' : '') +
+        (cms ? '<div class="fx-cms">' + cms + '</div>' : '') +
+        '<div class="fx-keys">' + keys + '</div>' +
+      '</div></article>';
   }
   function paintFeed() {
     fd.posts = fdPosts();
     var list = $('#fd-list');
+    fdStop();
     if (!fd.posts.length) {
-      list.innerHTML = '<div class="fd-empty">' + (!al.data ? (al.err ? 'Chưa tải được bảng tin, hãy thử lại sau.' : 'Đang mở bảng tin…')
+      list.innerHTML = '<div class="fd-empty"><span>📰</span>' + (!al.data ? (al.err ? 'Chưa tải được bảng tin, hãy thử lại sau.' : 'Đang mở bảng tin…')
         : (al.data.enabled === false ? 'Gia đình chưa bật lưu ảnh, video. Trong app: Cài đặt → Quyền riêng tư → bật “Lưu ảnh, video của bé”.<br>' : '') +
           'Chưa có bài nào gần đây.<br>Bố mẹ, ông bà đăng vào Nhật ký trong app ChildTube (mức “Gia đình”) để bài hiện ở đây.') + '</div>';
       return;
     }
-    list.innerHTML = '<h1 class="fd-h">📰 Bảng tin gia đình</h1>' + fd.posts.map(fdPost).join('');
-    if (fd.idx >= fd.posts.length) fd.idx = 0;
-    if (zone === 'fd') focus(); else fdNear();
+    if (fd.idx >= fd.posts.length) { fd.idx = 0; fd.mi = 0; }
+    fdRender();
   }
-  function fdItems() { return $('#fd-list').querySelectorAll('.fp'); }
-  // Gắn ảnh/video cho bài đang chọn và 2 bài kế tiếp
-  function fdNear() {
-    var ps = fdItems(), i, j, el, src;
-    for (i = Math.max(0, fd.idx - 1); i <= Math.min(ps.length - 1, fd.idx + 2); i++) {
-      el = ps[i].querySelectorAll('[data-src], [data-bg]');
-      for (j = 0; j < el.length; j++) {
-        src = el[j].getAttribute('data-src');
-        if (src) { el[j].src = src; el[j].removeAttribute('data-src'); }
-        else { el[j].style.backgroundImage = 'url("' + el[j].getAttribute('data-bg') + '")'; el[j].removeAttribute('data-bg'); }
-      }
-    }
+  function fdRender() {
+    var p = fd.posts[fd.idx];
+    if (!p) return;
+    if (fd.mi >= (p.it.media || []).length) fd.mi = 0;
+    fdStop();
+    $('#fd-list').innerHTML = fdPost(p);
+    if (zone === 'fd') focus();
+    fdPreload();
   }
+  function fdGo(i, mi) { fd.idx = i; fd.mi = mi; fdRender(); }
+  // Tải sẵn ảnh kế tiếp (trong bài và bài sau) để bấm là hiện ngay
+  function fdPreload() {
+    var p = fd.posts[fd.idx], q = fd.posts[fd.idx + 1], list = [];
+    if (p && p.it.media) list.push(p.it.media[fd.mi + 1]);
+    if (q && q.it.media) list.push(q.it.media[0]);
+    list.forEach(function (m) { if (m && m.type === 'img') new Image().src = phUrl(m); });
+  }
+  function fdItems() { return $('#fd-list').querySelectorAll('.fx'); }
   function fdFocus() {
-    var el = fdItems()[fd.idx], box = $('#fd');
-    if (!el) return null;
-    box.scrollTop = fd.idx ? el.offsetTop - box.clientHeight * 0.03 : 0;
-    fdNear();
-    fdPlay(el);
-    return el;
+    var el = fdItems()[0];
+    if (el) fdPlay(el);
+    return el || null;
   }
-  // Chỉ video của bài đang chọn được chạy; rời bài hoặc rời bảng tin thì dừng
+  // Chỉ video của bài đang xem được chạy; rời bài hoặc rời bảng tin thì dừng
   function fdStop(keep) {
     var vs = $('#fd').querySelectorAll('video');
     for (var i = 0; i < vs.length; i++) if (vs[i] !== keep) { vs[i].removeAttribute('data-hold'); if (!vs[i].paused) vs[i].pause(); }
@@ -1196,21 +1200,22 @@
     box.addEventListener('error', function (e) { if (e.target.tagName === 'VIDEO') { e.target.setAttribute('data-err', '1'); fdSnd(e.target); } }, true);
   })();
   function fdOpen(i) {
-    var p = fd.posts[i], v = fdItems()[i] && fdItems()[i].querySelector('video'); if (!p) return;
+    var p = fd.posts[i], v = $('#fd video'); if (!p) return;
     if (v) { fdToggle(v); return; }
     fdStop();
     al.slides = p.it.media && p.it.media.length ? p.it.media.map(function (m) { return { m: m, it: p.it, day: p.day }; }) : [{ m: null, it: p.it, day: p.day }];
     al.back = 'fd';
-    openStory(0, true);
+    openStory(Math.min(fd.mi, al.slides.length - 1), true);
   }
   function fdKey(k) {
-    var n = fdItems().length;
-    if (BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); return; }
-    if (k === K.UP && fd.idx > 0) fd.idx--;
-    else if (k === K.DOWN) { if (fd.idx < n - 1) fd.idx++; else zone = 'tab'; }
-    else if (k === K.UP && !n) zone = 'tab';
-    else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) { fdOpen(fd.idx); return; }
-    focus();
+    var n = fd.posts.length, p = fd.posts[fd.idx], ms = p ? (p.it.media || []).length : 0;
+    if (BACK.indexOf(k) >= 0 || (!n && (k === K.UP || k === K.DOWN))) { fdStop(); zone = 'tab'; focus(); return; }
+    if (!n) return;
+    if (k === K.UP) { if (fd.idx > 0) fdGo(fd.idx - 1, 0); return; }
+    if (k === K.DOWN) { if (fd.idx < n - 1) fdGo(fd.idx + 1, 0); else { fdStop(); zone = 'tab'; focus(); } return; }
+    if (k === K.RIGHT) { if (fd.mi < ms - 1) fdGo(fd.idx, fd.mi + 1); else if (fd.idx < n - 1) fdGo(fd.idx + 1, 0); return; }
+    if (k === K.LEFT) { if (fd.mi > 0) fdGo(fd.idx, fd.mi - 1); else if (fd.idx > 0) fdGo(fd.idx - 1, 0); return; }
+    if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) fdOpen(fd.idx);
   }
 
   // ---------- Lịch sử xem ----------
@@ -1869,7 +1874,7 @@
     var tb = t.closest('.tb');
     if (tb) { goTab(tb.getAttribute('data-tab')); return; }
     if (zone === 'ov' || (zone === 'tab' && tab === 'ov')) { var ob = t.closest('.obtn'); if (ob) ovAct(ob); return; }
-    if (zone === 'fd' || (zone === 'tab' && tab === 'fd')) { var fp = t.closest('.fp'); if (fp) { zone = 'fd'; fd.idx = +fp.getAttribute('data-i'); focus(); fdOpen(fd.idx); } return; }
+    if (zone === 'fd' || (zone === 'tab' && tab === 'fd')) { var fp = t.closest('.fx-media'); if (fp) { zone = 'fd'; focus(); fdOpen(fd.idx); } return; }
     if (zone === 'rm') { var rb = t.closest('.obtn'); if (rb) rmAct(rb); return; }
     if (t.closest('#rm-btn')) { showRoad('side'); return; }
     if (t.closest('#al-btn')) { goTab('fd'); return; }
@@ -1880,7 +1885,6 @@
       else if (at) { al.tab = [].indexOf.call($('#al-tabs').children, at); al.idx = 0; paintAlbum(); }
       return;
     }
-    if (t.closest('#who')) { goTab('ov'); return; }
     if (zone === 'pin') { if (key) { pinIdx = +key.getAttribute('data-i'); focus(); pressPad(PAD[pinIdx]); } else if (t === $('#pin')) closeModal(); return; }
     if (zone === 'parent') { if (pb) parentAct(pb.getAttribute('data-act')); else if (t === $('#parent')) closeModal(); return; }
     if (zone === 'end') { var eb = t.closest('.ebtn'); if (eb) endAct(eb.getAttribute('data-act')); return; }
