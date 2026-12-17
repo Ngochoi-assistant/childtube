@@ -86,22 +86,34 @@ function childChips() {
 function viewCurricula() {
   let list = curricula().filter((g) => L.showArchived || !g.archived);
   if (L.child !== 'all') list = list.filter((g) => (g.child_id || '') === L.child);
+  if (typeof PF !== 'undefined' && !PF && !plData.busy) { plData.busy = 1; plData().then(() => render()).catch(() => {}); }
+  const fwName = (g) => (typeof PF !== 'undefined' && PF && g.framework && plFw(g.framework) ? plFw(g.framework).emoji + ' ' + plFw(g.framework).name : '');
   const card = (g) => {
-    const s = curStats(g);
+    const s = curStats(g), full = s.main && s.done >= s.main, fw = fwName(g);
     return `<div class="row tap lb-cur ${g.archived ? 'off' : ''}" data-a="L-edit" data-id="${g.id}">
       <div class="av">${esc(g.emoji || '📘')}</div>
       <div class="info"><div class="t">${esc(g.name)}</div>
         <div class="m">${childName(g.child_id)} · ${s.mods} chương · ${s.lessons} bài · ${s.videos} video${g.subject ? ' · ' + esc(g.subject) : ''}</div>
-        <div class="m"><span class="badge ${g.status === 'published' ? 'pub' : 'draft'}">${g.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}</span><span class="badge">${SRC[g.source_type] || SRC.parent}</span>${g.archived ? '<span class="badge">Lưu trữ</span>' : ''}</div>
-        ${s.main ? `<div class="bar sm"><i style="width:${Math.round(s.done / s.main * 100)}%"></i></div>` : ''}</div>
+        <div class="m"><span class="badge ${g.status === 'published' ? 'pub' : 'draft'}">${g.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}</span>${g.level > 1 ? `<span class="badge pub">Cấp ${g.level}</span>` : ''}${fw ? `<span class="badge">${esc(fw)}</span>` : `<span class="badge">${SRC[g.source_type] || SRC.parent}</span>`}${g.archived ? '<span class="badge">Lưu trữ</span>' : ''}</div>
+        ${s.main ? `<div class="bar sm"><i style="width:${Math.round(s.done / s.main * 100)}%"></i></div>` : ''}
+        ${full ? `<button class="btn small primary-s lb-done" data-a="L-complete" data-id="${g.id}">🎉 Bé đã xem hết · Lưu kết quả</button>` : ''}</div>
       <span class="m">›</span></div>`;
   };
+  const rateSum = (r) => { const v = Object.values((r && r.rating) || {}); const n = (k) => v.filter((x) => x === k).length; return v.length ? `😊 ${n('good')} · 🙂 ${n('ok')} · 🔁 ${n('again')}` : ''; };
+  const doneCard = (g) => `<div class="row lb-cur lb-fin">
+      <div class="av">${esc(g.emoji || '📘')}</div>
+      <div class="info"><div class="t">${esc(g.name)}</div>
+        <div class="m">🏁 Học xong ${new Date(g.completed_at).toLocaleDateString('vi-VN')} · ${childName(g.child_id)}${g.review ? ` · ${g.review.done}/${g.review.total} video` : ''}${g.level > 1 ? ' · Cấp ' + g.level : ''}</div>
+        ${g.review ? `<div class="m">${rateSum(g.review)}${g.review.note ? ' · ' + esc(g.review.note) : ''}</div>` : ''}
+        <div class="lb-acts"><button class="btn small primary-s" data-a="L-next" data-id="${g.id}">⬆️ Cấp tiếp theo</button><button class="btn small" data-a="L-reopen" data-id="${g.id}">✎ Điều chỉnh</button><button class="btn small" data-a="L-dup" data-id="${g.id}">⧉ Nhân bản</button><button class="btn small" data-a="L-edit" data-id="${g.id}">👁 Xem</button></div></div></div>`;
+  const active = list.filter((g) => !g.completed_at), fin = list.filter((g) => g.completed_at);
   const nArch = curricula().filter((g) => g.archived).length;
   return `<h2>📚 Giáo trình của bé</h2>${childChips()}
-    <div class="toolbar"><button class="btn small primary-s" data-a="L-ai">🤖 Soạn cùng AI</button><button class="btn small" data-a="L-new">✍️ Tự tạo giáo trình</button><button class="btn small" data-a="newgroup" data-kind="collection">✨ Từ mẫu / theo hồ sơ bé</button></div>
-    <div class="card">${list.length ? list.map(card).join('') : '<div class="empty">Chưa có giáo trình. Bấm <b>Tự tạo giáo trình</b> hoặc chọn từ mẫu.</div>'}</div>
+    <div class="toolbar"><button class="btn small primary-s" data-a="L-plan">🧭 Lên giáo trình theo khung</button><button class="btn small" data-a="L-ai">🤖 Soạn cùng AI</button><button class="btn small" data-a="L-new">✍️ Tự tạo</button><button class="btn small" data-a="newgroup" data-kind="collection">✨ Từ mẫu / hồ sơ bé</button></div>
+    <div class="card">${active.length ? active.map(card).join('') : '<div class="empty">Chưa có giáo trình đang học. Bấm <b>🧭 Lên giáo trình theo khung</b> để bắt đầu.</div>'}</div>
+    ${fin.length ? `<h3 class="lb-h">🏁 Đã học xong (${fin.length})</h3><div class="card">${fin.map(doneCard).join('')}</div>` : ''}
     ${nArch ? `<button class="btn link" data-a="L-arch">${L.showArchived ? 'Ẩn' : 'Hiện'} ${nArch} giáo trình đã lưu trữ</button>` : ''}
-    <p class="hint">Chỉ giáo trình <b>Đã xuất bản</b> mới hiện trên TV. Bản nháp sửa thoải mái, bé không thấy.</p>`;
+    <p class="hint">Chỉ giáo trình <b>Đã xuất bản</b> mới hiện trên TV. Bé xem hết thì bấm <b>Lưu kết quả</b> để ghi lại bé học thế nào, rồi lên cấp tiếp theo.</p>`;
 }
 
 function viewPlaylists() {
@@ -294,7 +306,7 @@ function curInfoSheet(g, after) {
 }
 
 // ---------- Curriculum Editor (toàn màn hình) ----------
-const E = { gid: null, lesson: null, pane: 'tree', lib: 'fav', q: '', results: null, busy: false, other: '' };
+const E = { gid: null, lesson: null, pane: 'tree', lib: 'fav', q: '', results: null, busy: false, other: '', lang: 'vi', fit: true };
 function edGroup() { return S.groups.find((g) => g.id === E.gid); }
 function edLesson(g) {
   for (const m of g.modules || []) for (const l of m.lessons) if (l.id === E.lesson) return { m, l };
@@ -318,6 +330,7 @@ function openEditor(gid) {
   el.classList.remove('hidden');
   document.body.classList.add('ed-open');
   renderEditor();
+  if (typeof PF !== 'undefined' && !PF) plData().then(() => { if (!$('#ed').classList.contains('hidden')) renderEditor(); }).catch(() => {});
 }
 function closeEditor() { const el = $('#ed'); if (el) el.classList.add('hidden'); document.body.classList.remove('ed-open'); render(); }
 async function edReload() {
@@ -344,6 +357,7 @@ function renderEditor() {
       <button class="btn small" data-a="E-preview">👁 Xem trước</button>
       <button class="btn small" data-a="E-dup">⧉ Nhân bản</button>
       <button class="btn small" data-a="E-hist">🕘 Lịch sử</button>
+      ${g.completed_at ? '<button class="btn small primary-s" data-a="E-next">⬆️ Cấp tiếp theo</button>' : '<button class="btn small" data-a="E-done">🏁 Học xong</button>'}
       <button class="btn small" data-a="E-arch">${g.archived ? '↩ Bỏ lưu trữ' : '🗄 Lưu trữ'}</button>
       <button class="btn small ${pub ? '' : 'primary-s'}" data-a="E-pub">${pub ? '🚀 Xuất bản lại' : '🚀 Xuất bản lên TV'}</button>
       ${pub ? '<button class="btn small" data-a="E-unpub">Ẩn khỏi TV</button>' : ''}
@@ -361,7 +375,9 @@ function renderEditor() {
 
 function edTreeHtml(g) {
   const mods = g.modules || [];
-  return `<h3 class="ed-h">Chương & bài</h3>
+  const empty = mods.flatMap((m) => m.lessons).filter((l) => !l.items.length).length;
+  return `${plFwLine(g)}${g.completed_at ? `<div class="pl-fwline">🏁 Đã học xong ${new Date(g.completed_at).toLocaleDateString('vi-VN')} · đang xem lại. Muốn sửa: bấm <b>✎ Thông tin</b> hoặc sửa trực tiếp, rồi xuất bản lại.</div>` : ''}<h3 class="ed-h">Chương & bài</h3>
+    ${empty ? `<button class="btn small primary-s" data-a="E-fill">✨ Tự tìm video cho ${empty} bài còn trống</button>` : ''}
     ${mods.map((m, mi) => `<div class="ed-mod" data-mod="${m.id}">
       <div class="ed-modh"><b>Chương ${mi + 1}.</b> <span class="ed-mt">${esc(m.title)}</span>
         <span class="ed-ctl"><button class="icon-btn" data-a="E-mren" data-id="${m.id}" title="Đổi tên">✎</button><button class="icon-btn" data-a="E-mdel" data-id="${m.id}" title="Xoá chương">🗑</button></span></div>
@@ -384,6 +400,7 @@ function edLessonHtml(g, m, l) {
     <div class="add"><div style="flex:1"><label>Thời lượng dự kiến (phút)</label><input class="ed-in" data-f="minutes" inputmode="numeric" value="${l.minutes || ''}"></div></div>
     <label>Ghi chú cho bố mẹ</label><input class="ed-in" data-f="note" value="${esc(l.note)}" placeholder="Xem cùng bé, chỉ cho bé…">
     <label>Câu hỏi / nhiệm vụ sau bài</label><input class="ed-in" data-f="task" value="${esc(l.task)}" placeholder="Con kể lại cho bố mẹ nghe…">
+    <label>Từ khoá tìm video</label><div class="add"><input class="ed-in" data-f="query" value="${esc(l.query || '')}" placeholder="${esc(l.title)}"><button class="btn" data-a="E-find">🔎 Tìm video cho bài này</button></div>
     <h3 class="ed-h" style="margin-top:16px">Video trong bài (${l.items.length})</h3>
     <div class="ed-items" data-list="item" data-lesson="${l.id}">
       ${l.items.map((it) => {
@@ -410,7 +427,7 @@ function edLibHtml(g, cur) {
   const t = (v, x) => `<button class="chip ${E.lib === v ? 'on' : ''}" data-a="E-lib" data-v="${v}">${x}</button>`;
   const target = cur ? `vào bài “${esc(cur.l.title || 'chưa đặt tên')}”` : 'thành bài mới ở chương cuối';
   const row = (v, inLesson) => `<div class="row"><img class="th" src="${esc(v.thumb || thumb(v.id))}" alt="" data-a="E-prev" data-vid="${v.id}">
-      <div class="info"><div class="t" style="font-size:14px">${esc(v.title)}</div><div class="m">${esc(v.channel || '')}${v.seconds ? ' · ' + lbDur(v.seconds) : ''}${v.embed === false ? ' · ⚠ TV không phát được' : ''}</div></div>
+      <div class="info"><div class="t" style="font-size:14px">${esc(v.title)}</div><div class="m">${esc(v.channel || '')}${v.seconds ? ' · ' + lbDur(v.seconds) : ''}${v.viewsText ? ' · ' + esc(v.viewsText) : ''}${v.embed === false ? ' · ⚠ TV không phát được' : ''}</div>${v.tag || v.dup ? `<div class="m">${v.tag ? `<span class="badge ${v.tag[0] === '✓' ? 'pub' : ''}">${v.tag}</span>` : ''}${v.dup ? '<span class="badge">Đã có trong giáo trình</span>' : ''}</div>` : ''}</div>
       <button class="btn small" data-a="E-add" data-vid="${v.id}" data-title="${esc(v.title)}" ${inLesson || v.embed === false ? 'disabled' : ''}>${inLesson ? '✓' : '➕'}</button></div>`;
   const inL = new Set(cur ? cur.l.items.map((i) => i.video_id) : []);
   let body = '';
@@ -422,8 +439,17 @@ function edLibHtml(g, cur) {
     body = `<div class="add"><input id="ed-link" placeholder="Dán link video hoặc playlist YouTube" autocomplete="off"><button class="btn" data-a="E-link">Thêm</button></div>
       <p class="hint">Playlist: thêm tất cả video của playlist (mỗi video một bài mới, hoặc vào bài đang chọn).</p>`;
   } else if (E.lib === 'search') {
+    const max = plMaxLen(g), sugg = [...new Set([cur && cur.l.query, cur && cur.l.title, ...((g.plan && g.plan.subs) || []).map((x) => x + (E.lang === 'en' ? ' for kids' : ' cho bé'))].filter(Boolean))].slice(0, 4);
+    const fits = (r) => r.seconds && r.seconds <= max && r.embed !== false;
+    let res = (E.results || []).slice();
+    if (E.fit) res = res.filter((r) => !r.seconds || r.seconds <= max * 1.5);
+    res.sort((a, b) => fits(b) - fits(a));
+    const used = new Set(g.items.map((i) => i.video_id));
     body = `<div class="add"><input id="ed-q" placeholder="Tìm video trên YouTube" value="${esc(E.q)}"><button class="btn" data-a="E-search">Tìm</button></div>
-      ${E.busy ? '<div class="empty"><span class="spin"></span></div>' : (E.results || []).map((r) => row(r, inL.has(r.id))).join('')}`;
+      <div class="chips"><button class="chip ${E.lang === 'vi' ? 'on' : ''}" data-a="E-lang" data-v="vi">🇻🇳 Tiếng Việt</button><button class="chip ${E.lang === 'en' ? 'on' : ''}" data-a="E-lang" data-v="en">🇬🇧 Tiếng Anh</button>
+        <button class="chip ${E.fit ? 'on' : ''}" data-a="E-fit">${E.fit ? '✓ ' : ''}Hợp tuổi (≤ ${Math.round(max / 60)} phút)</button></div>
+      ${sugg.length ? `<div class="chips ed-sugg">💡 ${sugg.map((q) => `<button class="chip" data-a="E-sq" data-v="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
+      ${E.busy ? '<div class="empty"><span class="spin"></span></div>' : res.map((r) => row({ ...r, tag: fits(r) ? '✓ Hợp tuổi' : r.seconds > max ? '⏱ Hơi dài' : '', dup: used.has(r.id) }, inL.has(r.id))).join('') || (E.results ? '<div class="empty">Không có video hợp. Thử từ khoá khác hoặc bỏ lọc “Hợp tuổi”.</div>' : '')}`;
   } else if (E.lib === 'other') {
     const others = curricula().filter((x) => x.id !== g.id);
     const o = others.find((x) => x.id === E.other) || others[0];
@@ -462,9 +488,9 @@ async function edSearch() {
   if (!q) return;
   E.q = q; E.busy = true; renderEditor();
   try {
-    const { data, error } = await sb.functions.invoke('ct-search', { body: { q, type: 'video', lang: 'vi' } });
+    const { data, error } = await sb.functions.invoke('ct-search', { body: { q, type: 'video', lang: E.lang } });
     if (error) throw new Error(error.message);
-    E.results = (data.results || []).map((r) => ({ id: r.id, title: r.title, channel: r.channel, channelId: r.channelId, thumb: r.thumb, seconds: r.seconds, embed: r.embed }));
+    E.results = (data.results || []).filter((r) => !/#shorts/i.test(r.title || '')).map((r) => ({ id: r.id, title: r.title, channel: r.channel, channelId: r.channelId, thumb: r.thumb, seconds: r.seconds, embed: r.embed, viewsText: r.viewsText }));
     rpc('ct_video_meta', { p_videos: E.results }).catch(() => {});
   } catch (e) { toast(e.message, true); }
   E.busy = false; renderEditor();
@@ -505,6 +531,18 @@ async function edClick(e) {
     catch (err) { toast(err.message, true); b.disabled = false; b.textContent = 'Thêm'; return; }
   }
   if (a === 'E-search') return edSearch();
+  if (a === 'E-lang') { E.lang = b.dataset.v; return E.q ? edSearch() : renderEditor(); }
+  if (a === 'E-fit') { E.fit = !E.fit; return renderEditor(); }
+  if (a === 'E-sq') { E.q = b.dataset.v; E.lang = plVi(E.q) ? 'vi' : (/ for kids| song| for toddlers/i.test(E.q) ? 'en' : E.lang); renderEditor(); $('#ed-q').value = E.q; return edSearch(); }
+  if (a === 'E-find') {
+    const cur = edLesson(g); if (!cur) return;
+    E.lib = 'search'; E.pane = 'lib'; E.q = cur.l.query || cur.l.title; E.lang = plVi(E.q) ? 'vi' : 'en';
+    renderEditor(); return edSearch();
+  }
+  if (a === 'E-fill') { await plFill(g.id); return edReload(); }
+  if (a === 'E-why') return plTheorySheet(b.dataset.v, closeSheet);
+  if (a === 'E-done') { await plData().catch(() => null); return plComplete(g, () => edReload()); }
+  if (a === 'E-next') return plNext(g);
   if (a === 'E-preview') return edPreview(g);
   if (a === 'E-dup') { const nid = await act(() => rpc('ct_cur_duplicate', { p_id: g.id }), 'Đã tạo bản sao (bản nháp)'); if (!nid) return; await quietLoad(); return openEditor(nid); }
   if (a === 'E-arch') { await act(() => rpc('ct_cur_archive', { p_id: g.id, p_on: !g.archived }), g.archived ? 'Đã bỏ lưu trữ' : 'Đã lưu trữ (TV không hiện)'); return edReload(); }
@@ -716,6 +754,12 @@ $('#view').addEventListener('click', async (e) => {
   if (a === 'L-ai') return aiChat.open();
   if (a === 'L-new') return curInfoSheet(null, (id) => openEditor(id));
   if (a === 'L-edit') return openEditor(b.dataset.id);
+  if (a === 'L-plan') return plOpen();
+  const cg = b.dataset.id && S.groups.find((x) => x.id === b.dataset.id);
+  if (a === 'L-complete' && cg) { await plData().catch(() => null); return plComplete(cg, render); }
+  if (a === 'L-next' && cg) return plNext(cg);
+  if (a === 'L-reopen' && cg) return plReopen(cg);
+  if (a === 'L-dup' && cg) { const nid = await act(() => rpc('ct_cur_duplicate', { p_id: cg.id }), 'Đã nhân bản (bản nháp) để điều chỉnh'); if (!nid) return; await quietLoad(); return openEditor(nid); }
   if (a === 'L-fcol') { L.fcol = b.dataset.v; return render(); }
   if (a === 'L-fcolnew') return collectionEdit(null, (id) => { L.fcol = id || ''; closeSheet(); render(); });
   if (a === 'L-fcoledit') return collectionEdit((S.fav_collections || []).find((c) => c.id === L.fcol), () => { closeSheet(); render(); });

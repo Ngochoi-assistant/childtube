@@ -231,3 +231,38 @@ h2 .btn { flex-shrink: 0; }
 .sg-item .sg-act .btn { margin-top: 0; }
 .sg-item .sg-act .btn.primary { flex: 1; }
 .sg-item .badge { white-space: normal; line-height: 1.5; }
+
+/* ---------- Lên giáo trình theo khung (planner.js) ---------- */
+.pl-rule, .pl-sum, .pl-est, .pl-fwline { background: var(--chip); border-radius: 12px; padding: 10px 12px; margin: 8px 0; font-size: 14px; line-height: 1.5; }
+.pl-rule .btn.link, .pl-sum .btn.link { padding: 0 4px; font-size: 13px; }
+.pl-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.pl-topic { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 14px; border: 2px solid transparent; background: var(--card, #fff); box-shadow: 0 1px 4px rgba(0,0,0,.08); cursor: pointer; font: inherit; color: inherit; }
+.pl-topic .e { font-size: 24px; }
+.pl-topic .m { font-size: 12px; }
+.pl-topic.on { border-color: var(--accent, #7c5cff); background: var(--chip); }
+.pl-topic.off { opacity: .6; }
+.pl-more summary { cursor: pointer; color: var(--mute); margin: 4px 0; font-size: 14px; }
+.pl-fw { border-radius: 16px; padding: 12px; margin: 10px 0; background: var(--card, #fff); box-shadow: 0 1px 5px rgba(0,0,0,.08); border: 2px solid transparent; }
+.pl-fw.on { border-color: var(--accent, #7c5cff); }
+.pl-fw.off { opacity: .55; }
+.pl-fwh { display: flex; gap: 10px; align-items: center; width: 100%; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.pl-fwh .e { font-size: 30px; }
+.pl-fwh .m { display: block; font-size: 12px; }
+.pl-fw > .m { margin: 6px 0; font-size: 14px; line-height: 1.45; }
+.pl-steps { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; margin: 6px 0; }
+.pl-steps span { background: var(--chip); border-radius: 8px; padding: 2px 8px; font-weight: 600; }
+.pl-steps i { color: var(--mute); font-style: normal; }
+.pl-th { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; margin-top: 6px; color: var(--mute); }
+.pl-th .chip, .pl-fwline .chip { font-size: 12px; padding: 2px 8px; }
+.pl-tree { max-height: 320px; overflow: auto; border: 1px solid var(--chip); border-radius: 12px; padding: 8px 10px; margin: 8px 0; font-size: 14px; }
+.pl-mod { margin: 6px 0 10px; }
+.pl-les { padding: 3px 0 3px 8px; }
+.pl-les .m { display: block; font-size: 12px; padding-left: 12px; }
+.pl-rate { margin: 8px 0; }
+.pl-rate > span { font-weight: 600; font-size: 14px; }
+.pl-prog { height: 10px; background: var(--chip); border-radius: 6px; overflow: hidden; margin: 12px 0 6px; }
+.pl-prog i { display: block; height: 100%; background: var(--accent, #7c5cff); transition: width .3s; }
+.lb-h { margin: 18px 0 6px; }
+.lb-done { margin-top: 6px; }
+.lb-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ed-sugg { font-size: 13px; color: var(--mute); }
