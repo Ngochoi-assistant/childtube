@@ -1,322 +1,2056 @@
 {
-  "version": 1,
-  "theories": [
-    { "id": "piaget", "name": "Piaget – Các giai đoạn phát triển nhận thức",
-      "idea": "Trẻ 2–7 tuổi (giai đoạn tiền thao tác) học bằng hình ảnh, ví dụ cụ thể và sự lặp lại; từ khoảng 7 tuổi bắt đầu suy luận logic với đồ vật cụ thể.",
-      "apply": "Video ngắn, trực quan, mỗi bài một ý; luôn gắn với đồ vật thật quanh bé." },
-    { "id": "vygotsky", "name": "Vygotsky – Vùng phát triển gần & giàn giáo",
-      "idea": "Trẻ học tốt nhất ở mức “hơi khó một chút” khi có người lớn gợi ý, rồi dần tự làm được.",
-      "apply": "Mỗi bài có câu hỏi/nhiệm vụ để bố mẹ hỏi gợi mở; độ khó tăng dần theo chương." },
-    { "id": "bruner", "name": "Bruner – Chương trình xoắn ốc",
-      "idea": "Quay lại cùng một chủ đề nhiều lần, mỗi vòng sâu hơn; đi từ làm bằng tay → hình ảnh → lời nói, ký hiệu.",
-      "apply": "Các chương là các vòng: làm quen → hiểu sâu → thử làm, quay lại đủ các ý của chủ đề." },
-    { "id": "bloom", "name": "Bloom (rút gọn cho trẻ nhỏ) – Bậc thang tư duy",
-      "idea": "Tư duy đi lên theo bậc: nhận biết → hiểu → vận dụng → sáng tạo.",
-      "apply": "Mỗi ý của chủ đề đi qua các bậc này, từ gọi tên tới tự làm sản phẩm." },
-    { "id": "montessori", "name": "Montessori – Giai đoạn nhạy cảm & tự lập",
-      "idea": "Từ 0–6 tuổi trẻ đặc biệt nhạy với ngôn ngữ, trật tự, giác quan, vận động tinh; trẻ học qua tự tay làm việc thật.",
-      "apply": "Xem cách làm từng bước chậm, rồi để bé tự làm với đồ vừa tay; bố mẹ quan sát, ít can thiệp." },
-    { "id": "gardner", "name": "Gardner – Đa trí tuệ",
-      "idea": "Mỗi trẻ mạnh ở những cách học khác nhau: âm nhạc, vận động, ngôn ngữ, logic, thiên nhiên…",
-      "apply": "Một ý được học qua nhiều kênh: hát, kể chuyện, vận động, quan sát – đếm." },
-    { "id": "reggio", "name": "Reggio Emilia – Học qua dự án",
-      "idea": "Bắt đầu từ câu hỏi của chính trẻ, cùng tìm hiểu, làm sản phẩm và chia sẻ lại.",
-      "apply": "Mỗi chương là một dự án nhỏ: câu hỏi → tìm hiểu → làm sản phẩm → kể lại cho cả nhà." },
-    { "id": "erikson", "name": "Erikson – Các giai đoạn tâm lý xã hội",
-      "idea": "1,5–3 tuổi: muốn tự chủ; 3–6 tuổi: chủ động, dám thử; 6–12 tuổi: siêng năng, tự hào vì làm được.",
-      "apply": "Cho bé được chọn, được tự làm; khen nỗ lực cụ thể thay vì chỉ khen kết quả." },
-    { "id": "casel", "name": "CASEL – Học tập cảm xúc xã hội (SEL)",
-      "idea": "5 năng lực: tự nhận thức, tự quản lý, nhận thức xã hội, kỹ năng quan hệ, ra quyết định có trách nhiệm.",
-      "apply": "Gọi tên cảm xúc → tập cách ứng xử → đóng vai tình huống thật." },
-    { "id": "spaced", "name": "Ôn tập cách quãng (đường cong quên của Ebbinghaus)",
-      "idea": "Ôn lại sau vài ngày giúp nhớ lâu hơn nhiều so với học dồn một lần.",
-      "apply": "Chương cuối ôn lại cả chủ đề, nên học sau 3–7 ngày; giáo trình tiếp theo ôn các ý bé còn yếu." },
-    { "id": "gradual", "name": "Chuyển giao dần (Pearson & Gallagher) – “Bố mẹ làm, cùng làm, con tự làm”",
-      "idea": "Người lớn làm mẫu, rồi làm cùng, rồi để trẻ tự làm.",
-      "apply": "Bài đầu bố mẹ làm mẫu, bài sau cùng làm, bài cuối bé tự làm." },
-    { "id": "screen", "name": "Khuyến nghị thời gian màn hình (AAP, WHO)",
-      "idea": "Dưới 18–24 tháng nên tránh màn hình (trừ gọi video). 2–5 tuổi: tối đa khoảng 1 giờ mỗi ngày, nội dung chất lượng, nên xem cùng bố mẹ. Từ 6 tuổi: giới hạn nhất quán, không lấn giờ ngủ và vận động.",
-      "apply": "Thời lượng mỗi buổi và độ dài video được giới hạn theo tuổi; bài nào cũng có việc làm ngoài màn hình." },
-    { "id": "gdmn", "name": "Chương trình Giáo dục mầm non (Bộ GD&ĐT)",
-      "idea": "5 lĩnh vực phát triển: thể chất, nhận thức, ngôn ngữ, tình cảm – kỹ năng xã hội, thẩm mỹ; trẻ học qua chơi.",
-      "apply": "Chủ đề được gắn với lĩnh vực phát triển tương ứng; ưu tiên hoạt động chơi mà học." },
-    { "id": "gdpt", "name": "Chương trình Giáo dục phổ thông 2018 – Lớp 1",
-      "idea": "Lớp 1 học âm – vần, đọc viết, số và phép tính đơn giản; chú trọng phẩm chất và năng lực tự học.",
-      "apply": "Khung “Sẵn sàng vào lớp 1” làm quen trước những gì bé sẽ học, không học trước quá sức." }
-  ],
-
-  "ages": [
-    { "max": 3,  "label": "1,5–3 tuổi", "session": 10, "maxLen": 240, "perWeek": 4, "subs": 3,
-      "note": "Luôn xem cùng bố mẹ, mỗi buổi rất ngắn, lặp lại nhiều lần. Ưu tiên bài hát, hình ảnh chậm." },
-    { "max": 5,  "label": "3–4 tuổi",   "session": 15, "maxLen": 420, "perWeek": 4, "subs": 4,
-      "note": "Tổng thời gian màn hình nên dưới 1 giờ/ngày; xem cùng và hỏi chuyện sau mỗi video." },
-    { "max": 7,  "label": "5–6 tuổi",   "session": 20, "maxLen": 600, "perWeek": 5, "subs": 4,
-      "note": "Bé đã ngồi được lâu hơn; mỗi buổi nên kết thúc bằng một việc làm thật." },
-    { "max": 99, "label": "7–8 tuổi",   "session": 25, "maxLen": 900, "perWeek": 5, "subs": 5,
-      "note": "Bé có thể tự xem và tự làm nhiệm vụ; bố mẹ hỏi lại cuối ngày." }
-  ],
-
-  "frameworks": [
-    { "id": "cungxem", "emoji": "🌱", "name": "Cùng xem – cùng làm", "age": [1.5, 3.5],
-      "theories": ["screen", "vygotsky", "piaget", "montessori", "gradual"],
-      "idea": "Cho bé nhỏ: mỗi ý xem cùng bố mẹ, bắt chước theo, rồi tìm ngoài đời thật. Lặp lại nhiều lần.",
-      "layout": "topic",
-      "phases": [
-        { "t": "Cùng xem: {s}", "task": "Bố mẹ ngồi cạnh, chỉ vào hình và gọi tên: “Đây là…”. Cho bé nhắc lại.", "vi": "{vi} cho bé", "en": "{en} song for toddlers" },
-        { "t": "Làm theo: {s}", "task": "Cùng bé bắt chước động tác, âm thanh trong video.", "vi": "bài hát {vi} cho bé", "en": "{en} nursery rhyme" },
-        { "t": "Tìm ngoài đời: {s}", "task": "Tắt TV, cùng bé tìm đồ vật hoặc hình ảnh thật về “{s}” trong nhà và gọi tên.", "vi": "{vi} thiếu nhi", "en": "{en} for babies" }
-      ] },
-    { "id": "xoanoc", "emoji": "🌀", "name": "Xoắn ốc khám phá", "age": [3, 6.9],
-      "theories": ["bruner", "piaget", "vygotsky", "spaced"],
-      "idea": "Đi hết các ý của chủ đề 3 vòng, mỗi vòng sâu hơn: làm quen → hiểu vì sao → tự thử làm.",
-      "layout": "phase",
-      "phases": [
-        { "c": "Vòng 1 · Làm quen", "t": "Làm quen: {s}", "task": "Hỏi bé: “Con thấy gì? Con nhớ được tên nào?”", "vi": "{vi} cho bé", "en": "{en} for kids" },
-        { "c": "Vòng 2 · Hiểu sâu hơn", "t": "Vì sao? – {s}", "task": "Hỏi “Vì sao…?”, “Nếu… thì sao?” để bé tự giải thích bằng lời của mình.", "vi": "{vi} khám phá cho bé", "en": "{en} explained for kids" },
-        { "c": "Vòng 3 · Con thử làm", "t": "Con thử làm: {s}", "task": "Làm một hoạt động thật nhỏ về “{s}”: vẽ, xếp, chơi, thí nghiệm an toàn.", "vi": "{vi} trò chơi cho bé", "en": "{en} activity for kids" }
-      ] },
-    { "id": "bloom", "emoji": "🎯", "name": "Bậc thang tư duy", "age": [4, 8.9],
-      "theories": ["bloom", "vygotsky", "gradual"],
-      "idea": "Mỗi ý đi từ nhận biết → hiểu → vận dụng → sáng tạo. Hợp với chữ, số, khoa học.",
-      "layout": "topic",
-      "phases": [
-        { "t": "Nhận biết: {s}", "task": "Bé gọi tên, chỉ ra được “{s}”.", "vi": "{vi} cho bé", "en": "{en} for kids" },
-        { "t": "Hiểu: {s}", "task": "Bé giải thích bằng lời của mình: “… là vì…”.", "vi": "dạy bé {vi}", "en": "learn {en} for kids" },
-        { "t": "Vận dụng: {s}", "task": "Bé dùng điều vừa học vào việc thật: đếm đồ, đọc biển, phân loại, chơi trò chơi.", "vi": "{vi} luyện tập cho bé", "en": "{en} practice for kids" },
-        { "t": "Sáng tạo: {s}", "task": "Bé tự vẽ, tự kể hoặc làm một sản phẩm nhỏ về “{s}”.", "vi": "{vi} thủ công cho bé", "en": "{en} craft for kids" }
-      ] },
-    { "id": "datritue", "emoji": "🧩", "name": "Nhiều cách học", "age": [3, 8.9],
-      "theories": ["gardner", "piaget", "gdmn"],
-      "idea": "Mỗi ý được học qua nhiều kênh: hát, nghe chuyện, vận động, quan sát – đếm. Hợp với bé hiếu động hoặc chưa rõ thế mạnh.",
-      "layout": "topic",
-      "phases": [
-        { "t": "Hát về {s}", "task": "Hát theo, vỗ tay theo nhịp.", "vi": "bài hát {vi} cho bé", "en": "{en} song for kids" },
-        { "t": "Nghe chuyện: {s}", "task": "Sau khi xem, bé kể lại bằng 2–3 câu.", "vi": "truyện {vi} cho bé", "en": "{en} story for kids" },
-        { "t": "Vận động cùng {s}", "task": "Đứng dậy làm theo động tác 2–3 phút.", "vi": "{vi} vận động cho bé", "en": "{en} movement song for kids" },
-        { "t": "Quan sát & đếm: {s}", "task": "Đếm, so sánh, phân loại những gì bé thấy.", "vi": "{vi} khám phá cho bé", "en": "{en} facts for kids" }
-      ] },
-    { "id": "duan", "emoji": "🔍", "name": "Dự án nhỏ", "age": [4, 8.9],
-      "theories": ["reggio", "vygotsky", "bruner"],
-      "idea": "Mỗi chương là một dự án: bắt đầu từ câu hỏi của bé, tìm hiểu, làm sản phẩm và kể lại cho cả nhà.",
-      "layout": "topic",
-      "phases": [
-        { "t": "Câu hỏi của con: {s}", "task": "Hỏi bé muốn biết gì về “{s}”, ghi lại 1–2 câu hỏi của bé.", "vi": "{vi} cho bé", "en": "{en} for kids" },
-        { "t": "Tìm hiểu: {s}", "task": "Xem và cùng tìm câu trả lời cho câu hỏi của bé.", "vi": "{vi} khám phá cho bé", "en": "{en} explained for kids" },
-        { "t": "Làm sản phẩm: {s}", "task": "Cùng làm một sản phẩm: tranh vẽ, mô hình, thí nghiệm an toàn.", "vi": "{vi} thủ công cho bé", "en": "{en} craft for kids" },
-        { "t": "Kể cho cả nhà: {s}", "task": "Bé giới thiệu sản phẩm và kể điều đã học cho ông bà, bố mẹ.", "vi": "bài hát {vi} cho bé", "en": "{en} song for kids" }
-      ] },
-    { "id": "tulap", "emoji": "🧺", "name": "Thực hành cuộc sống", "age": [2, 6.9],
-      "theories": ["montessori", "erikson", "gradual"],
-      "idea": "Cho thói quen và việc tự phục vụ: xem cách làm chậm từng bước, bé tự làm, hát nhắc việc mỗi ngày.",
-      "layout": "topic",
-      "phases": [
-        { "t": "Xem cách làm: {s}", "task": "Xem chậm từng bước; bố mẹ làm mẫu một lần.", "vi": "dạy bé {vi}", "en": "how to {en} for kids" },
-        { "t": "Con tự làm: {s}", "task": "Chuẩn bị đồ vừa tay, để bé tự làm, bố mẹ chỉ quan sát và khen nỗ lực.", "vi": "bé tự {vi}", "en": "{en} for toddlers" },
-        { "t": "Hát nhắc việc: {s}", "task": "Hát bài này mỗi lần làm việc đó trong ngày.", "vi": "bài hát {vi} cho bé", "en": "{en} song for kids" }
-      ] },
-    { "id": "camxuc", "emoji": "💛", "name": "Cảm xúc & kỹ năng xã hội", "age": [3, 8.9],
-      "theories": ["casel", "erikson", "vygotsky"],
-      "idea": "Mỗi tình huống: gọi tên cảm xúc → tập cách ứng xử → đóng vai với bố mẹ.",
-      "layout": "topic",
-      "phases": [
-        { "t": "Gọi tên cảm xúc: {s}", "task": "Hỏi: “Bạn trong video đang thấy thế nào? Con đã bao giờ như vậy chưa?”", "vi": "{vi} cho bé", "en": "{en} for kids" },
-        { "t": "Làm gì khi…: {s}", "task": "Cùng tập một cách ứng xử: hít thở sâu, nói lời hay, nhờ người lớn.", "vi": "kỹ năng {vi} cho bé", "en": "{en} social skills for kids" },
-        { "t": "Đóng vai: {s}", "task": "Đóng vai tình huống với bố mẹ hoặc gấu bông, đổi vai cho nhau.", "vi": "truyện {vi} cho bé", "en": "{en} story for kids" }
-      ] },
-    { "id": "lop1", "emoji": "🎒", "name": "Sẵn sàng vào lớp 1", "age": [5, 7.5],
-      "theories": ["gdmn", "gdpt", "bloom", "erikson"],
-      "idea": "Làm quen những gì bé sẽ học ở lớp 1, mỗi ý: học → luyện tập ngắn. Không học trước quá sức.",
-      "layout": "topic",
-      "phases": [
-        { "t": "Học: {s}", "task": "Bé nói lại điều vừa học bằng lời của mình.", "vi": "{vi} cho bé chuẩn bị vào lớp 1", "en": "{en} for kindergarten" },
-        { "t": "Luyện tập: {s}", "task": "5 phút bài tập giấy hoặc trò chơi tương ứng; khen khi bé cố gắng.", "vi": "{vi} luyện tập cho bé", "en": "{en} practice for kids" }
-      ] }
-  ],
-
-  "review": { "c": "🔁 Ôn tập cách quãng", "t": "Ôn lại: {s}", "task": "Học sau 3–7 ngày. Xem lại rồi cho bé kể 3 điều con nhớ nhất.", "vi": "{vi} cho bé", "en": "{en} for kids" },
-
-  "topics": [
-    { "id": "convat", "emoji": "🐾", "name": "Con vật quanh bé", "age": [1.5, 6], "domain": "nhanthuc", "subject": "Khoa học",
-      "goal": "Gọi tên, nhận biết tiếng kêu và đặc điểm các con vật; biết yêu thương con vật",
-      "best": ["cungxem", "datritue", "xoanoc"],
-      "subs": [
-        { "n": "Chó và mèo", "vi": "con chó con mèo", "en": "dogs and cats" },
-        { "n": "Con vật nông trại", "vi": "con vật nông trại gà vịt", "en": "farm animals" },
-        { "n": "Động vật rừng xanh", "vi": "động vật trong rừng", "en": "jungle animals" },
-        { "n": "Dưới đáy biển", "vi": "động vật biển", "en": "sea animals" },
-        { "n": "Côn trùng nhỏ", "vi": "côn trùng", "en": "insects and bugs" },
-        { "n": "Các loài chim", "vi": "các loài chim", "en": "birds" },
-        { "n": "Khủng long", "vi": "khủng long", "en": "dinosaurs" },
-        { "n": "Chăm sóc thú cưng", "vi": "chăm sóc thú cưng", "en": "pet care" }
-      ] },
-    { "id": "mausac", "emoji": "🎨", "name": "Màu sắc & hình khối", "age": [1.5, 4.9], "domain": "thammi", "subject": "Mĩ thuật",
-      "goal": "Nhận biết, gọi tên màu cơ bản, hình tròn – vuông – tam giác, to – nhỏ",
-      "best": ["cungxem", "bloom"],
-      "subs": [
-        { "n": "Màu đỏ, vàng, xanh", "vi": "màu sắc cơ bản", "en": "primary colors" },
-        { "n": "Cầu vồng", "vi": "cầu vồng bảy màu", "en": "rainbow colors" },
-        { "n": "Hình tròn, vuông, tam giác", "vi": "hình tròn hình vuông hình tam giác", "en": "shapes circle square triangle" },
-        { "n": "To – nhỏ, dài – ngắn", "vi": "to nhỏ dài ngắn", "en": "big and small opposites" },
-        { "n": "Pha màu", "vi": "pha màu", "en": "mixing colors" },
-        { "n": "Hình khối", "vi": "khối cầu khối vuông", "en": "3D shapes" }
-      ] },
-    { "id": "toan", "emoji": "🔢", "name": "Đếm số & toán", "age": [3, 8.9], "domain": "nhanthuc", "subject": "Toán",
-      "goal": "Đếm, so sánh, nhận biết quy luật và làm phép tính đơn giản bằng đồ vật thật",
-      "best": ["bloom", "xoanoc", "datritue"],
-      "subs": [
-        { "n": "Số 1 đến 5", "vi": "đếm số từ 1 đến 5", "en": "counting 1 to 5" },
-        { "n": "Số 1 đến 10", "vi": "đếm số từ 1 đến 10", "en": "counting 1 to 10" },
-        { "n": "Nhiều hơn – ít hơn", "vi": "nhiều hơn ít hơn", "en": "more or less" },
-        { "n": "Quy luật sắp xếp", "vi": "quy luật sắp xếp", "en": "patterns" },
-        { "n": "Cộng trong phạm vi 10", "vi": "phép cộng trong phạm vi 10", "en": "addition within 10" },
-        { "n": "Trừ trong phạm vi 10", "vi": "phép trừ trong phạm vi 10", "en": "subtraction within 10" },
-        { "n": "Đo dài – ngắn", "vi": "đo độ dài", "en": "measuring length" },
-        { "n": "Xem đồng hồ", "vi": "xem đồng hồ", "en": "telling time" }
-      ] },
-    { "id": "chucai", "emoji": "🔤", "name": "Chữ cái & tập đọc", "age": [4, 7.5], "domain": "ngonngu", "subject": "Tiếng Việt", "lang": "vi",
-      "goal": "Nhận biết, phát âm chữ cái tiếng Việt và ghép vần đơn giản",
-      "best": ["bloom", "lop1"],
-      "subs": [
-        { "n": "Chữ o, ô, ơ", "vi": "chữ o ô ơ" },
-        { "n": "Chữ a, ă, â", "vi": "chữ a ă â" },
-        { "n": "Chữ e, ê", "vi": "chữ e ê" },
-        { "n": "Chữ i, t, c", "vi": "chữ i t c" },
-        { "n": "Chữ b, d, đ", "vi": "chữ b d đ" },
-        { "n": "Chữ l, h, k", "vi": "chữ l h k" },
-        { "n": "Chữ m, n", "vi": "chữ m n" },
-        { "n": "Ghép vần đơn", "vi": "ghép vần" }
-      ] },
-    { "id": "tienganh", "emoji": "🗣️", "name": "Tiếng Anh vui", "age": [3, 8.9], "domain": "ngonngu", "subject": "Tiếng Anh", "lang": "en",
-      "goal": "Nghe – hát – nói những từ tiếng Anh quen thuộc, không áp lực",
-      "best": ["datritue", "xoanoc"],
-      "subs": [
-        { "n": "Hello – chào hỏi", "vi": "tiếng anh chào hỏi", "en": "hello greetings" },
-        { "n": "Colors", "vi": "màu sắc tiếng anh", "en": "colors" },
-        { "n": "Numbers 1–10", "vi": "số đếm tiếng anh", "en": "numbers 1 to 10" },
-        { "n": "Animals", "vi": "con vật tiếng anh", "en": "animals" },
-        { "n": "My family", "vi": "gia đình tiếng anh", "en": "family members" },
-        { "n": "Body parts", "vi": "bộ phận cơ thể tiếng anh", "en": "body parts" },
-        { "n": "Food", "vi": "đồ ăn tiếng anh", "en": "food" },
-        { "n": "Feelings", "vi": "cảm xúc tiếng anh", "en": "feelings" },
-        { "n": "Phonics A–Z", "vi": "phonics tiếng anh", "en": "phonics" },
-        { "n": "Weather", "vi": "thời tiết tiếng anh", "en": "weather" }
-      ] },
-    { "id": "khoahoc", "emoji": "🔬", "name": "Khoa học quanh bé", "age": [4, 8.9], "domain": "nhanthuc", "subject": "Khoa học",
-      "goal": "Tò mò quan sát, đặt câu hỏi “vì sao” và làm thí nghiệm nhỏ an toàn",
-      "best": ["duan", "xoanoc", "bloom"],
-      "subs": [
-        { "n": "Chìm hay nổi", "vi": "vật chìm vật nổi", "en": "sink or float" },
-        { "n": "Cây lớn lên thế nào", "vi": "cây lớn lên như thế nào", "en": "how plants grow" },
-        { "n": "Thời tiết", "vi": "thời tiết mưa nắng", "en": "weather" },
-        { "n": "Cơ thể người", "vi": "cơ thể người", "en": "human body" },
-        { "n": "Ánh sáng và bóng", "vi": "ánh sáng và bóng", "en": "light and shadow" },
-        { "n": "Nam châm", "vi": "nam châm", "en": "magnets" },
-        { "n": "Hệ Mặt Trời", "vi": "hệ mặt trời", "en": "solar system" },
-        { "n": "Bốn mùa", "vi": "bốn mùa", "en": "four seasons" },
-        { "n": "Vòng đời con bướm", "vi": "vòng đời con bướm", "en": "butterfly life cycle" }
-      ] },
-    { "id": "thoiquen", "emoji": "🧼", "name": "Thói quen tốt & tự lập", "age": [1.5, 6.9], "domain": "thechat", "subject": "Kỹ năng sống",
-      "goal": "Tự làm những việc vừa sức: rửa tay, đánh răng, ăn uống, mặc đồ, dọn đồ chơi",
-      "best": ["tulap", "cungxem"],
-      "subs": [
-        { "n": "Rửa tay", "vi": "rửa tay đúng cách", "en": "wash your hands" },
-        { "n": "Đánh răng", "vi": "đánh răng", "en": "brush your teeth" },
-        { "n": "Ăn rau, ăn ngoan", "vi": "ăn rau", "en": "eat your vegetables" },
-        { "n": "Đi ngủ đúng giờ", "vi": "đi ngủ đúng giờ", "en": "bedtime routine" },
-        { "n": "Tự mặc quần áo", "vi": "tự mặc quần áo", "en": "get dressed" },
-        { "n": "Dọn đồ chơi", "vi": "dọn đồ chơi", "en": "clean up" },
-        { "n": "Đi vệ sinh", "vi": "đi vệ sinh", "en": "potty training" }
-      ] },
-    { "id": "antoan", "emoji": "🚦", "name": "An toàn cho bé", "age": [3, 8.9], "domain": "thechat", "subject": "Kỹ năng sống",
-      "goal": "Nhận biết nguy hiểm và biết cách xử lý, nhờ giúp đỡ",
-      "best": ["camxuc", "bloom"],
-      "subs": [
-        { "n": "Qua đường an toàn", "vi": "an toàn giao thông", "en": "road safety" },
-        { "n": "Phòng đuối nước", "vi": "phòng tránh đuối nước", "en": "water safety" },
-        { "n": "Lửa và bếp", "vi": "an toàn phòng cháy", "en": "fire safety" },
-        { "n": "Không đi theo người lạ", "vi": "không đi theo người lạ", "en": "stranger danger" },
-        { "n": "Vùng riêng tư của con", "vi": "bảo vệ vùng riêng tư", "en": "body safety" },
-        { "n": "An toàn điện", "vi": "an toàn điện", "en": "electrical safety" },
-        { "n": "Khi bị lạc", "vi": "khi bé bị lạc", "en": "what to do if you get lost" }
-      ] },
-    { "id": "camxuc", "emoji": "💛", "name": "Cảm xúc & bạn bè", "age": [3, 8.9], "domain": "tinhcam", "subject": "Kỹ năng sống",
-      "goal": "Gọi tên cảm xúc, bình tĩnh lại, biết chia sẻ và kết bạn",
-      "best": ["camxuc", "datritue"],
-      "subs": [
-        { "n": "Vui và buồn", "vi": "cảm xúc vui buồn", "en": "happy and sad" },
-        { "n": "Khi con tức giận", "vi": "kiểm soát cơn giận", "en": "anger" },
-        { "n": "Khi con sợ", "vi": "nỗi sợ", "en": "feeling scared" },
-        { "n": "Chia sẻ", "vi": "chia sẻ", "en": "sharing" },
-        { "n": "Cảm ơn và xin lỗi", "vi": "cảm ơn xin lỗi", "en": "please thank you sorry" },
-        { "n": "Kết bạn", "vi": "kết bạn", "en": "making friends" },
-        { "n": "Chờ đến lượt", "vi": "chờ đến lượt", "en": "taking turns" },
-        { "n": "Hiểu cảm xúc của bạn", "vi": "đồng cảm", "en": "empathy" }
-      ] },
-    { "id": "amnhac", "emoji": "🎵", "name": "Âm nhạc", "age": [1.5, 6.9], "domain": "thammi", "subject": "Âm nhạc",
-      "goal": "Nghe, hát theo, cảm nhận nhịp điệu và làm quen nhạc cụ",
-      "best": ["cungxem", "datritue"],
-      "subs": [
-        { "n": "Bài hát thiếu nhi Việt", "vi": "nhạc thiếu nhi", "en": "kids songs" },
-        { "n": "Nhạc cụ", "vi": "các loại nhạc cụ", "en": "musical instruments" },
-        { "n": "Vỗ tay theo nhịp", "vi": "vỗ tay theo nhịp", "en": "rhythm" },
-        { "n": "Dân ca, hát ru", "vi": "dân ca thiếu nhi", "en": "lullabies" },
-        { "n": "Nhảy theo nhạc", "vi": "nhảy theo nhạc", "en": "dance songs" },
-        { "n": "To – nhỏ, nhanh – chậm", "vi": "âm thanh to nhỏ nhanh chậm", "en": "loud and quiet fast and slow" }
-      ] },
-    { "id": "vandong", "emoji": "🧘", "name": "Vận động & yoga", "age": [3, 8.9], "domain": "thechat", "subject": "Vận động",
-      "goal": "Vận động cơ thể, giữ thăng bằng, biết hít thở để bình tĩnh",
-      "best": ["tulap", "datritue"],
-      "subs": [
-        { "n": "Yoga con vật", "vi": "yoga cho bé", "en": "kids yoga animals" },
-        { "n": "Nhảy aerobic", "vi": "aerobic thiếu nhi", "en": "kids workout" },
-        { "n": "Giữ thăng bằng", "vi": "thăng bằng", "en": "balance" },
-        { "n": "Hít thở thư giãn", "vi": "hít thở thư giãn", "en": "breathing exercises" },
-        { "n": "Trò chơi vận động", "vi": "trò chơi vận động", "en": "movement games" },
-        { "n": "Nhảy và đứng im", "vi": "nhảy múa đứng im", "en": "freeze dance" }
-      ] },
-    { "id": "truyen", "emoji": "📚", "name": "Truyện & đạo đức", "age": [3, 8.9], "domain": "ngonngu", "subject": "Văn học",
-      "goal": "Nghe hiểu, kể lại truyện và rút ra bài học về cách cư xử",
-      "best": ["datritue", "camxuc"],
-      "subs": [
-        { "n": "Cổ tích Việt Nam", "vi": "truyện cổ tích Việt Nam", "en": "Vietnamese folk tales" },
-        { "n": "Truyện ngụ ngôn", "vi": "truyện ngụ ngôn", "en": "fables" },
-        { "n": "Trung thực", "vi": "truyện về lòng trung thực", "en": "honesty story" },
-        { "n": "Hiếu thảo", "vi": "truyện hiếu thảo", "en": "kindness to parents story" },
-        { "n": "Dũng cảm", "vi": "truyện dũng cảm", "en": "courage story" },
-        { "n": "Chăm chỉ", "vi": "truyện chăm chỉ", "en": "hard work story" }
-      ] },
-    { "id": "vanhoa", "emoji": "🏮", "name": "Gia đình & văn hóa Việt", "age": [3, 8.9], "domain": "tinhcam", "subject": "Văn hóa",
-      "goal": "Yêu gia đình, biết các ngày lễ, món ăn và câu chuyện của quê hương",
-      "best": ["duan", "datritue"],
-      "subs": [
-        { "n": "Gia đình em", "vi": "gia đình em", "en": "my family" },
-        { "n": "Tết Nguyên Đán", "vi": "tết nguyên đán", "en": "Lunar New Year" },
-        { "n": "Tết Trung thu", "vi": "tết trung thu", "en": "Mid-Autumn Festival" },
-        { "n": "Quê hương em", "vi": "quê hương", "en": "Vietnam" },
-        { "n": "Con Rồng cháu Tiên", "vi": "sự tích con rồng cháu tiên", "en": "Vietnamese legend" },
-        { "n": "Món ăn Việt", "vi": "món ăn việt nam", "en": "Vietnamese food" }
-      ] },
-    { "id": "thegioi", "emoji": "🏙️", "name": "Thế giới quanh bé", "age": [2, 6.9], "domain": "nhanthuc", "subject": "Khoa học",
-      "goal": "Biết các phương tiện, nghề nghiệp, nơi chốn quen thuộc quanh bé",
-      "best": ["xoanoc", "cungxem", "duan"],
-      "subs": [
-        { "n": "Phương tiện giao thông", "vi": "phương tiện giao thông", "en": "vehicles" },
-        { "n": "Các nghề nghiệp", "vi": "các nghề nghiệp", "en": "community helpers" },
-        { "n": "Đồ dùng trong nhà", "vi": "đồ dùng trong nhà", "en": "things in the house" },
-        { "n": "Đi siêu thị", "vi": "đi siêu thị", "en": "going to the supermarket" },
-        { "n": "Đi khám bác sĩ", "vi": "đi khám bác sĩ", "en": "going to the doctor" },
-        { "n": "Đến trường", "vi": "bé đi học mẫu giáo", "en": "first day of school" }
-      ] },
-    { "id": "vaolop1", "emoji": "🎒", "name": "Chuẩn bị vào lớp 1", "age": [5, 7.5], "domain": "hoc", "subject": "Tiếng Việt", "lang": "vi",
-      "goal": "Tự tin vào lớp 1: quen chữ, số đến 20, tư thế ngồi học, tự phục vụ ở trường",
-      "best": ["lop1", "bloom"],
-      "subs": [
-        { "n": "Làm quen chữ cái", "vi": "làm quen chữ cái" },
-        { "n": "Tập cầm bút, tô chữ", "vi": "tập tô chữ cái" },
-        { "n": "Số đến 20", "vi": "đếm số đến 20" },
-        { "n": "Tư thế ngồi học", "vi": "kỹ năng vào lớp 1" },
-        { "n": "Tự phục vụ ở trường", "vi": "kỹ năng tự phục vụ" },
-        { "n": "Giờ giấc, thời gian biểu", "vi": "thời gian biểu cho bé" }
-      ] }
-  ]
+ "version": 2,
+ "theories": [
+  {
+   "id": "piaget",
+   "name": "Piaget – Các giai đoạn phát triển nhận thức",
+   "idea": "Trẻ 2–7 tuổi (giai đoạn tiền thao tác) học bằng hình ảnh, ví dụ cụ thể và sự lặp lại; từ khoảng 7 tuổi bắt đầu suy luận logic với đồ vật cụ thể.",
+   "apply": "Video ngắn, trực quan, mỗi bài một ý; luôn gắn với đồ vật thật quanh bé."
+  },
+  {
+   "id": "vygotsky",
+   "name": "Vygotsky – Vùng phát triển gần & giàn giáo",
+   "idea": "Trẻ học tốt nhất ở mức “hơi khó một chút” khi có người lớn gợi ý, rồi dần tự làm được.",
+   "apply": "Mỗi bài có câu hỏi/nhiệm vụ để bố mẹ hỏi gợi mở; độ khó tăng dần theo chương."
+  },
+  {
+   "id": "bruner",
+   "name": "Bruner – Chương trình xoắn ốc",
+   "idea": "Quay lại cùng một chủ đề nhiều lần, mỗi vòng sâu hơn; đi từ làm bằng tay → hình ảnh → lời nói, ký hiệu.",
+   "apply": "Các chương là các vòng: làm quen → hiểu sâu → thử làm, quay lại đủ các ý của chủ đề."
+  },
+  {
+   "id": "bloom",
+   "name": "Bloom (rút gọn cho trẻ nhỏ) – Bậc thang tư duy",
+   "idea": "Tư duy đi lên theo bậc: nhận biết → hiểu → vận dụng → sáng tạo.",
+   "apply": "Mỗi ý của chủ đề đi qua các bậc này, từ gọi tên tới tự làm sản phẩm."
+  },
+  {
+   "id": "montessori",
+   "name": "Montessori – Giai đoạn nhạy cảm & tự lập",
+   "idea": "Từ 0–6 tuổi trẻ đặc biệt nhạy với ngôn ngữ, trật tự, giác quan, vận động tinh; trẻ học qua tự tay làm việc thật.",
+   "apply": "Xem cách làm từng bước chậm, rồi để bé tự làm với đồ vừa tay; bố mẹ quan sát, ít can thiệp."
+  },
+  {
+   "id": "gardner",
+   "name": "Gardner – Đa trí tuệ",
+   "idea": "Mỗi trẻ mạnh ở những cách học khác nhau: âm nhạc, vận động, ngôn ngữ, logic, thiên nhiên…",
+   "apply": "Một ý được học qua nhiều kênh: hát, kể chuyện, vận động, quan sát – đếm."
+  },
+  {
+   "id": "reggio",
+   "name": "Reggio Emilia – Học qua dự án",
+   "idea": "Bắt đầu từ câu hỏi của chính trẻ, cùng tìm hiểu, làm sản phẩm và chia sẻ lại.",
+   "apply": "Mỗi chương là một dự án nhỏ: câu hỏi → tìm hiểu → làm sản phẩm → kể lại cho cả nhà."
+  },
+  {
+   "id": "erikson",
+   "name": "Erikson – Các giai đoạn tâm lý xã hội",
+   "idea": "1,5–3 tuổi: muốn tự chủ; 3–6 tuổi: chủ động, dám thử; 6–12 tuổi: siêng năng, tự hào vì làm được.",
+   "apply": "Cho bé được chọn, được tự làm; khen nỗ lực cụ thể thay vì chỉ khen kết quả."
+  },
+  {
+   "id": "casel",
+   "name": "CASEL – Học tập cảm xúc xã hội (SEL)",
+   "idea": "5 năng lực: tự nhận thức, tự quản lý, nhận thức xã hội, kỹ năng quan hệ, ra quyết định có trách nhiệm.",
+   "apply": "Gọi tên cảm xúc → tập cách ứng xử → đóng vai tình huống thật."
+  },
+  {
+   "id": "spaced",
+   "name": "Ôn tập cách quãng (đường cong quên của Ebbinghaus)",
+   "idea": "Ôn lại sau vài ngày giúp nhớ lâu hơn nhiều so với học dồn một lần.",
+   "apply": "Chương cuối ôn lại cả chủ đề, nên học sau 3–7 ngày; giáo trình tiếp theo ôn các ý bé còn yếu."
+  },
+  {
+   "id": "gradual",
+   "name": "Chuyển giao dần (Pearson & Gallagher) – “Bố mẹ làm, cùng làm, con tự làm”",
+   "idea": "Người lớn làm mẫu, rồi làm cùng, rồi để trẻ tự làm.",
+   "apply": "Bài đầu bố mẹ làm mẫu, bài sau cùng làm, bài cuối bé tự làm."
+  },
+  {
+   "id": "screen",
+   "name": "Khuyến nghị thời gian màn hình (AAP, WHO)",
+   "idea": "Dưới 18–24 tháng nên tránh màn hình (trừ gọi video). 2–5 tuổi: tối đa khoảng 1 giờ mỗi ngày, nội dung chất lượng, nên xem cùng bố mẹ. Từ 6 tuổi: giới hạn nhất quán, không lấn giờ ngủ và vận động.",
+   "apply": "Thời lượng mỗi buổi và độ dài video được giới hạn theo tuổi; bài nào cũng có việc làm ngoài màn hình."
+  },
+  {
+   "id": "gdmn",
+   "name": "Chương trình Giáo dục mầm non (Bộ GD&ĐT)",
+   "idea": "5 lĩnh vực phát triển: thể chất, nhận thức, ngôn ngữ, tình cảm – kỹ năng xã hội, thẩm mỹ; trẻ học qua chơi.",
+   "apply": "Chủ đề được gắn với lĩnh vực phát triển tương ứng; ưu tiên hoạt động chơi mà học."
+  },
+  {
+   "id": "gdpt",
+   "name": "Chương trình Giáo dục phổ thông 2018 – Lớp 1",
+   "idea": "Lớp 1 học âm – vần, đọc viết, số và phép tính đơn giản; chú trọng phẩm chất và năng lực tự học.",
+   "apply": "Khung “Sẵn sàng vào lớp 1” làm quen trước những gì bé sẽ học, không học trước quá sức."
+  }
+ ],
+ "ages": [
+  {
+   "max": 3,
+   "label": "1,5–3 tuổi",
+   "session": 10,
+   "maxLen": 240,
+   "perWeek": 4,
+   "subs": 3,
+   "note": "Luôn xem cùng bố mẹ, mỗi buổi rất ngắn, lặp lại nhiều lần. Ưu tiên bài hát, hình ảnh chậm."
+  },
+  {
+   "max": 5,
+   "label": "3–4 tuổi",
+   "session": 15,
+   "maxLen": 420,
+   "perWeek": 4,
+   "subs": 4,
+   "note": "Tổng thời gian màn hình nên dưới 1 giờ/ngày; xem cùng và hỏi chuyện sau mỗi video."
+  },
+  {
+   "max": 7,
+   "label": "5–6 tuổi",
+   "session": 20,
+   "maxLen": 600,
+   "perWeek": 5,
+   "subs": 4,
+   "note": "Bé đã ngồi được lâu hơn; mỗi buổi nên kết thúc bằng một việc làm thật."
+  },
+  {
+   "max": 99,
+   "label": "7–8 tuổi",
+   "session": 25,
+   "maxLen": 900,
+   "perWeek": 5,
+   "subs": 5,
+   "note": "Bé có thể tự xem và tự làm nhiệm vụ; bố mẹ hỏi lại cuối ngày."
+  }
+ ],
+ "frameworks": [
+  {
+   "id": "cungxem",
+   "emoji": "🌱",
+   "name": "Cùng xem – cùng làm",
+   "age": [
+    1.5,
+    3.5
+   ],
+   "theories": [
+    "screen",
+    "vygotsky",
+    "piaget",
+    "montessori",
+    "gradual"
+   ],
+   "idea": "Cho bé nhỏ: mỗi ý xem cùng bố mẹ, bắt chước theo, rồi tìm ngoài đời thật. Lặp lại nhiều lần.",
+   "layout": "topic",
+   "phases": [
+    {
+     "t": "Cùng xem: {s}",
+     "task": "Bố mẹ ngồi cạnh, chỉ vào hình và gọi tên: “Đây là…”. Cho bé nhắc lại.",
+     "vi": "{vi} cho bé",
+     "en": "{en} song for toddlers"
+    },
+    {
+     "t": "Làm theo: {s}",
+     "task": "Cùng bé bắt chước động tác, âm thanh trong video.",
+     "vi": "bài hát {vi} cho bé",
+     "en": "{en} nursery rhyme"
+    },
+    {
+     "t": "Tìm ngoài đời: {s}",
+     "task": "Tắt TV, cùng bé tìm đồ vật hoặc hình ảnh thật về “{s}” trong nhà và gọi tên.",
+     "vi": "{vi} thiếu nhi",
+     "en": "{en} for babies"
+    }
+   ]
+  },
+  {
+   "id": "xoanoc",
+   "emoji": "🌀",
+   "name": "Xoắn ốc khám phá",
+   "age": [
+    3,
+    6.9
+   ],
+   "theories": [
+    "bruner",
+    "piaget",
+    "vygotsky",
+    "spaced"
+   ],
+   "idea": "Đi hết các ý của chủ đề 3 vòng, mỗi vòng sâu hơn: làm quen → hiểu vì sao → tự thử làm.",
+   "layout": "phase",
+   "phases": [
+    {
+     "c": "Vòng 1 · Làm quen",
+     "t": "Làm quen: {s}",
+     "task": "Hỏi bé: “Con thấy gì? Con nhớ được tên nào?”",
+     "vi": "{vi} cho bé",
+     "en": "{en} for kids"
+    },
+    {
+     "c": "Vòng 2 · Hiểu sâu hơn",
+     "t": "Vì sao? – {s}",
+     "task": "Hỏi “Vì sao…?”, “Nếu… thì sao?” để bé tự giải thích bằng lời của mình.",
+     "vi": "{vi} khám phá cho bé",
+     "en": "{en} explained for kids"
+    },
+    {
+     "c": "Vòng 3 · Con thử làm",
+     "t": "Con thử làm: {s}",
+     "task": "Làm một hoạt động thật nhỏ về “{s}”: vẽ, xếp, chơi, thí nghiệm an toàn.",
+     "vi": "{vi} trò chơi cho bé",
+     "en": "{en} activity for kids"
+    }
+   ]
+  },
+  {
+   "id": "bloom",
+   "emoji": "🎯",
+   "name": "Bậc thang tư duy",
+   "age": [
+    4,
+    8.9
+   ],
+   "theories": [
+    "bloom",
+    "vygotsky",
+    "gradual"
+   ],
+   "idea": "Mỗi ý đi từ nhận biết → hiểu → vận dụng → sáng tạo. Hợp với chữ, số, khoa học.",
+   "layout": "topic",
+   "phases": [
+    {
+     "t": "Nhận biết: {s}",
+     "task": "Bé gọi tên, chỉ ra được “{s}”.",
+     "vi": "{vi} cho bé",
+     "en": "{en} for kids"
+    },
+    {
+     "t": "Hiểu: {s}",
+     "task": "Bé giải thích bằng lời của mình: “… là vì…”.",
+     "vi": "dạy bé {vi}",
+     "en": "learn {en} for kids"
+    },
+    {
+     "t": "Vận dụng: {s}",
+     "task": "Bé dùng điều vừa học vào việc thật: đếm đồ, đọc biển, phân loại, chơi trò chơi.",
+     "vi": "{vi} luyện tập cho bé",
+     "en": "{en} practice for kids"
+    },
+    {
+     "t": "Sáng tạo: {s}",
+     "task": "Bé tự vẽ, tự kể hoặc làm một sản phẩm nhỏ về “{s}”.",
+     "vi": "{vi} thủ công cho bé",
+     "en": "{en} craft for kids"
+    }
+   ]
+  },
+  {
+   "id": "datritue",
+   "emoji": "🧩",
+   "name": "Nhiều cách học",
+   "age": [
+    3,
+    8.9
+   ],
+   "theories": [
+    "gardner",
+    "piaget",
+    "gdmn"
+   ],
+   "idea": "Mỗi ý được học qua nhiều kênh: hát, nghe chuyện, vận động, quan sát – đếm. Hợp với bé hiếu động hoặc chưa rõ thế mạnh.",
+   "layout": "topic",
+   "phases": [
+    {
+     "t": "Hát về {s}",
+     "task": "Hát theo, vỗ tay theo nhịp.",
+     "vi": "bài hát {vi} cho bé",
+     "en": "{en} song for kids"
+    },
+    {
+     "t": "Nghe chuyện: {s}",
+     "task": "Sau khi xem, bé kể lại bằng 2–3 câu.",
+     "vi": "truyện {vi} cho bé",
+     "en": "{en} story for kids"
+    },
+    {
+     "t": "Vận động cùng {s}",
+     "task": "Đứng dậy làm theo động tác 2–3 phút.",
+     "vi": "{vi} vận động cho bé",
+     "en": "{en} movement song for kids"
+    },
+    {
+     "t": "Quan sát & đếm: {s}",
+     "task": "Đếm, so sánh, phân loại những gì bé thấy.",
+     "vi": "{vi} khám phá cho bé",
+     "en": "{en} facts for kids"
+    }
+   ]
+  },
+  {
+   "id": "duan",
+   "emoji": "🔍",
+   "name": "Dự án nhỏ",
+   "age": [
+    4,
+    8.9
+   ],
+   "theories": [
+    "reggio",
+    "vygotsky",
+    "bruner"
+   ],
+   "idea": "Mỗi chương là một dự án: bắt đầu từ câu hỏi của bé, tìm hiểu, làm sản phẩm và kể lại cho cả nhà.",
+   "layout": "topic",
+   "phases": [
+    {
+     "t": "Câu hỏi của con: {s}",
+     "task": "Hỏi bé muốn biết gì về “{s}”, ghi lại 1–2 câu hỏi của bé.",
+     "vi": "{vi} cho bé",
+     "en": "{en} for kids"
+    },
+    {
+     "t": "Tìm hiểu: {s}",
+     "task": "Xem và cùng tìm câu trả lời cho câu hỏi của bé.",
+     "vi": "{vi} khám phá cho bé",
+     "en": "{en} explained for kids"
+    },
+    {
+     "t": "Làm sản phẩm: {s}",
+     "task": "Cùng làm một sản phẩm: tranh vẽ, mô hình, thí nghiệm an toàn.",
+     "vi": "{vi} thủ công cho bé",
+     "en": "{en} craft for kids"
+    },
+    {
+     "t": "Kể cho cả nhà: {s}",
+     "task": "Bé giới thiệu sản phẩm và kể điều đã học cho ông bà, bố mẹ.",
+     "vi": "bài hát {vi} cho bé",
+     "en": "{en} song for kids"
+    }
+   ]
+  },
+  {
+   "id": "tulap",
+   "emoji": "🧺",
+   "name": "Thực hành cuộc sống",
+   "age": [
+    2,
+    6.9
+   ],
+   "theories": [
+    "montessori",
+    "erikson",
+    "gradual"
+   ],
+   "idea": "Cho thói quen và việc tự phục vụ: xem cách làm chậm từng bước, bé tự làm, hát nhắc việc mỗi ngày.",
+   "layout": "topic",
+   "phases": [
+    {
+     "t": "Xem cách làm: {s}",
+     "task": "Xem chậm từng bước; bố mẹ làm mẫu một lần.",
+     "vi": "dạy bé {vi}",
+     "en": "how to {en} for kids"
+    },
+    {
+     "t": "Con tự làm: {s}",
+     "task": "Chuẩn bị đồ vừa tay, để bé tự làm, bố mẹ chỉ quan sát và khen nỗ lực.",
+     "vi": "bé tự {vi}",
+     "en": "{en} for toddlers"
+    },
+    {
+     "t": "Hát nhắc việc: {s}",
+     "task": "Hát bài này mỗi lần làm việc đó trong ngày.",
+     "vi": "bài hát {vi} cho bé",
+     "en": "{en} song for kids"
+    }
+   ]
+  },
+  {
+   "id": "camxuc",
+   "emoji": "💛",
+   "name": "Cảm xúc & kỹ năng xã hội",
+   "age": [
+    3,
+    8.9
+   ],
+   "theories": [
+    "casel",
+    "erikson",
+    "vygotsky"
+   ],
+   "idea": "Mỗi tình huống: gọi tên cảm xúc → tập cách ứng xử → đóng vai với bố mẹ.",
+   "layout": "topic",
+   "phases": [
+    {
+     "t": "Gọi tên cảm xúc: {s}",
+     "task": "Hỏi: “Bạn trong video đang thấy thế nào? Con đã bao giờ như vậy chưa?”",
+     "vi": "{vi} cho bé",
+     "en": "{en} for kids"
+    },
+    {
+     "t": "Làm gì khi…: {s}",
+     "task": "Cùng tập một cách ứng xử: hít thở sâu, nói lời hay, nhờ người lớn.",
+     "vi": "kỹ năng {vi} cho bé",
+     "en": "{en} social skills for kids"
+    },
+    {
+     "t": "Đóng vai: {s}",
+     "task": "Đóng vai tình huống với bố mẹ hoặc gấu bông, đổi vai cho nhau.",
+     "vi": "truyện {vi} cho bé",
+     "en": "{en} story for kids"
+    }
+   ]
+  },
+  {
+   "id": "lop1",
+   "emoji": "🎒",
+   "name": "Sẵn sàng vào lớp 1",
+   "age": [
+    5,
+    7.5
+   ],
+   "theories": [
+    "gdmn",
+    "gdpt",
+    "bloom",
+    "erikson"
+   ],
+   "idea": "Làm quen những gì bé sẽ học ở lớp 1, mỗi ý: học → luyện tập ngắn. Không học trước quá sức.",
+   "layout": "topic",
+   "phases": [
+    {
+     "t": "Học: {s}",
+     "task": "Bé nói lại điều vừa học bằng lời của mình.",
+     "vi": "{vi} cho bé chuẩn bị vào lớp 1",
+     "en": "{en} for kindergarten"
+    },
+    {
+     "t": "Luyện tập: {s}",
+     "task": "5 phút bài tập giấy hoặc trò chơi tương ứng; khen khi bé cố gắng.",
+     "vi": "{vi} luyện tập cho bé",
+     "en": "{en} practice for kids"
+    }
+   ]
+  }
+ ],
+ "review": {
+  "c": "🔁 Ôn tập cách quãng",
+  "t": "Ôn lại: {s}",
+  "task": "Học sau 3–7 ngày. Xem lại rồi cho bé kể 3 điều con nhớ nhất.",
+  "vi": "{vi} cho bé",
+  "en": "{en} for kids"
+ },
+ "topics": [
+  {
+   "id": "convat",
+   "emoji": "🐾",
+   "name": "Con vật quanh bé",
+   "age": [
+    1.5,
+    6
+   ],
+   "domain": "nhanthuc",
+   "subject": "Khoa học",
+   "goal": "Gọi tên, nhận biết tiếng kêu và đặc điểm các con vật; biết yêu thương con vật",
+   "best": [
+    "cungxem",
+    "datritue",
+    "xoanoc"
+   ],
+   "subs": [
+    {
+     "n": "Chó và mèo",
+     "vi": "con chó con mèo",
+     "en": "dogs and cats"
+    },
+    {
+     "n": "Con vật nông trại",
+     "vi": "con vật nông trại gà vịt",
+     "en": "farm animals"
+    },
+    {
+     "n": "Động vật rừng xanh",
+     "vi": "động vật trong rừng",
+     "en": "jungle animals"
+    },
+    {
+     "n": "Dưới đáy biển",
+     "vi": "động vật biển",
+     "en": "sea animals"
+    },
+    {
+     "n": "Côn trùng nhỏ",
+     "vi": "côn trùng",
+     "en": "insects and bugs"
+    },
+    {
+     "n": "Các loài chim",
+     "vi": "các loài chim",
+     "en": "birds"
+    },
+    {
+     "n": "Khủng long",
+     "vi": "khủng long",
+     "en": "dinosaurs"
+    },
+    {
+     "n": "Chăm sóc thú cưng",
+     "vi": "chăm sóc thú cưng",
+     "en": "pet care"
+    }
+   ]
+  },
+  {
+   "id": "cothe",
+   "emoji": "👃",
+   "name": "Bộ phận cơ thể",
+   "age": [
+    1.5,
+    3.9
+   ],
+   "domain": "nhanthuc",
+   "subject": "Khoa học",
+   "goal": "Gọi tên và chỉ đúng các bộ phận cơ thể; biết giữ gìn vệ sinh thân thể",
+   "best": [
+    "cungxem",
+    "tulap"
+   ],
+   "subs": [
+    {
+     "n": "Mắt, mũi, miệng",
+     "vi": "mắt mũi miệng",
+     "en": "eyes nose mouth"
+    },
+    {
+     "n": "Tay và chân",
+     "vi": "bàn tay bàn chân",
+     "en": "hands and feet"
+    },
+    {
+     "n": "Đầu, vai, đầu gối",
+     "vi": "đầu vai đầu gối ngón chân",
+     "en": "head shoulders knees and toes"
+    },
+    {
+     "n": "Tai và tóc",
+     "vi": "đôi tai mái tóc",
+     "en": "ears and hair"
+    }
+   ]
+  },
+  {
+   "id": "xeco",
+   "emoji": "🚗",
+   "name": "Xe cộ quanh bé",
+   "age": [
+    1.5,
+    4.9
+   ],
+   "domain": "nhanthuc",
+   "subject": "Khoa học",
+   "goal": "Gọi tên các loại xe, bắt chước tiếng xe, biết xe đi ở đâu",
+   "best": [
+    "cungxem",
+    "xoanoc"
+   ],
+   "subs": [
+    {
+     "n": "Ô tô và xe buýt",
+     "vi": "xe ô tô xe buýt",
+     "en": "cars and buses"
+    },
+    {
+     "n": "Xe cứu hỏa, cứu thương",
+     "vi": "xe cứu hỏa xe cứu thương",
+     "en": "fire truck ambulance"
+    },
+    {
+     "n": "Tàu hỏa",
+     "vi": "tàu hỏa",
+     "en": "train"
+    },
+    {
+     "n": "Máy bay",
+     "vi": "máy bay",
+     "en": "airplane"
+    },
+    {
+     "n": "Xe đạp, xe máy",
+     "vi": "xe đạp xe máy",
+     "en": "bicycle motorbike"
+    },
+    {
+     "n": "Tàu thuyền",
+     "vi": "tàu thuyền",
+     "en": "boats"
+    }
+   ]
+  },
+  {
+   "id": "mausac",
+   "emoji": "🎨",
+   "name": "Màu sắc & hình khối",
+   "age": [
+    1.5,
+    4.9
+   ],
+   "domain": "thammi",
+   "subject": "Mĩ thuật",
+   "goal": "Nhận biết, gọi tên màu cơ bản, hình tròn – vuông – tam giác, to – nhỏ",
+   "best": [
+    "cungxem",
+    "bloom"
+   ],
+   "subs": [
+    {
+     "n": "Màu đỏ, vàng, xanh",
+     "vi": "màu sắc cơ bản",
+     "en": "primary colors"
+    },
+    {
+     "n": "Cầu vồng",
+     "vi": "cầu vồng bảy màu",
+     "en": "rainbow colors"
+    },
+    {
+     "n": "Hình tròn, vuông, tam giác",
+     "vi": "hình tròn hình vuông hình tam giác",
+     "en": "shapes circle square triangle"
+    },
+    {
+     "n": "To – nhỏ, dài – ngắn",
+     "vi": "to nhỏ dài ngắn",
+     "en": "big and small opposites"
+    },
+    {
+     "n": "Pha màu",
+     "vi": "pha màu",
+     "en": "mixing colors"
+    },
+    {
+     "n": "Hình khối",
+     "vi": "khối cầu khối vuông",
+     "en": "3D shapes"
+    }
+   ]
+  },
+  {
+   "id": "toan",
+   "emoji": "🔢",
+   "name": "Đếm số & toán",
+   "age": [
+    2.5,
+    8.9
+   ],
+   "domain": "nhanthuc",
+   "subject": "Toán",
+   "goal": "Đếm, so sánh, nhận biết quy luật và làm phép tính đơn giản bằng đồ vật thật",
+   "best": [
+    "bloom",
+    "xoanoc",
+    "datritue"
+   ],
+   "subs": [
+    {
+     "n": "Số 1 đến 5",
+     "vi": "đếm số từ 1 đến 5",
+     "en": "counting 1 to 5"
+    },
+    {
+     "n": "Số 1 đến 10",
+     "vi": "đếm số từ 1 đến 10",
+     "en": "counting 1 to 10"
+    },
+    {
+     "n": "Nhiều hơn – ít hơn",
+     "vi": "nhiều hơn ít hơn",
+     "en": "more or less"
+    },
+    {
+     "n": "Quy luật sắp xếp",
+     "vi": "quy luật sắp xếp",
+     "en": "patterns"
+    },
+    {
+     "n": "Cộng trong phạm vi 10",
+     "vi": "phép cộng trong phạm vi 10",
+     "en": "addition within 10"
+    },
+    {
+     "n": "Trừ trong phạm vi 10",
+     "vi": "phép trừ trong phạm vi 10",
+     "en": "subtraction within 10"
+    },
+    {
+     "n": "Đo dài – ngắn",
+     "vi": "đo độ dài",
+     "en": "measuring length"
+    },
+    {
+     "n": "Xem đồng hồ",
+     "vi": "xem đồng hồ",
+     "en": "telling time"
+    }
+   ]
+  },
+  {
+   "id": "chucai",
+   "emoji": "🔤",
+   "name": "Chữ cái & tập đọc",
+   "age": [
+    4,
+    7.5
+   ],
+   "domain": "ngonngu",
+   "subject": "Tiếng Việt",
+   "lang": "vi",
+   "goal": "Nhận biết, phát âm chữ cái tiếng Việt và ghép vần đơn giản",
+   "best": [
+    "bloom",
+    "lop1"
+   ],
+   "subs": [
+    {
+     "n": "Chữ o, ô, ơ",
+     "vi": "chữ o ô ơ"
+    },
+    {
+     "n": "Chữ a, ă, â",
+     "vi": "chữ a ă â"
+    },
+    {
+     "n": "Chữ e, ê",
+     "vi": "chữ e ê"
+    },
+    {
+     "n": "Chữ i, t, c",
+     "vi": "chữ i t c"
+    },
+    {
+     "n": "Chữ b, d, đ",
+     "vi": "chữ b d đ"
+    },
+    {
+     "n": "Chữ l, h, k",
+     "vi": "chữ l h k"
+    },
+    {
+     "n": "Chữ m, n",
+     "vi": "chữ m n"
+    },
+    {
+     "n": "Ghép vần đơn",
+     "vi": "ghép vần"
+    }
+   ]
+  },
+  {
+   "id": "tienganh",
+   "emoji": "🗣️",
+   "name": "Tiếng Anh vui",
+   "age": [
+    3,
+    8.9
+   ],
+   "domain": "ngonngu",
+   "subject": "Tiếng Anh",
+   "lang": "en",
+   "goal": "Nghe – hát – nói những từ tiếng Anh quen thuộc, không áp lực",
+   "best": [
+    "datritue",
+    "xoanoc"
+   ],
+   "subs": [
+    {
+     "n": "Hello – chào hỏi",
+     "vi": "tiếng anh chào hỏi",
+     "en": "hello greetings"
+    },
+    {
+     "n": "Colors",
+     "vi": "màu sắc tiếng anh",
+     "en": "colors"
+    },
+    {
+     "n": "Numbers 1–10",
+     "vi": "số đếm tiếng anh",
+     "en": "numbers 1 to 10"
+    },
+    {
+     "n": "Animals",
+     "vi": "con vật tiếng anh",
+     "en": "animals"
+    },
+    {
+     "n": "My family",
+     "vi": "gia đình tiếng anh",
+     "en": "family members"
+    },
+    {
+     "n": "Body parts",
+     "vi": "bộ phận cơ thể tiếng anh",
+     "en": "body parts"
+    },
+    {
+     "n": "Food",
+     "vi": "đồ ăn tiếng anh",
+     "en": "food"
+    },
+    {
+     "n": "Feelings",
+     "vi": "cảm xúc tiếng anh",
+     "en": "feelings"
+    },
+    {
+     "n": "Phonics A–Z",
+     "vi": "phonics tiếng anh",
+     "en": "phonics"
+    },
+    {
+     "n": "Weather",
+     "vi": "thời tiết tiếng anh",
+     "en": "weather"
+    }
+   ]
+  },
+  {
+   "id": "khoahoc",
+   "emoji": "🔬",
+   "name": "Khoa học quanh bé",
+   "age": [
+    4,
+    8.9
+   ],
+   "domain": "nhanthuc",
+   "subject": "Khoa học",
+   "goal": "Tò mò quan sát, đặt câu hỏi “vì sao” và làm thí nghiệm nhỏ an toàn",
+   "best": [
+    "duan",
+    "xoanoc",
+    "bloom"
+   ],
+   "subs": [
+    {
+     "n": "Chìm hay nổi",
+     "vi": "vật chìm vật nổi",
+     "en": "sink or float"
+    },
+    {
+     "n": "Cây lớn lên thế nào",
+     "vi": "cây lớn lên như thế nào",
+     "en": "how plants grow"
+    },
+    {
+     "n": "Thời tiết",
+     "vi": "thời tiết mưa nắng",
+     "en": "weather"
+    },
+    {
+     "n": "Cơ thể người",
+     "vi": "cơ thể người",
+     "en": "human body"
+    },
+    {
+     "n": "Ánh sáng và bóng",
+     "vi": "ánh sáng và bóng",
+     "en": "light and shadow"
+    },
+    {
+     "n": "Nam châm",
+     "vi": "nam châm",
+     "en": "magnets"
+    },
+    {
+     "n": "Hệ Mặt Trời",
+     "vi": "hệ mặt trời",
+     "en": "solar system"
+    },
+    {
+     "n": "Bốn mùa",
+     "vi": "bốn mùa",
+     "en": "four seasons"
+    },
+    {
+     "n": "Vòng đời con bướm",
+     "vi": "vòng đời con bướm",
+     "en": "butterfly life cycle"
+    }
+   ]
+  },
+  {
+   "id": "thoiquen",
+   "emoji": "🧼",
+   "name": "Thói quen tốt & tự lập",
+   "age": [
+    1.5,
+    6.9
+   ],
+   "domain": "thechat",
+   "subject": "Kỹ năng sống",
+   "goal": "Tự làm những việc vừa sức: rửa tay, đánh răng, ăn uống, mặc đồ, dọn đồ chơi",
+   "best": [
+    "tulap",
+    "cungxem"
+   ],
+   "subs": [
+    {
+     "n": "Rửa tay",
+     "vi": "rửa tay đúng cách",
+     "en": "wash your hands"
+    },
+    {
+     "n": "Đánh răng",
+     "vi": "đánh răng",
+     "en": "brush your teeth"
+    },
+    {
+     "n": "Ăn rau, ăn ngoan",
+     "vi": "ăn rau",
+     "en": "eat your vegetables"
+    },
+    {
+     "n": "Đi ngủ đúng giờ",
+     "vi": "đi ngủ đúng giờ",
+     "en": "bedtime routine"
+    },
+    {
+     "n": "Tự mặc quần áo",
+     "vi": "tự mặc quần áo",
+     "en": "get dressed"
+    },
+    {
+     "n": "Dọn đồ chơi",
+     "vi": "dọn đồ chơi",
+     "en": "clean up"
+    },
+    {
+     "n": "Đi vệ sinh",
+     "vi": "đi vệ sinh",
+     "en": "potty training"
+    }
+   ]
+  },
+  {
+   "id": "antoan",
+   "emoji": "🚦",
+   "name": "An toàn cho bé",
+   "age": [
+    3,
+    8.9
+   ],
+   "domain": "thechat",
+   "subject": "Kỹ năng sống",
+   "goal": "Nhận biết nguy hiểm và biết cách xử lý, nhờ giúp đỡ",
+   "best": [
+    "camxuc",
+    "bloom"
+   ],
+   "subs": [
+    {
+     "n": "Qua đường an toàn",
+     "vi": "an toàn giao thông",
+     "en": "road safety"
+    },
+    {
+     "n": "Phòng đuối nước",
+     "vi": "phòng tránh đuối nước",
+     "en": "water safety"
+    },
+    {
+     "n": "Lửa và bếp",
+     "vi": "an toàn phòng cháy",
+     "en": "fire safety"
+    },
+    {
+     "n": "Không đi theo người lạ",
+     "vi": "không đi theo người lạ",
+     "en": "stranger danger"
+    },
+    {
+     "n": "Vùng riêng tư của con",
+     "vi": "bảo vệ vùng riêng tư",
+     "en": "body safety"
+    },
+    {
+     "n": "An toàn điện",
+     "vi": "an toàn điện",
+     "en": "electrical safety"
+    },
+    {
+     "n": "Khi bị lạc",
+     "vi": "khi bé bị lạc",
+     "en": "what to do if you get lost"
+    }
+   ]
+  },
+  {
+   "id": "camxuc",
+   "emoji": "💛",
+   "name": "Cảm xúc & bạn bè",
+   "age": [
+    2.75,
+    8.9
+   ],
+   "domain": "tinhcam",
+   "subject": "Kỹ năng sống",
+   "goal": "Gọi tên cảm xúc, bình tĩnh lại, biết chia sẻ và kết bạn",
+   "best": [
+    "camxuc",
+    "datritue"
+   ],
+   "subs": [
+    {
+     "n": "Vui và buồn",
+     "vi": "cảm xúc vui buồn",
+     "en": "happy and sad"
+    },
+    {
+     "n": "Khi con tức giận",
+     "vi": "kiểm soát cơn giận",
+     "en": "anger"
+    },
+    {
+     "n": "Khi con sợ",
+     "vi": "nỗi sợ",
+     "en": "feeling scared"
+    },
+    {
+     "n": "Chia sẻ",
+     "vi": "chia sẻ",
+     "en": "sharing"
+    },
+    {
+     "n": "Cảm ơn và xin lỗi",
+     "vi": "cảm ơn xin lỗi",
+     "en": "please thank you sorry"
+    },
+    {
+     "n": "Kết bạn",
+     "vi": "kết bạn",
+     "en": "making friends"
+    },
+    {
+     "n": "Chờ đến lượt",
+     "vi": "chờ đến lượt",
+     "en": "taking turns"
+    },
+    {
+     "n": "Hiểu cảm xúc của bạn",
+     "vi": "đồng cảm",
+     "en": "empathy"
+    }
+   ]
+  },
+  {
+   "id": "amnhac",
+   "emoji": "🎵",
+   "name": "Âm nhạc",
+   "age": [
+    1.5,
+    6.9
+   ],
+   "domain": "thammi",
+   "subject": "Âm nhạc",
+   "goal": "Nghe, hát theo, cảm nhận nhịp điệu và làm quen nhạc cụ",
+   "best": [
+    "cungxem",
+    "datritue"
+   ],
+   "subs": [
+    {
+     "n": "Bài hát thiếu nhi Việt",
+     "vi": "nhạc thiếu nhi",
+     "en": "kids songs"
+    },
+    {
+     "n": "Nhạc cụ",
+     "vi": "các loại nhạc cụ",
+     "en": "musical instruments"
+    },
+    {
+     "n": "Vỗ tay theo nhịp",
+     "vi": "vỗ tay theo nhịp",
+     "en": "rhythm"
+    },
+    {
+     "n": "Dân ca, hát ru",
+     "vi": "dân ca thiếu nhi",
+     "en": "lullabies"
+    },
+    {
+     "n": "Nhảy theo nhạc",
+     "vi": "nhảy theo nhạc",
+     "en": "dance songs"
+    },
+    {
+     "n": "To – nhỏ, nhanh – chậm",
+     "vi": "âm thanh to nhỏ nhanh chậm",
+     "en": "loud and quiet fast and slow"
+    }
+   ]
+  },
+  {
+   "id": "vandong",
+   "emoji": "🧘",
+   "name": "Vận động & yoga",
+   "age": [
+    3,
+    8.9
+   ],
+   "domain": "thechat",
+   "subject": "Vận động",
+   "goal": "Vận động cơ thể, giữ thăng bằng, biết hít thở để bình tĩnh",
+   "best": [
+    "tulap",
+    "datritue"
+   ],
+   "subs": [
+    {
+     "n": "Yoga con vật",
+     "vi": "yoga cho bé",
+     "en": "kids yoga animals"
+    },
+    {
+     "n": "Nhảy aerobic",
+     "vi": "aerobic thiếu nhi",
+     "en": "kids workout"
+    },
+    {
+     "n": "Giữ thăng bằng",
+     "vi": "thăng bằng",
+     "en": "balance"
+    },
+    {
+     "n": "Hít thở thư giãn",
+     "vi": "hít thở thư giãn",
+     "en": "breathing exercises"
+    },
+    {
+     "n": "Trò chơi vận động",
+     "vi": "trò chơi vận động",
+     "en": "movement games"
+    },
+    {
+     "n": "Nhảy và đứng im",
+     "vi": "nhảy múa đứng im",
+     "en": "freeze dance"
+    }
+   ]
+  },
+  {
+   "id": "truyen",
+   "emoji": "📚",
+   "name": "Truyện & đạo đức",
+   "age": [
+    2.5,
+    8.9
+   ],
+   "domain": "ngonngu",
+   "subject": "Văn học",
+   "goal": "Nghe hiểu, kể lại truyện và rút ra bài học về cách cư xử",
+   "best": [
+    "datritue",
+    "camxuc"
+   ],
+   "subs": [
+    {
+     "n": "Cổ tích Việt Nam",
+     "vi": "truyện cổ tích Việt Nam",
+     "en": "Vietnamese folk tales"
+    },
+    {
+     "n": "Truyện ngụ ngôn",
+     "vi": "truyện ngụ ngôn",
+     "en": "fables"
+    },
+    {
+     "n": "Trung thực",
+     "vi": "truyện về lòng trung thực",
+     "en": "honesty story"
+    },
+    {
+     "n": "Hiếu thảo",
+     "vi": "truyện hiếu thảo",
+     "en": "kindness to parents story"
+    },
+    {
+     "n": "Dũng cảm",
+     "vi": "truyện dũng cảm",
+     "en": "courage story"
+    },
+    {
+     "n": "Chăm chỉ",
+     "vi": "truyện chăm chỉ",
+     "en": "hard work story"
+    }
+   ]
+  },
+  {
+   "id": "vanhoa",
+   "emoji": "🏮",
+   "name": "Gia đình & văn hóa Việt",
+   "age": [
+    3,
+    8.9
+   ],
+   "domain": "tinhcam",
+   "subject": "Văn hóa",
+   "goal": "Yêu gia đình, biết các ngày lễ, món ăn và câu chuyện của quê hương",
+   "best": [
+    "duan",
+    "datritue"
+   ],
+   "subs": [
+    {
+     "n": "Gia đình em",
+     "vi": "gia đình em",
+     "en": "my family"
+    },
+    {
+     "n": "Tết Nguyên Đán",
+     "vi": "tết nguyên đán",
+     "en": "Lunar New Year"
+    },
+    {
+     "n": "Tết Trung thu",
+     "vi": "tết trung thu",
+     "en": "Mid-Autumn Festival"
+    },
+    {
+     "n": "Quê hương em",
+     "vi": "quê hương",
+     "en": "Vietnam"
+    },
+    {
+     "n": "Con Rồng cháu Tiên",
+     "vi": "sự tích con rồng cháu tiên",
+     "en": "Vietnamese legend"
+    },
+    {
+     "n": "Món ăn Việt",
+     "vi": "món ăn việt nam",
+     "en": "Vietnamese food"
+    }
+   ]
+  },
+  {
+   "id": "thegioi",
+   "emoji": "🏙️",
+   "name": "Thế giới quanh bé",
+   "age": [
+    2,
+    6.9
+   ],
+   "domain": "nhanthuc",
+   "subject": "Khoa học",
+   "goal": "Biết các phương tiện, nghề nghiệp, nơi chốn quen thuộc quanh bé",
+   "best": [
+    "xoanoc",
+    "cungxem",
+    "duan"
+   ],
+   "subs": [
+    {
+     "n": "Phương tiện giao thông",
+     "vi": "phương tiện giao thông",
+     "en": "vehicles"
+    },
+    {
+     "n": "Các nghề nghiệp",
+     "vi": "các nghề nghiệp",
+     "en": "community helpers"
+    },
+    {
+     "n": "Đồ dùng trong nhà",
+     "vi": "đồ dùng trong nhà",
+     "en": "things in the house"
+    },
+    {
+     "n": "Đi siêu thị",
+     "vi": "đi siêu thị",
+     "en": "going to the supermarket"
+    },
+    {
+     "n": "Đi khám bác sĩ",
+     "vi": "đi khám bác sĩ",
+     "en": "going to the doctor"
+    },
+    {
+     "n": "Đến trường",
+     "vi": "bé đi học mẫu giáo",
+     "en": "first day of school"
+    }
+   ]
+  },
+  {
+   "id": "vaolop1",
+   "emoji": "🎒",
+   "name": "Chuẩn bị vào lớp 1",
+   "age": [
+    5,
+    7.5
+   ],
+   "domain": "hoc",
+   "subject": "Tiếng Việt",
+   "lang": "vi",
+   "goal": "Tự tin vào lớp 1: quen chữ, số đến 20, tư thế ngồi học, tự phục vụ ở trường",
+   "best": [
+    "lop1",
+    "bloom"
+   ],
+   "subs": [
+    {
+     "n": "Làm quen chữ cái",
+     "vi": "làm quen chữ cái"
+    },
+    {
+     "n": "Tập cầm bút, tô chữ",
+     "vi": "tập tô chữ cái"
+    },
+    {
+     "n": "Số đến 20",
+     "vi": "đếm số đến 20"
+    },
+    {
+     "n": "Tư thế ngồi học",
+     "vi": "kỹ năng vào lớp 1"
+    },
+    {
+     "n": "Tự phục vụ ở trường",
+     "vi": "kỹ năng tự phục vụ"
+    },
+    {
+     "n": "Giờ giấc, thời gian biểu",
+     "vi": "thời gian biểu cho bé"
+    }
+   ]
+  }
+ ],
+ "stages": [
+  {
+   "id": "s0",
+   "from": 0,
+   "to": 18,
+   "emoji": "🍼",
+   "name": "Chưa xem video",
+   "video": false,
+   "perDay": 0,
+   "maxLen": 0,
+   "src": "AAP · WHO",
+   "note": "AAP và WHO khuyên trẻ dưới 18 tháng không xem màn hình, trừ gọi video với người thân. Bé học tốt nhất qua giọng nói, ánh mắt và bàn tay của bố mẹ.",
+   "milestones": [
+    "Nhìn mặt, cười đáp lại bố mẹ",
+    "Bập bẹ, quay về phía có tiếng gọi",
+    "Bò, đứng vịn, rồi tập đi",
+    "Chơi ú òa, vẫy tay"
+   ],
+   "topics": [],
+   "fw": "cungxem"
+  },
+  {
+   "id": "s1",
+   "from": 18,
+   "to": 21,
+   "emoji": "🐣",
+   "name": "Làm quen",
+   "video": true,
+   "perDay": 10,
+   "maxLen": 180,
+   "pace": "rất chậm, ít cắt cảnh, lời rõ",
+   "q": "cho bé 1 2 tuổi",
+   "fw": "cungxem",
+   "src": "CDC",
+   "milestones": [
+    "Nói vài từ đơn ngoài “bố”, “mẹ”",
+    "Chỉ vào thứ mình muốn",
+    "Tự đi, tự xúc ăn bằng thìa",
+    "Bắt chước việc nhà của người lớn"
+   ],
+   "topics": [
+    "convat",
+    "amnhac",
+    "cothe"
+   ],
+   "play": [
+    "🧺 Cho bé “giúp” cất đồ chơi vào rổ",
+    "📖 Sách tranh dày: chỉ và gọi tên",
+    "🎶 Hát và vỗ tay theo nhịp"
+   ],
+   "ban": "toán|phép (cộng|trừ)|cộng trừ|chữ cái|đánh vần|tập đọc|tập viết|lập trình|giao tiếp|finger math|bài tập|bảng cửu chương"
+  },
+  {
+   "id": "s2",
+   "from": 21,
+   "to": 24,
+   "emoji": "🐥",
+   "name": "Gọi tên mọi thứ",
+   "video": true,
+   "perDay": 15,
+   "maxLen": 180,
+   "pace": "nhịp chậm, ít cắt cảnh, lời rõ",
+   "q": "cho bé 2 tuổi",
+   "fw": "cungxem",
+   "src": "CDC",
+   "milestones": [
+    "Nói khoảng 20–50 từ, bắt chước từ mới",
+    "Chỉ vào tranh khi được hỏi “con mèo đâu?”",
+    "Bắt chước việc của người lớn",
+    "Đi vững, bắt đầu chạy, leo bậc thấp"
+   ],
+   "topics": [
+    "convat",
+    "cothe",
+    "xeco",
+    "amnhac"
+   ],
+   "play": [
+    "🚗 Đẩy xe đồ chơi, kêu “bim bim”, “tu tu”",
+    "📖 Đọc sách tranh, hỏi “cái này là gì?”",
+    "🎶 Hát bài thiếu nhi, làm động tác theo"
+   ],
+   "ban": "toán|phép (cộng|trừ)|cộng trừ|chữ cái|đánh vần|tập đọc|tập viết|lập trình|giao tiếp|finger math|bài tập|bảng cửu chương"
+  },
+  {
+   "id": "s3",
+   "from": 24,
+   "to": 27,
+   "emoji": "🐤",
+   "name": "Nói câu 2 từ",
+   "video": true,
+   "perDay": 20,
+   "maxLen": 240,
+   "pace": "chậm, lặp lại, có bài hát",
+   "q": "cho bé 2 tuổi",
+   "fw": "cungxem",
+   "src": "CDC",
+   "milestones": [
+    "Nói câu 2 từ: “mẹ bế”, “uống nước”",
+    "Chỉ được ít nhất 2 bộ phận cơ thể",
+    "Chạy, đá bóng",
+    "Chơi cạnh trẻ khác"
+   ],
+   "topics": [
+    "mausac",
+    "thoiquen",
+    "amnhac",
+    "convat",
+    "cothe",
+    "xeco"
+   ],
+   "play": [
+    "🎨 Phân loại đồ chơi theo màu",
+    "🪥 Cùng đánh răng trước gương",
+    "⚽ Đá bóng, lăn bóng qua lại"
+   ],
+   "ban": "toán tư duy|phép (cộng|trừ)|cộng trừ|chữ cái|đánh vần|tập đọc|tập viết|lập trình|giao tiếp|finger math|bài tập|bảng cửu chương"
+  },
+  {
+   "id": "s4",
+   "from": 27,
+   "to": 30,
+   "emoji": "🧺",
+   "name": "Tự làm lấy",
+   "video": true,
+   "perDay": 20,
+   "maxLen": 240,
+   "pace": "chậm, lặp lại, có bài hát",
+   "q": "cho bé 2 tuổi",
+   "fw": "tulap",
+   "src": "CDC",
+   "milestones": [
+    "Gọi tên đồ vật trong sách khi được hỏi",
+    "Tự cởi đồ đơn giản",
+    "Xếp chồng 5–6 khối",
+    "Nói “con”, “của con”"
+   ],
+   "topics": [
+    "thoiquen",
+    "thegioi",
+    "xeco",
+    "mausac",
+    "amnhac",
+    "convat"
+   ],
+   "play": [
+    "👕 Tập tự cởi tất, cởi áo",
+    "🧸 Xếp khối thành tháp",
+    "🛒 Chơi đi chợ: gọi tên rau quả"
+   ],
+   "ban": "toán tư duy|phép (cộng|trừ)|cộng trừ|chữ cái|đánh vần|tập đọc|tập viết|lập trình|giao tiếp|finger math|bài tập|bảng cửu chương"
+  },
+  {
+   "id": "s5",
+   "from": 30,
+   "to": 33,
+   "emoji": "🧸",
+   "name": "Chơi giả vờ",
+   "video": true,
+   "perDay": 30,
+   "maxLen": 300,
+   "pace": "vừa phải, có câu chuyện ngắn",
+   "q": "cho bé 2 3 tuổi",
+   "fw": "cungxem",
+   "src": "CDC",
+   "milestones": [
+    "Chơi giả vờ: cho búp bê ăn",
+    "Làm theo 2 bước: “nhặt bóng rồi đưa mẹ”",
+    "Nói khoảng 50 từ trở lên",
+    "Nhảy bằng hai chân"
+   ],
+   "topics": [
+    "toan",
+    "truyen",
+    "mausac",
+    "thoiquen",
+    "thegioi",
+    "convat"
+   ],
+   "play": [
+    "🍳 Chơi nấu ăn, mời cả nhà",
+    "🔢 Đếm 1, 2, 3 khi lên cầu thang",
+    "📖 Kể lại truyện bằng tranh"
+   ],
+   "ban": "phép (cộng|trừ)|cộng trừ|đánh vần|tập đọc|tập viết|lập trình|giao tiếp|finger math|bài tập|bảng cửu chương"
+  },
+  {
+   "id": "s6",
+   "from": 33,
+   "to": 36,
+   "emoji": "💛",
+   "name": "Hiểu cảm xúc",
+   "video": true,
+   "perDay": 30,
+   "maxLen": 300,
+   "pace": "vừa phải, có câu chuyện ngắn",
+   "q": "cho bé 3 tuổi",
+   "fw": "cungxem",
+   "src": "CDC",
+   "milestones": [
+    "Nói câu 3 từ, hỏi “cái gì?”",
+    "Nhận ra vui, buồn ở người khác",
+    "Chơi cùng bạn, biết chờ lượt",
+    "Tự rửa tay"
+   ],
+   "topics": [
+    "camxuc",
+    "thoiquen",
+    "truyen",
+    "toan",
+    "mausac",
+    "thegioi"
+   ],
+   "play": [
+    "😊 Đoán cảm xúc qua nét mặt",
+    "🤝 Chơi đổi lượt: mẹ một, con một",
+    "🧼 Tự rửa tay theo bài hát"
+   ],
+   "ban": "phép (cộng|trừ)|cộng trừ|đánh vần|tập đọc|tập viết|lập trình|giao tiếp|finger math|bài tập|bảng cửu chương"
+  },
+  {
+   "id": "s7",
+   "from": 36,
+   "to": 48,
+   "emoji": "🎈",
+   "name": "3 tuổi · Mẫu giáo bé",
+   "video": true,
+   "perDay": 45,
+   "maxLen": 420,
+   "pace": "vừa phải, hỏi chuyện sau video",
+   "q": "cho bé 3 tuổi mầm non",
+   "fw": "xoanoc",
+   "src": "CDC · GDMN",
+   "milestones": [
+    "Kể lại điều đã xảy ra",
+    "Đếm đến 3–5",
+    "Vẽ được hình tròn",
+    "Tự mặc áo không cần giúp"
+   ],
+   "topics": [
+    "convat",
+    "mausac",
+    "toan",
+    "thoiquen",
+    "camxuc",
+    "amnhac",
+    "truyen",
+    "antoan",
+    "tienganh",
+    "vandong",
+    "thegioi",
+    "vanhoa",
+    "xeco",
+    "cothe"
+   ],
+   "play": [
+    "✂️ Xé dán giấy màu",
+    "🔢 Đếm đồ vật khi dọn bàn",
+    "🚦 Chơi đèn xanh đèn đỏ"
+   ],
+   "ban": "phép (cộng|trừ)|tập viết|lập trình|finger math|bảng cửu chương"
+  },
+  {
+   "id": "s8",
+   "from": 48,
+   "to": 60,
+   "emoji": "🔍",
+   "name": "4 tuổi · Mẫu giáo nhỡ",
+   "video": true,
+   "perDay": 60,
+   "maxLen": 480,
+   "pace": "bé hỏi “tại sao?”, bố mẹ hỏi lại sau video",
+   "q": "cho bé 4 tuổi",
+   "fw": "xoanoc",
+   "src": "CDC · GDMN",
+   "milestones": [
+    "Kể chuyện ngắn có đầu có cuối",
+    "Gọi tên vài màu, vài chữ cái",
+    "Hỏi “tại sao?” rất nhiều",
+    "Nhảy lò cò"
+   ],
+   "topics": [
+    "khoahoc",
+    "toan",
+    "chucai",
+    "camxuc",
+    "antoan",
+    "tienganh",
+    "truyen",
+    "vandong",
+    "thegioi",
+    "vanhoa",
+    "convat",
+    "thoiquen"
+   ],
+   "play": [
+    "🌱 Gieo hạt đậu, xem nảy mầm",
+    "📏 So cao – thấp các đồ vật",
+    "🎭 Đóng vai bác sĩ, người bán hàng"
+   ],
+   "ban": "lập trình|bảng cửu chương"
+  },
+  {
+   "id": "s9",
+   "from": 60,
+   "to": 72,
+   "emoji": "🎒",
+   "name": "5 tuổi · Mẫu giáo lớn",
+   "video": true,
+   "perDay": 60,
+   "maxLen": 600,
+   "pace": "bé ngồi lâu hơn; kết thúc bằng một việc làm thật",
+   "q": "cho bé 5 tuổi",
+   "fw": "lop1",
+   "src": "CDC · GDMN",
+   "milestones": [
+    "Đếm đến 10 trở lên",
+    "Viết được vài chữ trong tên",
+    "Làm theo luật chơi",
+    "Tự ăn, tự mặc quần áo"
+   ],
+   "topics": [
+    "vaolop1",
+    "chucai",
+    "toan",
+    "khoahoc",
+    "camxuc",
+    "antoan",
+    "tienganh",
+    "truyen",
+    "vanhoa",
+    "vandong",
+    "thegioi"
+   ],
+   "play": [
+    "✏️ Tập tô tên mình",
+    "🧮 Chơi đi chợ, trả tiền giả",
+    "📚 Đọc truyện, bé kể đoạn kết"
+   ],
+   "ban": "bảng cửu chương"
+  },
+  {
+   "id": "s10",
+   "from": 72,
+   "to": 84,
+   "emoji": "✏️",
+   "name": "6 tuổi · Lớp 1",
+   "video": true,
+   "perDay": 0,
+   "maxLen": 720,
+   "pace": "theo chương trình lớp 1, có bài tập",
+   "q": "lớp 1",
+   "fw": "lop1",
+   "src": "GDPT 2018",
+   "milestones": [
+    "Ghép vần, đọc câu ngắn",
+    "Cộng trừ trong phạm vi 10",
+    "Ngồi tập trung 15–20 phút",
+    "Có bạn thân"
+   ],
+   "topics": [
+    "chucai",
+    "toan",
+    "tienganh",
+    "khoahoc",
+    "camxuc",
+    "antoan",
+    "truyen",
+    "vanhoa",
+    "vandong"
+   ],
+   "play": [
+    "📖 Đọc to 1 trang truyện mỗi tối",
+    "➕ Đố cộng trừ khi đi chợ",
+    "🗺 Vẽ bản đồ đường đến trường"
+   ],
+   "ban": ""
+  },
+  {
+   "id": "s11",
+   "from": 84,
+   "to": 1200,
+   "emoji": "📚",
+   "name": "7–8 tuổi · Lớp 2–3",
+   "video": true,
+   "perDay": 0,
+   "maxLen": 900,
+   "pace": "bé tự xem, tự làm nhiệm vụ; bố mẹ hỏi lại cuối ngày",
+   "q": "cho học sinh tiểu học",
+   "fw": "bloom",
+   "src": "GDPT 2018",
+   "milestones": [
+    "Đọc trôi chảy đoạn ngắn",
+    "Tự làm bài tập nhỏ",
+    "Biết lập kế hoạch đơn giản",
+    "Hiểu luật chơi công bằng"
+   ],
+   "topics": [
+    "khoahoc",
+    "toan",
+    "tienganh",
+    "chucai",
+    "camxuc",
+    "antoan",
+    "truyen",
+    "vanhoa",
+    "vandong"
+   ],
+   "play": [
+    "🔬 Làm một thí nghiệm nhỏ mỗi tuần",
+    "🗓 Tự lập thời gian biểu",
+    "🧩 Chơi cờ, ô chữ cùng bố mẹ"
+   ],
+   "ban": ""
+  }
+ ],
+ "months": {
+  "18": {
+   "t": "convat",
+   "subs": [
+    {
+     "n": "Chó và mèo",
+     "vi": "con chó con mèo",
+     "en": "dogs and cats"
+    },
+    {
+     "n": "Con vật nông trại",
+     "vi": "con vật nông trại gà vịt",
+     "en": "farm animals"
+    }
+   ]
+  },
+  "19": {
+   "t": "amnhac",
+   "subs": [
+    {
+     "n": "Bài hát thiếu nhi Việt",
+     "vi": "bài hát thiếu nhi",
+     "en": "bài hát thiếu nhi"
+    },
+    {
+     "n": "Vỗ tay theo nhịp",
+     "vi": "vỗ tay theo nhạc",
+     "en": "clap along song"
+    }
+   ]
+  },
+  "20": {
+   "t": "cothe"
+  },
+  "21": {
+   "t": "convat",
+   "subs": [
+    {
+     "n": "Tiếng kêu con vật",
+     "vi": "tiếng kêu các con vật",
+     "en": "animal sounds"
+    },
+    {
+     "n": "Các loài chim",
+     "vi": "các loài chim",
+     "en": "birds"
+    }
+   ]
+  },
+  "22": {
+   "t": "cothe"
+  },
+  "23": {
+   "t": "xeco"
+  },
+  "24": {
+   "t": "mausac",
+   "subs": [
+    {
+     "n": "Màu đỏ, vàng, xanh",
+     "vi": "màu đỏ vàng xanh",
+     "en": "colors red yellow blue"
+    },
+    {
+     "n": "Cầu vồng",
+     "vi": "cầu vồng",
+     "en": "rainbow"
+    }
+   ]
+  },
+  "25": {
+   "t": "thoiquen",
+   "subs": [
+    {
+     "n": "Rửa tay",
+     "vi": "rửa tay",
+     "en": "wash hands"
+    },
+    {
+     "n": "Đánh răng",
+     "vi": "đánh răng",
+     "en": "brush teeth"
+    },
+    {
+     "n": "Ăn rau, ăn ngoan",
+     "vi": "ăn rau ăn ngoan",
+     "en": "eat vegetables"
+    }
+   ]
+  },
+  "26": {
+   "t": "amnhac",
+   "subs": [
+    {
+     "n": "Dân ca, hát ru",
+     "vi": "dân ca hát ru",
+     "en": "dân ca hát ru"
+    },
+    {
+     "n": "Nhảy theo nhạc",
+     "vi": "nhảy theo nhạc",
+     "en": "dance song"
+    }
+   ]
+  },
+  "27": {
+   "t": "thoiquen",
+   "subs": [
+    {
+     "n": "Tự mặc quần áo",
+     "vi": "tự mặc quần áo",
+     "en": "getting dressed"
+    },
+    {
+     "n": "Dọn đồ chơi",
+     "vi": "dọn đồ chơi",
+     "en": "clean up song"
+    }
+   ]
+  },
+  "28": {
+   "t": "thegioi",
+   "subs": [
+    {
+     "n": "Đồ dùng trong nhà",
+     "vi": "đồ dùng trong nhà",
+     "en": "things at home"
+    },
+    {
+     "n": "Đi siêu thị",
+     "vi": "đi siêu thị",
+     "en": "grocery shopping"
+    }
+   ]
+  },
+  "29": {
+   "t": "xeco"
+  },
+  "30": {
+   "t": "toan",
+   "subs": [
+    {
+     "n": "Đếm 1, 2, 3",
+     "vi": "đếm 1 2 3",
+     "en": "counting 1 2 3"
+    },
+    {
+     "n": "Một và nhiều",
+     "vi": "một và nhiều",
+     "en": "one and many"
+    }
+   ]
+  },
+  "31": {
+   "t": "truyen",
+   "subs": [
+    {
+     "n": "Truyện ngắn trước giờ ngủ",
+     "vi": "truyện ngắn trước giờ ngủ",
+     "en": "bedtime story"
+    },
+    {
+     "n": "Truyện về con vật",
+     "vi": "truyện con vật",
+     "en": "animal story"
+    }
+   ]
+  },
+  "32": {
+   "t": "mausac",
+   "subs": [
+    {
+     "n": "Hình tròn, vuông, tam giác",
+     "vi": "hình tròn hình vuông hình tam giác",
+     "en": "shapes"
+    },
+    {
+     "n": "To – nhỏ, dài – ngắn",
+     "vi": "to nhỏ dài ngắn",
+     "en": "big and small"
+    }
+   ]
+  },
+  "33": {
+   "t": "camxuc",
+   "subs": [
+    {
+     "n": "Vui và buồn",
+     "vi": "vui và buồn",
+     "en": "happy and sad"
+    },
+    {
+     "n": "Cảm ơn và xin lỗi",
+     "vi": "cảm ơn xin lỗi",
+     "en": "thank you sorry"
+    }
+   ]
+  },
+  "34": {
+   "t": "thoiquen",
+   "subs": [
+    {
+     "n": "Đi vệ sinh",
+     "vi": "bé tự đi vệ sinh",
+     "en": "potty training"
+    },
+    {
+     "n": "Đi ngủ đúng giờ",
+     "vi": "đi ngủ đúng giờ",
+     "en": "bedtime routine"
+    }
+   ]
+  },
+  "35": {
+   "t": "truyen",
+   "subs": [
+    {
+     "n": "Cổ tích Việt Nam",
+     "vi": "truyện cổ tích ngắn",
+     "en": "truyện cổ tích ngắn"
+    },
+    {
+     "n": "Truyện về tình bạn",
+     "vi": "truyện tình bạn",
+     "en": "friendship story"
+    }
+   ]
+  }
+ },
+ "baby": [
+  {
+   "from": 0,
+   "to": 3,
+   "play": [
+    "👀 Nói chuyện, nhìn vào mắt bé",
+    "🤸 Cho bé nằm sấp chơi vài phút",
+    "🎶 Hát ru nhẹ nhàng"
+   ]
+  },
+  {
+   "from": 3,
+   "to": 6,
+   "play": [
+    "🪇 Đưa lục lạc cho bé với lấy",
+    "🪞 Soi gương, gọi tên bé",
+    "📖 Đọc sách vải, sách tranh to"
+   ]
+  },
+  {
+   "from": 6,
+   "to": 9,
+   "play": [
+    "🙈 Ú òa: che mặt rồi mở ra",
+    "🧸 Gọi tên đồ vật khi đưa cho bé",
+    "👏 Vỗ tay theo bài hát"
+   ]
+  },
+  {
+   "from": 9,
+   "to": 12,
+   "play": [
+    "🙈 Ú òa: bé học “vật vẫn còn khi bị che”",
+    "👋 Vẫy tay bye bye, vỗ tay",
+    "📖 Sách tranh dày: chỉ và gọi tên “con chó, gâu gâu”"
+   ]
+  },
+  {
+   "from": 12,
+   "to": 15,
+   "play": [
+    "🧱 Xếp chồng 2 khối",
+    "👃 Chỉ mắt, mũi, miệng và gọi tên",
+    "🧺 Cho bé “giúp” cất đồ"
+   ]
+  },
+  {
+   "from": 15,
+   "to": 18,
+   "play": [
+    "🌳 Đi dạo, gọi tên cây, chim, xe",
+    "🖍 Vẽ nguệch ngoạc bằng sáp to",
+    "🦆 Hát và làm động tác theo bài hát"
+   ]
+  }
+ ],
+ "songs": [
+  {
+   "n": "Ru con (À ơi)",
+   "d": "hát chậm trước giờ ngủ"
+  },
+  {
+   "n": "Con cò bé bé",
+   "d": "kèm động tác tay"
+  },
+  {
+   "n": "Một con vịt",
+   "d": "làm tiếng kêu cạp cạp"
+  },
+  {
+   "n": "Kìa con bướm vàng",
+   "d": "vỗ tay theo nhịp"
+  },
+  {
+   "n": "Bà ơi bà",
+   "d": "ôm bé khi hát"
+  }
+ ],
+ "filters": {
+  "scary": "kinh hoàng|kinh dị|đáng sợ|sợ hãi|ma quỷ|con ma|bóng ma|hồn ma|quỷ dữ|xác sống|zombie|quái vật|máu me|đổ máu|chết chóc|tai nạn|thảm họa|thảm hoạ|siêu bão|cơn bão|bão lũ|lũ lụt|lũ quét|sóng thần|động đất|núi lửa|cháy rừng|thịnh nộ|bạo lực|đánh nhau|súng|horror|scary|creepy|ghost|monster|blood|disaster|tsunami|earthquake|hurricane|tornado|prank|elsagate|spiderman elsa|elsa spiderman|joker",
+  "hint": "ghi tuổi không hợp · quá dài · nội dung dễ gây sợ · kênh bố mẹ đã chặn"
+ }
 }

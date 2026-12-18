@@ -7,7 +7,10 @@ const Learn = {
     const k = curKid(), seg = (v, t) => `<button class="${this.seg === v ? 'on' : ''}" data-a="L2-seg" data-v="${v}">${t}</button>`;
     const head = `${pageHead(k ? `${esc(k.name)} học gì` : 'Cả nhà học gì', '')}<div class="v-seg">${seg('now', 'Đang học')}${seg('road', 'Lộ trình')}${seg('skills', 'Năng lực')}</div>`;
     const v = $('#view');
-    if (this.seg === 'now') { v.innerHTML = head + artBanner("astro", k ? "Cùng " + esc(k.name) + " khám phá!" : "Cả nhà cùng khám phá!", "Giáo trình, playlist và kênh bé đang học", "teal") + this.nowHtml(k) + (S.restricted ? '' : '<button class="v-fab" data-a="L2-add" aria-label="Thêm">＋</button>'); return; }
+    if (this.seg === 'now') {
+      if (!PF) plData().then(() => { if (tab === 'learn' && this.seg === 'now' && !this.gid) this.render(); }).catch(() => null);
+      v.innerHTML = head + this.createHtml(k) + this.nowHtml(k) + (S.restricted ? '' : '<button class="v-fab" data-a="L2-add" aria-label="Thêm">＋</button>'); return;
+    }
     if (!k) {
       v.innerHTML = head + ((S.children || []).length
         ? '<div class="card"><div class="empty">Chọn một bé ở trên để xem lộ trình và năng lực riêng của bé.</div></div>'
@@ -18,6 +21,16 @@ const Learn = {
     (this.seg === 'road' ? this.roadView(k, head) : this.skillsView(k, head)).catch((e) => toast(e.message, true));
   },
 
+  // Nút tạo giáo trình luôn ở đầu trang + dải "⚡ Tạo nhanh" theo tháng/tuổi của bé
+  createHtml(k) {
+    if (S.restricted) return '';
+    const row = `<div class="lr-create"><button class="btn primary" data-a="L2-plan">＋ Tạo giáo trình</button><button class="btn soft" data-a="L2-ai">🤖 Soạn cùng AI</button></div>`;
+    if (!k || !PF) return row;
+    const m = stMonths(k.birth), st = stOf(m);
+    if (!st.video) return row.replace('<button class="btn primary" data-a="L2-plan">＋ Tạo giáo trình</button>', '') + `<div class="card tap qk-baby" data-a="L2-ladder">🍼 <b>${esc(k.name)} dưới 18 tháng: chưa xem video.</b><div class="m">Xem trò chơi và bài hát theo từng tháng ›</div></div>`;
+    return row + `<h2>⚡ Tạo nhanh cho ${m != null ? stAge(m) : esc(k.name)}<button class="btn link" data-a="L2-ladder">🪜 Thang tuổi ›</button></h2>
+      <div class="qk-strip" data-qk>${plQuickList(k, 8, { tile: true })}</div>`;
+  },
   // ---------- Đang học ----------
   mine(k) { return curricula().filter((g) => !g.archived && (!k || !g.child_id || g.child_id === k.id)); },
   nowHtml(k) {
@@ -167,6 +180,9 @@ $('#view').addEventListener('click', async (e) => {
   const a = b.dataset.a, id = b.dataset.id, k = curKid();
   if (a === 'L2-seg') { Learn.seg = b.dataset.v; return render(); }
   if (a === 'L2-add') return Learn.addSheet();
+  if (a === 'L2-plan') return plOpen({ child: k ? k.id : undefined });
+  if (a === 'L2-ai') return aiChat.open(null, () => render());
+  if (a === 'L2-ladder') return stLadder(k ? k.id : '');
   if (a === 'L2-open') { Learn.gid = id; render(); return window.scrollTo(0, 0); }
   if (a === 'L2-close') { Learn.gid = null; return render(); }
   if (a === 'L2-edit') return openEditor(Learn.gid);

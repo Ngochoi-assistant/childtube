@@ -8,8 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <!-- Font tải không chặn: mạng chậm vẫn hiện giao diện ngay -->
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="tv.css?v=36">
-<link rel="stylesheet" href="tv-clay.css?v=36">
+<link rel="stylesheet" href="tv.css?v=37">
+<link rel="stylesheet" href="tv-clay.css?v=37">
+<link rel="stylesheet" href="tv-home.css?v=37">
 </head>
 <body>
 <div id="loading"><div class="logo"><span class="logo-play"></span>ChildTube</div><div id="loading-msg">Đang tải…</div></div>
@@ -63,29 +64,20 @@
 </div>
 <div id="alv" class="hidden"><img id="alv-img" alt=""><video id="alv-vid"></video><div id="alv-txt"></div><div id="alv-bar"></div><div id="alv-cap"></div><div id="alv-n"></div></div>
 
+<!-- Trang chủ (v37): thanh trên · hàng chủ đề · thẻ lớn lướt qua lại · hàng kênh · các hàng video. Vào kênh: trang riêng. -->
 <div id="home" class="hidden">
-  <aside id="side">
+  <header id="hm-top">
     <div class="logo"><span class="logo-play"></span>ChildTube</div>
-    <div id="wd-hi"><img src="../app/art/mascot.webp" alt=""><div><b>Chào bé! Hôm nay mình khám phá gì nào?</b><span>◀ ▶ ▲ ▼ chọn đảo · OK để vào đảo</span></div></div>
-    <div id="channels"></div>
-  </aside>
-  <main id="main">
-    <header id="top">
-      <div id="clock"><span id="clock-time"></span><span id="clock-date"></span></div>
-      <div id="who"><span id="who-av"></span><span id="who-name"></span></div>
-    </header>
-    <section id="hero">
-      <div id="hero-text">
-        <span id="hero-kicker"></span>
-        <h1 id="ch-title"></h1>
-        <div id="ch-note"></div>
-        <div id="hero-prog" class="hidden"><span id="hero-bar"><span id="hero-fill"></span></span><span id="hero-done"></span></div>
-      </div>
-      <div id="hero-pic"><img id="hero-img" alt=""></div>
-    </section>
-    <div id="grid"></div>
-    <div id="empty" class="hidden"></div>
-  </main>
+    <div id="hm-r"><span id="hm-left" class="hidden"></span><span id="who"><span id="who-av"></span><span id="who-name"></span></span><span id="clock-time"></span></div>
+  </header>
+  <nav id="hm-pills"></nav>
+  <div id="hm-body">
+    <div id="hm-hero-wrap"><div id="hm-hero"></div><div id="hm-dots"></div></div>
+    <div id="hm-rows"></div>
+    <div id="hm-empty" class="hidden"></div>
+    <div id="hm-end">⌃ Bấm Back để lên đầu trang</div>
+  </div>
+  <div id="hm-page"></div>
 </div>
 
 <div id="player" class="hidden">
@@ -150,7 +142,7 @@
 
 <script src="../config.js"></script>
 <script src="qrcode.js"></script>
-<script src="tv.js?v=36"></script>
+<script src="tv.js?v=37"></script>
 <script async src="https://www.youtube.com/iframe_api"></script>
 </body>
 </html>

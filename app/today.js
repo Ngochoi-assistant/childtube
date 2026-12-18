@@ -7,7 +7,7 @@ const Today = {
     const key = k ? k.id : 'all';
     if (!this.d[key] && !(key === 'all' && this.ov)) v.innerHTML = pageHead('') + '<div class="empty"><span class="spin"></span></div>';
     try {
-      const [ov, d] = await Promise.all([rpc('ct_overview'), k ? rpc('ct_dashboard', { p_child: k.id }) : null]);
+      const [ov, d] = await Promise.all([rpc('ct_overview'), k ? rpc('ct_dashboard', { p_child: k.id }) : null, plData().catch(() => null)]);
       this.ov = ov; if (k) this.d[key] = d;
       V.counts = ov.approvals.total; topbar();
     } catch (e) { return toast(e.message, true); }
@@ -59,8 +59,10 @@ const Today = {
       ? `<div class="card td-next tap" data-a="T-path" data-id="${d.next.group_id}"><img src="${thumb(d.next.video)}" alt=""><div class="info"><div class="t">${esc(d.next.lesson)}</div>
           <div class="m">${esc(d.next.emoji || '📘')} ${esc(d.next.group)} · ${esc(d.next.chapter)}${d.next.minutes ? ' · ~' + d.next.minutes + ' phút' : ''}</div></div><span class="chev">›</span></div>`
       : `<div class="card"><div class="empty">Chưa có giáo trình nào cho ${name}. <button class="btn small" data-a="T-add">＋ Thêm</button></div></div>`;
+    const none = !d.next && !(d.paths || []).length, kid = plKid(d.child.id) || d.child;
     return `${pageHead('', '')}${this.alertHtml()}
       ${this.helloHtml(name, d.child.emoji, false, d.child)}
+      ${none ? this.quickHtml(kid, name) : ''}
       ${this.goalHtml(d.lessons_week.done, d.lessons_week.target, d.streak)}
       ${ask}
       ${this.statsHtml([
@@ -70,11 +72,22 @@ const Today = {
         ["skill", "⭐", "Năng lực", String(sk.evidence || 0), "bằng chứng", "T-skills"]])}
       ${artTiles([["learn", "Bài học", "T-learn"], ["astro", "Lộ trình", "T-road"], ["trophy", "Năng lực", "T-skills"], ["buddy", "Nhật ký", "V-go\" data-v=\"feed"]])}
       ${typeof Watch !== 'undefined' ? Watch.card(d.child.id) : ''}
-      <h2>Lộ trình học của ${name}<button class="btn link" data-a="T-road">Dài hạn ›</button></h2>${this.pathHtml(d)}
-      <h2>Bài tiếp theo</h2>${next}
+      ${none ? '' : `<h2>Lộ trình học của ${name}<button class="btn link" data-a="T-road">Dài hạn ›</button></h2>${this.pathHtml(d)}
+      <h2>Bài tiếp theo</h2>${next}`}
       <h2>Cảm xúc tuần này</h2><div class="card"><div class="td-week">${week}</div></div>
       <h2>${name} đang mê gì</h2><div class="card">${bub}</div>
       <h2>${name} đang phát triển<button class="btn link" data-a="T-skills">Bản đồ năng lực ›</button></h2><div class="card">${radar}</div>`;
+  },
+  // Bé chưa có giáo trình: chủ đề hợp tháng/tuổi, mỗi chủ đề một nút ⚡ Tạo ngay (tạo và tìm video ngay trong ô này)
+  quickHtml(kid, name) {
+    if (!PF || S.restricted) return '';
+    const m = stMonths(kid.birth), st = stOf(m);
+    if (!st.video) return `<div class="qk-hero baby"><h3>🍼 ${name} chưa xem video</h3><div class="hint">${esc(st.note)}</div>
+      <button class="btn small light" data-a="T-ladder">🗓 Tháng này chơi gì cùng ${name} ›</button></div>`;
+    return `<div class="qk-hero" data-qk><h3>🧭 ${name} chưa có giáo trình</h3>
+      <div class="hint">Chọn một chủ đề hợp ${m != null ? stAge(m) : 'tuổi bé'}, bấm <b>Tạo ngay</b>: ChildTube soạn bài theo khung, tự tìm video ngắn, bố mẹ xem lại rồi mới đưa lên TV.</div>
+      <div class="qk-list">${plQuickList(kid, 3)}</div>
+      <div class="qk-links"><button class="btn link light" data-a="T-plan">Chủ đề khác / tự chỉnh từng bước ›</button><button class="btn link light" data-a="T-ladder">🪜 Thang tuổi</button></div></div>`;
   },
   // Lộ trình ngắn trên dashboard: giáo trình đang học (đã xong / đang học / bài tiếp) + vài mốc gần nhất.
   // Lộ trình dài hạn theo tuổi, định hướng nghề chỉ hiện khi bấm "Dài hạn ›" (tab Học → Lộ trình).
@@ -128,4 +141,6 @@ $('#view').addEventListener('click', async (e) => {
   if (a === 'T-road') { Learn.seg = 'road'; Learn.gid = null; return vGo('learn'); }
   if (a === 'T-path') { Learn.seg = 'now'; Learn.gid = b.dataset.id; return vGo('learn'); }
   if (a === 'T-add') return Learn.addSheet();
+  if (a === 'T-plan') return plOpen({ child: k ? k.id : undefined });
+  if (a === 'T-ladder') return stLadder(k ? k.id : '');
 });

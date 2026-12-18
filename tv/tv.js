@@ -185,25 +185,45 @@
     if (zone === 'loading') { $('#loading-msg').textContent = 'Đang thử lại…'; }
   });
 
+  // ---------- Trang chủ kiểu TV truyền hình (v37) ----------
+  // Trên cùng: hàng chủ đề (◀ ▶ đổi ngay). Giữa: thẻ lớn lướt qua lại. Dưới: hàng kênh và các hàng video (▲ ▼ đổi hàng).
+  // Vào một kênh / xem tất cả: trang riêng có lưới video (zone 'grid'). Zone 'side' = trang chủ.
+  var TONE = ['a', 'b', 'c', 'd', 'e', 'f'];
+  var famName = '';
+  var pills = [], pIdx = 0, view = null, hr = 0, hIdx = 0, hc = [], page = null, pgIdx = 0, curG = null, pillTimer = null;
+  var MAXROW = 40;                                         // một hàng hiện tối đa 40 video, còn lại ở trang "Xem tất cả"
+  function isChan(g) { return g && g.section === 'source'; }
+  function isTile(g) { return g && (g.section === 'source' || g.section === 'ytpl'); }
+  // Chủ đề gom từ tên video (mọi nhóm bố mẹ đã duyệt). Chỉ hiện chủ đề có từ 3 video.
+  var TOPICS = [
+    { id: 'xe', e: '🚗', n: 'Xe cộ', re: /xe buýt|\bbus\b|tàu hỏa|tàu hoả|\btrains?\b|ô tô|(^|\s)xe(\s|$)|\bcars?\b|trucks?|máy bay|\bplanes?\b|tên lửa|rocket|cứu hỏa|vehicle/i },
+    { id: 'vat', e: '🐾', n: 'Con vật', re: /con vật|động vật|animal|\bzoo\b|con (chó|mèo|gà|vịt|bò|lợn|heo|voi|khỉ|gấu|thỏ|chim|cá|ếch|bướm|ong)|\b(dogs?|cats?|ducks?|cows?|pigs?|lions?|monkeys?|bears?|birds?|fish|frogs?|elephants?|sharks?|dinosaurs?)\b|khủng long/i },
+    { id: 'nhac', e: '🎵', n: 'Âm nhạc', re: /âm nhạc|bài hát|ca nhạc|nhạc thiếu nhi|\bsongs?\b|\bmusic|(^|\s)hát(\s|$)|\bsing\b|nursery rhyme/i },
+    { id: 'cothe', e: '👃', n: 'Cơ thể', re: /cơ thể|\bbody\b|shoulders?|mắt mũi|tay chân|đánh răng|rửa tay|\bteeth\b|wash/i },
+    { id: 'chu', e: '🔤', n: 'Chữ & số', re: /chữ cái|\babc\b|alphabet|phonics|con số|\bnumbers?\b|đếm|\bcount/i },
+    { id: 'mau', e: '🌈', n: 'Màu & hình', re: /màu sắc|colou?rs?\b|rainbow|cầu vồng|hình khối|\bshapes?\b/i },
+    { id: 'truyen', e: '📖', n: 'Truyện', re: /truyện|\bstory|stories|cổ tích/i },
+    { id: 'ngu', e: '🌙', n: 'Ru ngủ', re: /ru ngủ|đi ngủ|lullaby|\bsleep|bedtime|ngủ ngon/i }
+  ];
+
   var libKey = '';
   function setLib(rows, family) {
     var key = JSON.stringify(rows) + '|' + family;
     if (key === libKey) return;                            // không đổi: giữ nguyên màn hình, không tải lại ảnh
     libKey = key;
-    paintWho(family);
-    var curId = lib[chIdx] && lib[chIdx].id;
-    var topics = rows.filter(function (g) { return !isChan(g) && !isSg(g); }), chans = rows.filter(isChan), sgs = rows.filter(isSg);
-    rows = topics.concat(sgs, chans);                      // chủ đề → ✨ video mới (xem thử) → kênh: mỗi loại một vùng riêng trên bản đồ
-    var ok = topics.concat(chans);                         // Bất ngờ chỉ bốc video bố mẹ đã duyệt
-    lib = ok.length ? [surprise(ok)].concat(rows) : rows;
+    famName = family || '';
+    var topics = rows.filter(function (g) { return !isTile(g) && !isSg(g); }), tiles = rows.filter(isTile), sgs = rows.filter(isSg);
+    lib = topics.concat(sgs, tiles);
     chIdx = 0;
-    for (var i = 0; i < lib.length; i++) if (lib[i].id === curId) chIdx = i;
-    if (zone === 'side') sideIdx = Math.min(sideIdx, lib.length);
-    renderSide();
+    if (page) {                                            // đang ở trang một kênh: giữ trang nếu kênh vẫn còn
+      var pi = libIndex(page.g.id);
+      if (pi >= 0) page.g = lib[pi]; else page = null;
+    }
+    buildPills();
     applyLook();
-    renderGrid(family);
-    if (gridIdx >= gridItems().length) gridIdx = 0;
-    if (zone === 'grid' && !gridItems().length) zone = 'side';
+    renderHome(true);
+    if (page) renderPage();
+    if (zone === 'grid' && !page) zone = 'side';
     focus();
   }
 
@@ -213,6 +233,7 @@
     if (v.ln) return (v.role === 'extra' ? 'Bổ trợ · Bài ' : 'Bài ') + v.ln;
     return 'Bài ' + (i + 1);
   }
+  function lessonNo(v, i) { return v && v.ln ? v.ln : i + 1; }
 
   // Giáo trình: bài nào bé đã học, bài nào đang bị khoá (khi bật "học theo thứ tự").
   function isLocked(g, i) {
@@ -230,74 +251,21 @@
     for (var k = 0; k < g.videos.length; k++) if (g.videos[k].done) n++;
     return n;
   }
-
-  // Bản đồ "Thế giới khám phá": mỗi nhóm (giáo trình, kênh, playlist) là một hòn đảo hình 3D; nhân vật nhảy tới đảo đang chọn.
-  var ART = ['learn', 'astro', 'star', 'buddy', 'trophy', 'mascot'], TONE = ['lav', 'mint', 'sun', 'pink', 'sky', 'peach'];
-  function isChan(g) { return g && g.section === 'source'; }
-  function renderSide() {
-    var html = '', sec = '', col = 0;
-    var nChan = lib.filter(isChan).length, nSg = lib.filter(isSg).length;
-    lib.forEach(function (g, i) {
-      var s = isChan(g) ? 'chan' : isSg(g) ? 'sg' : 'topic';
-      if (s !== sec) {                                    // đầu mỗi vùng: một dòng tiêu đề
-        sec = s; col = 0;
-        html += '<div class="isle-sec ' + s + '">' + (s === 'chan' ? '📺 Kênh YouTube <em>' + nChan + ' kênh</em>' : s === 'sg' ? '✨ Video mới cho bé <em>xem thử · bố mẹ duyệt để xem hết</em>' : '📚 Chủ đề & giáo trình <em>' + (lib.length - nChan - nSg) + ' nhóm</em>') + '</div>';
-      }
-      var next = lib[i + 1], eol = (++col % 5 === 0) || !next || (isChan(next) ? 'chan' : isSg(next) ? 'sg' : 'topic') !== s;
-      var n = g.videos.length, d = doneCount(g);
-      var badge = g.thumb ? '<img class="isle-badge" src="' + esc(g.thumb) + '" alt="">' : g.emoji ? '<span class="isle-badge emo">' + esc(g.emoji) + '</span>' : '';
-      html += '<div class="ch isle t-' + TONE[i % 6] + (s === 'chan' ? ' is-chan' : s === 'sg' ? ' is-sg' : '') + (eol ? ' eol' : '') + (g.surprise ? ' gift' : '') + (i === chIdx ? ' current' : '') + '" data-i="' + i + '" style="animation-delay:' + (i * 0.07) + 's;-webkit-animation-delay:' + (i * 0.07) + 's"><div class="isle-pic">' +
-        (g.surprise ? '<span class="gift-ic">🎁</span>' : '<img src="../app/art/' + ART[i % 6] + '.webp" alt="">' + badge) + '</div>' +
-        '<span class="name">' + esc(g.title) + '</span><span class="isle-st">' + (g.surprise ? '🎲 mỗi lần một khác' : isSg(g) ? '👀 xem thử ' + n + ' video' : g.numbered ? '⭐ ' + d + '/' + n + ' bài' : '▶ ' + n + ' video') + '</span></div>';
-    });
-    html += '<div class="ch isle parent" data-i="' + lib.length + '"><div class="isle-pic"><span class="lock">🔒</span></div><span class="name">Bố mẹ</span><span class="isle-st">cần mã PIN</span></div>';
-    $('#channels').innerHTML = '<div id="isles">' + html + '<div id="hopper"><img src="' + myLook().src + '" alt=""></div></div>';
-  }
-  // Avatar + thế giới của bé (app: Hồ sơ bé). TV gán cho một bé → bé đó; TV cả nhà có đúng một bé → bé đó; còn lại dùng mặc định.
-  var LOOK_A = ['mascot', 'astro', 'buddy', 'learn', 'star', 'trophy'], LOOK_W = ['candy', 'space', 'garden', 'lab', 'night', 'sport'];
-  var DECO = { candy: ['🍭', '🎈', '🍬', '💖', '🎀', '🍓'], space: ['⭐', '🪐', '🌙', '✨', '🚀', '🌟'], garden: ['🌼', '🍃', '🐞', '🌷', '🦋', '🍀'],
-    lab: ['🧪', '💡', '✨', '🔬', '🧲', '💧'], night: ['⭐', '✨', '🌙', '🌟', '💫', '✨'], sport: ['⚽', '🏀', '🎾', '🏅', '⚾', '🏆'] };
-  function myKid() { var ks = (ov && ov.kids) || []; return me || (ks.length === 1 ? ks[0] : null); }
-  // src: ảnh nhân vật 3D, hoặc ảnh thật của bé (look = 'photo:<thế giới>', ảnh nằm trong children.photo)
-  function lookOf(k) {
-    var p = String((k && k.look) || '').split(':'), i = LOOK_A.indexOf(p[0]), w = LOOK_W.indexOf(p[1]) >= 0 ? p[1] : '';
-    if (p[0] === 'photo' && k.photo) return { a: 'photo', w: w || 'candy', src: k.photo, k: k };
-    if (p[0] === 'photo') return { a: 'mascot', w: w || 'candy', src: '../app/art/mascot.webp', k: k };
-    if (i < 0) return { a: 'mascot', w: '', src: '../app/art/mascot.webp', k: k };
-    return { a: p[0], w: w || LOOK_W[i], src: '../app/art/' + p[0] + '.webp', k: k };
-  }
-  function myLook() { return lookOf(myKid()); }
-  var lookKey = '';
-  function applyLook() {
-    var l = myLook(), key = l.a + ':' + l.w + ':' + (l.k ? l.k.name : '') + ':' + l.src.length + l.src.slice(-24);
-    if (key === lookKey) return;
-    lookKey = key;
-    var home = $('#home'), d = $('#deco');
-    if (l.w) home.setAttribute('data-w', l.w); else home.removeAttribute('data-w');
-    if (!d) { d = document.createElement('div'); d.id = 'deco'; home.insertBefore(d, home.firstChild); }
-    d.innerHTML = l.w ? '<span>' + DECO[l.w].join('</span><span>') + '</span>' : '';
-    var hi = $('#wd-hi');
-    hi.querySelector('img').src = l.src;
-    hi.querySelector('b').textContent = 'Chào ' + (l.k ? l.k.name : 'bé') + '! Hôm nay mình khám phá gì nào?';
-    var h = $('#hopper img'); if (h) h.src = l.src;
-    if (zone === 'side' || zone === 'grid') renderGrid();
-  }
-  // Nhân vật nhảy tới đảo đang chọn (chỉ đổi transform để TV chạy mượt)
-  var hopAt = -1;
-  function hop() {
-    var at = zone === 'side' ? sideIdx : chIdx, el = sideItems()[at], h = $('#hopper');
-    if (!el || !h) return;
-    var y = Math.round(el.offsetTop - h.offsetHeight * 0.8);
-    h.style.webkitTransform = h.style.transform = 'translate(' + Math.round(el.offsetLeft + el.offsetWidth / 2) + 'px,' + y + 'px)';
-    if (at !== hopAt) { hopAt = at; var im = h.firstChild; im.className = ''; void im.offsetWidth; im.className = 'jump'; }
-  }
-  function revealX(el, box) {
-    var l = el.offsetLeft, r = l + el.offsetWidth, pad = box.clientWidth * 0.12;
-    if (l - pad < box.scrollLeft) box.scrollLeft = Math.max(0, l - pad);
-    else if (r + pad > box.scrollLeft + box.clientWidth) box.scrollLeft = r + pad - box.clientWidth;
+  // Tiến độ theo bài: giáo trình nhiều tầng đếm theo bài (ln), bài xong = mọi video chính đã xem
+  function lessonProg(g) {
+    var by = {}, k, keys, d = 0;
+    for (k = 0; k < g.videos.length; k++) if (g.videos[k].ln) {
+      var v = g.videos[k], key = 'l' + v.ln;
+      if (!(key in by)) by[key] = true;
+      if (v.role !== 'extra' && !v.done) by[key] = false;
+    }
+    keys = Object.keys(by);
+    if (!keys.length) return { d: doneCount(g), n: g.videos.length };
+    for (k = 0; k < keys.length; k++) if (by[keys[k]]) d++;
+    return { d: d, n: keys.length };
   }
 
-  // Bốc ngẫu nhiên tối đa 6 video từ mọi nhóm (bỏ bài đang khoá, mỗi video một lần), ưu tiên video bé chưa xem
+  // Bốc ngẫu nhiên tối đa 6 video từ mọi nhóm đã duyệt (bỏ bài đang khoá), ưu tiên video bé chưa xem
   function surprise(rows) {
     var pool = [], seen = {};
     rows.forEach(function (g) {
@@ -305,112 +273,333 @@
     });
     for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
     pool.sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
-    return { id: 'surprise', title: 'Bất ngờ', emoji: '🎁', section: 'surprise', surprise: true, note: 'Bóng nào cũng là một video bố mẹ đã chọn', videos: pool.slice(0, 6) };
+    return { id: 'surprise', title: 'Bất ngờ', emoji: '🎁', section: 'surprise', surprise: true, note: 'Mỗi lần bấm là một video bố mẹ đã chọn', videos: pool.slice(0, 6) };
   }
-  // Vào lại đảo Bất ngờ: bốc lượt mới
-  function reshuffle() {
-    if (!lib[0] || !lib[0].surprise) return;
-    lib[0] = surprise(lib.slice(1).filter(function (g) { return !isSg(g); }));
-    if (chIdx === 0) renderGrid();
+  function okGroups() { return lib.filter(function (g) { return !isSg(g); }); }
+  // Một chủ đề: video khớp tên ở mọi nhóm đã duyệt (không lấy bài đang khoá, không lặp)
+  function topicGroup(t) {
+    var vs = [], seen = {};
+    okGroups().forEach(function (g) {
+      g.videos.forEach(function (v, i) { if (!seen[v.id] && !isLocked(g, i) && t.re.test(v.title || '')) { seen[v.id] = 1; vs.push(v); } });
+    });
+    return { id: 'tp-' + t.id, section: 'tp', title: t.n, emoji: t.e, videos: vs };
   }
-  // Biểu tượng theo chủ đề (đọc từ tên video + tên nhóm). Không khớp thì dùng biểu tượng của nhóm, rồi tới bộ vui mặc định.
-  var SYM = [
-    [/khủng long|dino/i, '🦖'], [/cá mập|shark/i, '🦈'], [/vịt|duck/i, '🦆'], [/chó|\bdogs?\b|puppy/i, '🐶'], [/mèo|\bcats?\b|kitten/i, '🐱'],
-    [/sư tử|lion/i, '🦁'], [/con voi|elephant/i, '🐘'], [/con khỉ|monkey/i, '🐵'], [/con gấu|\bbears?\b|teddy/i, '🐻'], [/con thỏ|rabbit|bunny/i, '🐰'],
-    [/con chim|\bbirds?\b/i, '🐦'], [/(^|\s)cá(\s|$)|\bfish|ocean|biển/i, '🐠'], [/con bò|\bcows?\b|\bfarm\b|nông trại/i, '🐮'], [/con ếch|\bfrogs?\b/i, '🐸'], [/con bướm|butterfly|côn trùng/i, '🦋'],
-    [/động vật|animal|\bzoo\b/i, '🐾'], [/xe buýt|\bbus\b/i, '🚌'], [/tàu hỏa|\btrain/i, '🚂'], [/ô tô|(^|\s)xe(\s|$)|\bcars?\b|truck/i, '🚗'], [/máy bay|\bplanes?\b|airplane/i, '✈️'],
-    [/tên lửa|rocket/i, '🚀'], [/vũ trụ|\bspace\b|planet|hành tinh/i, '🪐'], [/mặt trăng|\bmoon|đi ngủ|\bsleep|lullaby/i, '🌙'], [/ngôi sao|\bstars?\b|twinkle/i, '⭐'],
-    [/chữ cái|\babc\b|alphabet|letter|phonics|tiếng anh|english/i, '🔤'], [/con số|\bnumbers?\b|đếm|\bcount|toán|\bmath/i, '🔢'],
-    [/màu sắc|colou?rs?\b|rainbow|cầu vồng/i, '🌈'], [/hình khối|\bshapes?\b/i, '🔺'], [/tô màu|\bdraw|\bpaint|\bart\b/i, '🎨'], [/truyện|\bstory|stories|kể chuyện|cổ tích/i, '📖'],
-    [/khoa học|science|thí nghiệm|experiment/i, '🔬'], [/đánh răng|\bteeth|brush|tắm|rửa tay|\bwash/i, '🪥'], [/trái cây|\bfruits?\b|\bfood|rau củ/i, '🍎'],
-    [/thời tiết|weather|trời mưa|\brain\b/i, '🌦️'], [/nhảy múa|\bdance/i, '💃'], [/âm nhạc|bài hát|\bsongs?\b|\bmusic|(^|\s)hát(\s|$)|\bsing\b/i, '🎵'], [/cơ thể|\bbody\b|shoulder/i, '🖐️'],
-    [/gia đình|\bfamily|\bmom\b|\bdad\b/i, '🏡'], [/bạn bè|friend/i, '🤝'], [/sinh nhật|birthday/i, '🎂']
-  ];
-  var FUN = ['🐶', '🐰', '🦊', '🐼', '🐸', '🐥', '🦄', '🐨', '🐯', '🐙', '🦉', '🐳'];
-  function symOf(v, g, i) {
-    var s = v.title || '';   // chỉ đọc tên video: cả nhóm cùng chủ đề vẫn mỗi bài một hình khác
-    for (var k = 0; k < SYM.length; k++) if (SYM[k][0].test(s)) return SYM[k][1];
-    var h = 0; for (k = 0; k < (v.id || '').length; k++) h = (h * 31 + v.id.charCodeAt(k)) % 997;
-    return FUN[h % FUN.length];          // cùng video thì luôn cùng một con vật
-  }
-  function renderGrid(family) {
-    var g = lib[chIdx];
-    paintHero(g);
-    $('#empty').classList.toggle('hidden', !!lib.length);
-    if (!lib.length) {
-      $('#empty').innerHTML = 'Chưa có video nào' + (family ? ' cho <b>' + esc(family) + '</b>' : '') +
-        '.<br>Bố mẹ hãy mở app ChildTube trên điện thoại<br>để chọn video cho bé nhé!';
-    }
-    $('#grid').innerHTML = g ? g.videos.map(function (v, i) {
-      var locked = isLocked(g, i);
-      var badges = (g.numbered ? '<span class="num">' + lessonLabel(v, i) + '</span>' : '') + (v.done ? '<span class="tick">⭐</span>' : '') + (locked ? '<span class="lock-ic">🔒</span>' : '<span class="play"></span>') + (isSg(g) && v.sg && !v.ok ? '<span class="pv-tag">✨ Xem thử</span>' : '');
-      return '<div class="card' + (locked ? ' locked' : '') + (v.done ? ' done' : '') + '" data-i="' + i + '"><div class="thumb"><img src="' + thumb(v.id) + '" alt="" loading="lazy" decoding="async"><span class="sym">' + symOf(v, g, i) + '</span>' + badges + '</div><div class="t">' + esc(v.title) + '</div></div>';
-    }).join('') : '';
-    $('#grid').scrollTop = 0; $('#grid').scrollLeft = 0;
-    $('#grid').className = g && g.surprise ? 'bubbles' : '';
-    var gc = gridItems(); for (var q = 0; q < gc.length; q++) gc[q].style.animationDelay = gc[q].style.webkitAnimationDelay = (q * 0.08) + 's';
+  function sgAll() {
+    var vs = [];
+    lib.filter(isSg).forEach(function (g) { vs = vs.concat(g.videos); });
+    return { id: 'sg-all', section: 'sg', title: 'Video mới', emoji: '✨', preview: true, videos: vs };
   }
 
-  // Banner của nhóm đang chọn: loại nhóm, tên, ghi chú, tiến độ giáo trình, ảnh bài nên xem tiếp.
-  var heroImg = '';
-  function paintHero(g) {
-    $('#hero').classList.toggle('hidden', !g);
-    if (!g) return;
-    // Giáo trình nhiều tầng: đếm theo bài (ln), một bài có thể có nhiều video; bài học xong = mọi video chính đã xem
-    var n = g.videos.length, d = 0, byLesson = {}, k;
-    for (k = 0; k < g.videos.length; k++) if (g.videos[k].ln) {
-      var vv = g.videos[k], key = 'l' + vv.ln;
-      if (!(key in byLesson)) byLesson[key] = true;
-      if (vv.role !== 'extra' && !vv.done) byLesson[key] = false;
-    }
-    var keys = Object.keys(byLesson);
-    if (keys.length) { n = keys.length; for (k = 0; k < keys.length; k++) if (byLesson[keys[k]]) d++; } else d = doneCount(g);
-    $('#hero-kicker').innerHTML = '<i></i>' + esc(g.surprise ? 'Chọn một bóng bất kỳ · ' + g.videos.length + ' video' : (g.section === 'fav' ? 'Yêu thích' : SEC[g.section] || 'Video') + ' · ' + n + (g.numbered ? ' bài' : ' video'));
-    $('#ch-title').textContent = (g.emoji ? g.emoji + ' ' : '') + g.title;
-    $('#ch-note').textContent = g.note || '';
-    $('#hero-prog').classList.toggle('hidden', !g.numbered);
+  // ---------- Bé của TV này: tên, tuổi theo tháng, ảnh ----------
+  var LOOK_A = ['mascot', 'astro', 'buddy', 'learn', 'star', 'trophy'];
+  function myKid() { var ks = (ov && ov.kids) || []; return me || (ks.length === 1 ? ks[0] : null); }
+  function lookOf(k) {
+    var p = String((k && k.look) || '').split(':');
+    if (p[0] === 'photo' && k.photo) return { a: 'photo', src: k.photo, k: k };
+    if (LOOK_A.indexOf(p[0]) < 0 || p[0] === 'photo') return { a: 'mascot', src: '../app/art/mascot.webp', k: k };
+    return { a: p[0], src: '../app/art/' + p[0] + '.webp', k: k };
+  }
+  function myLook() { return lookOf(myKid()); }
+  function kidMonths(k) {
+    var b = k && (k.birth || (ov && ov.kids && ov.kids.filter(function (x) { return x.id === k.id; }).map(function (x) { return x.birth; })[0]));
+    if (!b) return null;
+    var t = Date.parse(b); if (isNaN(t)) return null;
+    return Math.max(0, Math.floor((Date.now() - t) / 86400000 / 30.4375));
+  }
+  function ageText(m) { return m == null ? '' : m < 24 ? m + ' tháng' : Math.floor(m / 12) + ' tuổi'; }
+  function kidName() { var k = myKid(); return k ? k.name : 'bé'; }
+  var lookKey = '';
+  function applyLook() {
+    var l = myLook(), m = kidMonths(l.k), key = l.src.length + l.src.slice(-24) + '|' + (l.k ? l.k.name : famName) + '|' + m;
+    if (key === lookKey) return;
+    lookKey = key;
+    $('#who-av').innerHTML = '<img src="' + esc(l.src) + '" alt="">';
+    $('#who-name').textContent = l.k ? l.k.name + (m != null ? ' · ' + ageText(m) : '') : (famName || 'Gia đình');
+    buildPills();
+    if (view) renderHome(true);
+    if (zone === 'side') focus();
+  }
+  function paintLeft() {
+    var el = $('#hm-left'); if (!el) return;
+    el.classList.toggle('hidden', !quota.limit);
+    if (quota.limit) el.textContent = '⏱ Còn ' + (timeUp() ? 0 : mins(leftSec())) + ' phút hôm nay';
+  }
+
+  // ---------- Hàng chủ đề ----------
+  function buildPills() {
+    var was = pills[pIdx] && pills[pIdx].id, a = [];
+    a.push({ id: 'home', e: '⭐', n: 'Cho ' + kidName(), k: 'home' });
+    if (lib.some(function (g) { return g.numbered; })) a.push({ id: 'learn', e: '▶', n: 'Đang học', k: 'learn' });
+    var fav = lib.filter(function (g) { return g.section === 'fav'; })[0];
+    if (fav) a.push({ id: 'fav', e: '❤️', n: 'Yêu thích', k: 'group', g: fav });
+    var tps = TOPICS.map(function (t) { return { t: t, g: topicGroup(t) }; }).filter(function (x) { return x.g.videos.length >= 3; });
+    tps.sort(function (x, y) { return y.g.videos.length - x.g.videos.length; });
+    tps.slice(0, 6).forEach(function (x) { a.push({ id: x.g.id, e: x.t.e, n: x.t.n, k: 'group', g: x.g, tp: true }); });
+    if (lib.some(isSg)) a.push({ id: 'sg', e: '✨', n: 'Video mới', k: 'sg' });
+    if (lib.some(isTile)) a.push({ id: 'ch', e: '📺', n: 'Kênh', k: 'ch' });
+    a.push({ id: 'fd', e: '📰', n: 'Bảng tin', k: 'feed' });
+    a.push({ id: 'parent', e: '🔒', n: 'Bố mẹ', k: 'parent' });
+    pills = a;
+    pIdx = 0;
+    for (var i = 0; i < a.length; i++) if (a[i].id === was) pIdx = i;
+    $('#hm-pills').innerHTML = a.map(function (p, i) { return '<button class="pl' + (p.k === 'feed' || p.k === 'parent' ? ' pl-x' : '') + '" data-p="' + i + '">' + pillHtml(p) + '</button>'; }).join('');
+    markPill();
+  }
+  function pillHtml(p) { return '<i>' + p.e + '</i>' + esc(p.n); }
+  function markPill() {
+    var b = $('#hm-pills').children;
+    for (var i = 0; i < b.length; i++) b[i].classList.toggle('sel', i === pIdx);
+  }
+  function viewPill() { var p = pills[pIdx]; return p && (p.k === 'feed' || p.k === 'parent') ? pills[0] : p; }
+
+  // ---------- Nội dung theo chủ đề đang chọn ----------
+  // card: { g, vi, tag, h, p, prog, btn, tone } · row: { t, s, type: 'v' | 'ch', g, tiles, start }
+  function card(g, i) {
+    var vi = startIndex(g), v = g.videos[vi], pr = g.numbered ? lessonProg(g) : null, c = { g: g, vi: vi, tone: TONE[i % 6], emoji: g.emoji || '▶', v: v };
+    if (g.surprise) { c.tag = '🎁 BẤT NGỜ'; c.h = 'Hôm nay xem gì?'; c.p = 'Mỗi lần bấm là một video khác, toàn video bố mẹ đã chọn cho ' + kidName(); c.btn = '🎲 Bốc một video'; return c; }
+    if (isSg(g)) { c.tag = '✨ VIDEO MỚI · XEM THỬ'; c.h = g.emoji && g.id !== 'sg-all' ? g.title : 'Video mới tuần này'; c.p = g.videos.length + ' video mới · con xem thử ' + PV_SEC + ' giây, muốn xem tiếp nhờ bố mẹ nhập mã'; c.btn = 'Xem thử'; return c; }
     if (g.numbered) {
-      $('#hero-fill').style.width = (n ? d / n * 100 : 0) + '%';
-      $('#hero-done').textContent = 'Đã học ' + d + '/' + n + ' bài';
+      c.tag = '🧭 GIÁO TRÌNH CỦA ' + kidName().toUpperCase(); c.h = g.title; c.prog = pr;
+      c.p = v ? lessonLabel(v, vi) + ' · ' + v.title : '';
+      c.btn = pr.d >= pr.n ? 'Học lại từ đầu' : pr.d ? 'Học tiếp bài ' + lessonNo(v, vi) : 'Bắt đầu bài 1';
+      return c;
     }
-    var v = g.videos[startIndex(g)], src = v ? 'https://i.ytimg.com/vi/' + v.id + '/hqdefault.jpg' : '';
-    if (src !== heroImg) { heroImg = src; $('#hero-img').src = src; }   // chỉ tải ảnh khi đổi bài
+    c.tag = g.section === 'fav' ? '❤️ YÊU THÍCH' : g.section === 'tp' ? g.emoji + ' CHỦ ĐỀ' : isTile(g) ? '📺 KÊNH YOUTUBE' : '🎬 ' + (SEC[g.section] || 'VIDEO').toUpperCase();
+    c.h = g.section === 'fav' ? 'Yêu thích của ' + kidName() : g.title;
+    c.p = g.note || (g.videos.length + ' video bố mẹ đã chọn' + (g.section === 'tp' ? ', gom từ giáo trình, kênh và Yêu thích' : ''));
+    c.btn = 'Xem ngay';
+    return c;
+  }
+  function vrow(g, t, s) { return { type: 'v', g: g, t: t, s: s, start: startIndex(g) }; }
+  function buildView(p) {
+    var hero = [], rows = [], tiles = lib.filter(isTile), num = lib.filter(function (g) { return g.numbered; }), fav = lib.filter(function (g) { return g.section === 'fav'; })[0];
+    var others = lib.filter(function (g) { return !g.numbered && !isSg(g) && !isTile(g) && g.section !== 'fav'; });
+    var sg = lib.some(isSg) ? sgAll() : null, k = p ? p.k : 'home';
+    num.sort(function (a, b) {
+      var x = lessonProg(a), y = lessonProg(b), rx = x.d && x.d < x.n ? 0 : !x.d ? 1 : 2, ry = y.d && y.d < y.n ? 0 : !y.d ? 1 : 2;
+      return rx - ry;
+    });
+    function learnRows() { num.forEach(function (g) { var pr = lessonProg(g); rows.push(vrow(g, '▶ Học tiếp: ' + g.title, pr.d + '/' + pr.n + ' bài' + (g.locked ? ' · học theo thứ tự' : ''))); }); }
+    function chRow(t) { if (tiles.length) rows.push({ type: 'ch', tiles: tiles, t: t, s: 'bố mẹ đã duyệt · OK để vào kênh' }); }
+    if (k === 'home') {
+      num.forEach(function (g) { hero.push(g); });
+      var ok = okGroups();
+      if (ok.length) hero.push(surprise(ok));
+      if (sg) hero.push(sg);
+      if (fav) hero.push(fav);
+      others.forEach(function (g) { if (hero.length < 7) hero.push(g); });
+      chRow('📺 Kênh của ' + kidName());
+      learnRows();
+      if (fav) rows.push(vrow(fav, '❤️ Yêu thích', fav.videos.length + ' video'));
+      if (sg) rows.push(vrow(sg, '✨ Video mới', 'xem thử ' + PV_SEC + ' giây · muốn xem tiếp bố mẹ nhập mã'));
+      others.forEach(function (g) { rows.push(vrow(g, (g.emoji ? g.emoji + ' ' : '🎬 ') + g.title, g.videos.length + ' video')); });
+    } else if (k === 'learn') {
+      num.forEach(function (g) { hero.push(g); });
+      learnRows();
+    } else if (k === 'group') {
+      hero.push(p.g);
+      rows.push(vrow(p.g, p.g.emoji + ' ' + (p.g.section === 'fav' ? 'Yêu thích' : p.g.title), p.tp ? 'gom từ mọi nơi bố mẹ đã duyệt · ' + p.g.videos.length + ' video' : p.g.videos.length + ' video'));
+      chRow('📺 Kênh khác');
+    } else if (k === 'sg') {
+      lib.filter(isSg).forEach(function (g) { hero.push(g); rows.push(vrow(g, '✨ ' + (g.emoji ? g.emoji + ' ' : '') + g.title, 'xem thử ' + PV_SEC + ' giây · ' + g.videos.length + ' video')); });
+    } else if (k === 'ch') {
+      chRow('📺 Tất cả kênh');
+      tiles.slice(0, 8).forEach(function (g) { rows.push(vrow(g, '📺 ' + g.title, g.videos.length + ' video')); });
+    }
+    return { k: k, hero: hero.map(card), rows: rows };
   }
 
-  // Đồng hồ + tên gia đình ở thanh trên. Đồng hồ đổi mỗi phút (đúng đầu phút) để không vẽ lại liên tục.
-  var DAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  function vidHtml(g, v, i, cls, attr) {
+    var locked = isLocked(g, i), pv = isSg(g) && v.sg && !v.ok;
+    return '<div class="vi' + (cls || '') + (locked ? ' locked' : '') + '" ' + attr + '><div class="th"><img src="' + thumb(v.id) + '" alt="" decoding="async">' +
+      (g.numbered ? '<span class="n">' + lessonNo(v, i) + '</span>' : '') + (pv ? '<span class="pv">XEM THỬ</span>' : '') +
+      (v.done ? '<span class="st">⭐</span>' : '') + (locked ? '<span class="lk">🔒</span>' : '') + '</div><b>' + esc(g.numbered ? lessonLabel(v, i) + ' · ' + v.title : v.title) + '</b></div>';
+  }
+  function tileHtml(g, i, attr, on) {
+    var av = g.thumb ? '<img src="' + esc(g.thumb) + '" alt="" onerror="this.style.display=\'none\'"><span>' + esc(g.emoji || (g.title || '?').charAt(0)) + '</span>' : '<span>' + esc(g.emoji || (g.title || '?').charAt(0)) + '</span>';
+    return '<div class="tile t-' + TONE[i % 6] + (on ? ' cur' : '') + '" ' + attr + '><div class="av">' + av + '</div><b>' + esc(g.title) + '</b><em>' + (g.section === 'ytpl' ? 'Playlist · ' : '') + g.videos.length + ' video</em></div>';
+  }
+  function heroHtml(c, i) {
+    var img = c.v ? '<img class="art" src="https://i.ytimg.com/vi/' + c.v.id + '/hqdefault.jpg" alt="">' : '';
+    var prog = c.prog ? '<div class="prog"><i style="width:' + (c.prog.n ? Math.round(c.prog.d / c.prog.n * 100) : 0) + '%"></i></div><div class="stars">⭐ ' + c.prog.d + '/' + c.prog.n + ' bài' + (c.prog.n > c.prog.d ? ' · còn ' + (c.prog.n - c.prog.d) + ' bài nữa' : ' · xong rồi!') + '</div>' : '';
+    return '<div class="hc bg-' + c.tone + '" data-h="' + i + '">' + img + '<span class="em">' + esc(c.g.surprise ? '🎁' : c.emoji) + '</span>' +
+      '<div class="tx"><span class="tag">' + esc(c.tag) + '</span><h1>' + esc(c.h) + '</h1><p>' + esc(c.p) + '</p>' + prog +
+      '<div class="btns"><span class="b">▶ ' + esc(c.btn) + '</span>' + (c.g.surprise ? '' : '<span class="b g">▼ ' + (c.g.numbered ? 'Xem các bài' : 'Xem tất cả') + '</span>') + '</div></div>' +
+      '<div class="mini"><b>' + esc(c.h) + '</b><span>' + esc(c.g.numbered && c.prog ? c.prog.d + '/' + c.prog.n + ' bài' : c.g.surprise ? 'Bốc ngẫu nhiên' : c.g.videos.length + ' video') + '</span></div></div>';
+  }
+  function rowHtml(r, ri) {
+    var h = '<section class="row" data-r="' + ri + '"><h2>' + esc(r.t) + (r.s ? '<small>' + esc(r.s) + '</small>' : '') + '</h2><div class="track">';
+    if (r.type === 'ch') h += r.tiles.map(function (g, i) { return tileHtml(g, i, 'data-r="' + ri + '" data-c="' + i + '"'); }).join('');
+    else {
+      var vs = r.g.videos, n = Math.min(vs.length, MAXROW);
+      for (var i = 0; i < n; i++) h += vidHtml(r.g, vs[i], i, '', 'data-r="' + ri + '" data-c="' + i + '"');
+      if (vs.length > MAXROW) h += '<div class="vi more" data-r="' + ri + '" data-c="' + n + '"><div class="th"><span>☰</span></div><b>Xem tất cả ' + vs.length + ' video</b></div>';
+    }
+    return h + '</div></section>';
+  }
+  // keep: giữ vị trí con trỏ (vẽ lại sau khi xem xong, sau khi danh sách đổi)
+  function renderHome(keep) {
+    var oldK = view && view.k, oldHero = view && view.hero[hIdx] && view.hero[hIdx].g.id, oldRows = view ? view.rows.map(function (r) { return r.g ? r.g.id : r.type; }) : [];
+    view = buildView(viewPill());
+    var same = keep && oldK === view.k;
+    if (!same) { hIdx = 0; hr = hr > 0 && keep ? 1 : 0; }
+    else for (var i = 0; i < view.hero.length; i++) if (view.hero[i].g.id === oldHero) hIdx = i;
+    hIdx = Math.min(hIdx, Math.max(0, view.hero.length - 1));
+    var nh = [];
+    view.rows.forEach(function (r, ri) {
+      var id = r.g ? r.g.id : r.type, was = oldRows.indexOf(id);
+      var n = r.type === 'ch' ? r.tiles.length : Math.min(r.g.videos.length, MAXROW) + (r.g.videos.length > MAXROW ? 1 : 0);
+      nh.push(same && was >= 0 && hc[was] != null ? Math.min(hc[was], n - 1) : r.type === 'v' ? Math.min(r.start, n - 1) : 0);
+    });
+    hc = nh;
+    $('#hm-hero').innerHTML = view.hero.map(heroHtml).join('');
+    $('#hm-dots').innerHTML = view.hero.length > 1 ? new Array(view.hero.length + 1).join('<i></i>') : '';
+    $('#hm-hero-wrap').classList.toggle('hidden', !view.hero.length);
+    $('#hm-rows').innerHTML = view.rows.map(rowHtml).join('');
+    var empty = !lib.length;
+    $('#hm-empty').classList.toggle('hidden', !empty);
+    if (empty) $('#hm-empty').innerHTML = 'Chưa có video nào' + (famName ? ' cho <b>' + esc(famName) + '</b>' : '') + '.<br>Bố mẹ hãy mở app ChildTube trên điện thoại<br>để chọn video cho bé nhé!';
+    if (hr >= rowCount()) hr = Math.max(0, rowCount() - 1);
+    placeHero();
+    var tr = $('#hm-rows').querySelectorAll('.track');
+    for (var t = 0; t < tr.length; t++) { var it = tr[t].children[hc[t]]; tr[t].scrollLeft = 0; if (it) tr[t].scrollLeft = Math.max(0, it.offsetLeft - tr[t].children[0].offsetLeft - (hc[t] > 1 ? it.offsetWidth * 1.15 : 0)); }
+    paintLeft();
+  }
+  // Thẻ lớn: thẻ giữa to, hai bên lộ một phần; chỉ đổi class để TV chạy mượt
+  function placeHero() {
+    var cs = $('#hm-hero').children, ds = $('#hm-dots').children;
+    for (var i = 0; i < cs.length; i++) {
+      var o = i - hIdx;
+      cs[i].className = cs[i].className.replace(/\s*\bp-\w+/g, '') + ' p-' + (o === 0 ? 'c' : o === -1 ? 'l' : o === 1 ? 'r' : o < 0 ? 'll' : 'rr');
+    }
+    for (i = 0; i < ds.length; i++) ds[i].className = i === hIdx ? 'on' : '';
+  }
+  // Các hàng có thể đứng: 0 = chủ đề, 1 = thẻ lớn (nếu có), rồi các hàng nội dung
+  function hasHero() { return !!(view && view.hero.length); }
+  function rowCount() { return 1 + (hasHero() ? 1 : 0) + (view ? view.rows.length : 0); }
+  function rowAt(h) { return h === 0 ? 'pills' : hasHero() && h === 1 ? 'hero' : h - 1 - (hasHero() ? 1 : 0); }
+  function rowItems(ri) { var r = $('#hm-rows').children[ri]; return r ? r.querySelector('.track').children : []; }
+
+  // ---------- Trang một kênh / tất cả bài ----------
+  function openPage(g, at) {
+    page = { g: g };
+    pgIdx = at == null ? startIndex(g) : at;
+    renderPage();
+    zone = 'grid';
+    $('#home').classList.add('paged');
+    focus();
+  }
+  function closePage() {
+    page = null;
+    $('#home').classList.remove('paged');
+    zone = 'side';
+    renderHome(true);
+    focus();
+  }
+  function renderPage() {
+    var g = page.g, i, tiles = isTile(g) ? lib.filter(function (x) { return isTile(x) && x.id !== g.id; }) : [];
+    var pr = g.numbered ? lessonProg(g) : null, ti = Math.max(0, lib.indexOf(g));
+    var av = g.thumb ? '<img src="' + esc(g.thumb) + '" alt="" onerror="this.style.display=\'none\'"><span>' + esc(g.emoji || (g.title || '?').charAt(0)) + '</span>' : '<span>' + esc(g.emoji || '▶') + '</span>';
+    var sub = isTile(g) ? (g.section === 'ytpl' ? 'Playlist YouTube' : 'Kênh YouTube') + ' · ' + g.videos.length + ' video bố mẹ đã duyệt' :
+      g.numbered ? 'Giáo trình · ' + pr.d + '/' + pr.n + ' bài' + (g.locked ? ' · học theo thứ tự' : '') : isSg(g) ? 'Video mới · xem thử ' + PV_SEC + ' giây' : g.videos.length + ' video';
+    var h = '<div class="pg-ban bg-' + TONE[ti % 6] + '"><div class="av">' + av + '</div><div class="i"><h1>' + esc(g.section === 'fav' ? 'Yêu thích' : g.title) + '</h1><p>' + esc(sub) + '</p>' + (g.note ? '<p class="nt">' + esc(g.note) + '</p>' : '') + '</div></div><div class="pg-grid">';
+    for (i = 0; i < g.videos.length; i++) h += vidHtml(g, g.videos[i], i, ' fi', 'data-j="' + i + '"');
+    h += '</div>';
+    if (tiles.length) h += '<section class="row pg-more"><h2>📺 Kênh khác</h2><div class="track">' + tiles.map(function (x, k) { return tileHtml(x, k, 'data-tile="' + libIndex(x.id) + '"').replace('class="tile', 'class="tile fi'); }).join('') + '</div></section>';
+    $('#hm-page').innerHTML = h;
+    $('#hm-page').scrollTop = 0;
+    if (pgIdx >= pageItems().length) pgIdx = 0;
+  }
+  function pageItems() { return $('#hm-page').querySelectorAll('.fi'); }
+
+  // ---------- Xem ----------
+  function playIn(g, i) {
+    if (isLocked(g, i)) { toast('Hãy xem bài trước nhé! 🔒'); return; }
+    curG = g;
+    play(g.videos, i);
+  }
+  function heroGo(c) {
+    if (c.g.surprise) { var s = surprise(okGroups()); if (s.videos.length) playIn(s, 0); return; }
+    playIn(c.g, c.vi);
+  }
+  function rowGo(ri, ci) {
+    var r = view.rows[ri];
+    if (!r) return;
+    if (r.type === 'ch') { openPage(r.tiles[ci]); return; }
+    if (ci >= MAXROW) { openPage(r.g, 0); return; }
+    playIn(r.g, ci);
+  }
+  function pillGo() {
+    var p = pills[pIdx];
+    if (!p) return;
+    if (p.k === 'feed') { goTab('fd'); return; }
+    if (p.k === 'parent') { openPin(); return; }
+    flushPill();
+    if (rowCount() > 1) hr = 1;
+    focus();
+  }
+  // ◀ ▶ trên hàng chủ đề: đổi nội dung ngay (chờ một nhịp để bấm liền tay không vẽ lại nhiều lần)
+  function pillMove(d) {
+    var j = pIdx + d;
+    if (j < 0 || j >= pills.length) return;
+    pIdx = j; markPill();
+    clearTimeout(pillTimer);
+    var p = pills[pIdx];
+    if (p.k === 'feed' || p.k === 'parent') return;
+    pillTimer = setTimeout(flushPill, 220);
+  }
+  var shownPill = 'home';
+  function flushPill() {
+    clearTimeout(pillTimer); pillTimer = null;
+    var p = viewPill(), id = p ? p.id : 'home';
+    if (id === shownPill) return;
+    shownPill = id;
+    renderHome(false);
+    $('#hm-body').scrollTop = 0;
+  }
+
+  // ---------- Đồng hồ ----------
   function tickClock() {
     var d = new Date();
     $('#clock-time').textContent = d.getHours() + ':' + ('0' + d.getMinutes()).slice(-2);
-    $('#clock-date').textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' tháng ' + (d.getMonth() + 1);
+    paintLeft();
     setTimeout(tickClock, 60000 - d.getSeconds() * 1000 - d.getMilliseconds() + 50);
   }
   tickClock();
-  function paintWho(family) {
-    var name = family || 'Gia đình', w = name.replace(/^(nhà|gia đình)\s+/i, '').split(/\s+/).filter(function (x) { return /[a-zà-ỹđ0-9]/i.test(x); });
-    if (!w.length) w = ['G'];
-    $('#who-name').textContent = name;
-    $('#who-av').textContent = (w.length > 1 ? w[w.length - 2].charAt(0) + w[w.length - 1].charAt(0) : w[0].charAt(0)).toUpperCase();
+
+  function revealX(el, box) {
+    var l = el.offsetLeft - box.children[0].offsetLeft, r = l + el.offsetWidth, pad = el.offsetWidth * 0.6;
+    if (l - pad < box.scrollLeft) box.scrollLeft = Math.max(0, l - pad);
+    else if (r + pad > box.scrollLeft + box.clientWidth) box.scrollLeft = r + pad - box.clientWidth;
   }
-
-  function sideItems() { return document.querySelectorAll('#channels .ch'); }
-  function gridItems() { return $('#grid').children; }
-
   function reveal(el, box) {
     var top = el.offsetTop, bottom = top + el.offsetHeight, pad = box.clientHeight * 0.08;
     if (top - pad < box.scrollTop) box.scrollTop = Math.max(0, top - pad);
     else if (bottom + pad > box.scrollTop + box.clientHeight) box.scrollTop = bottom + pad - box.clientHeight;
   }
 
+  function homeFocusEl() {
+    var a = rowAt(hr);
+    if (a === 'pills') return $('#hm-pills').children[pIdx];
+    if (a === 'hero') return $('#hm-hero').children[hIdx];
+    return rowItems(a)[hc[a]];
+  }
   function focus() {
     var old = document.querySelectorAll('.focus');
     for (var i = 0; i < old.length; i++) old[i].classList.remove('focus');
     var el = null;
-    var inside = zone === 'grid';
-    $('#home').classList.toggle('inside', inside);
-    $('#home').classList.toggle('onparent', zone === 'side' && sideIdx >= lib.length);
-    if (zone === 'side') { el = sideItems()[sideIdx]; if (el) reveal(el, $('#channels')); hop(); }
-    else if (zone === 'grid') { el = gridItems()[gridIdx]; if (el) reveal(el, $('#grid')); }
+    if (zone === 'side') {
+      el = homeFocusEl();
+      var a = rowAt(hr), body = $('#hm-body');
+      $('#home').classList.toggle('deep', typeof a === 'number');
+      if (a === 'pills' || a === 'hero') body.scrollTop = 0;
+      else if (el) { var sec = $('#hm-rows').children[a]; body.scrollTop = Math.max(0, sec.offsetTop - body.clientHeight * 0.04); revealX(el, sec.querySelector('.track')); }
+      if (a === 'pills' && el) revealX(el, $('#hm-pills'));
+    }
+    else if (zone === 'grid') {
+      el = pageItems()[pgIdx];
+      if (el) { reveal(el.classList.contains('tile') ? el.parentNode.parentNode : el, $('#hm-page')); if (el.classList.contains('tile')) revealX(el, el.parentNode); }
+    }
     else if (zone === 'pin') el = $('#pin-pad').children[pinIdx];
     else if (zone === 'parent') el = $('#parent-btns').children[parentIdx];
     else if (zone === 'end') el = $('#end-btns').children[endIdx];
@@ -424,80 +613,64 @@
     else if (zone === 'albtn') el = $('#al-btn');
     else if (zone === 'al') el = alFocusEl();
     if (el) el.classList.add('focus');
-    if (!inside && (zone === 'side' || zone === 'tab')) peekScroll();
-    $('#grid').classList.toggle('dim', zone === 'grid');   // đang chọn video: làm mờ các video còn lại
-  }
-
-  function showChannel(i) {
-    if (i === chIdx || i >= lib.length) return;
-    chIdx = i;
-    gridIdx = 0;
-    var items = sideItems();
-    for (var n = 0; n < items.length; n++) items[n].classList.toggle('current', n === i);
-    renderGrid();
-  }
-
-  // Số ô trên một hàng (đo trên màn hình, đúng với mọi cỡ TV)
-  function rowStep(items, idx, dir) {
-    var cur = items[idx]; if (!cur) return -1;
-    var y = cur.offsetTop, x = cur.offsetLeft + cur.offsetWidth / 2, row = null, best = -1, bd = 1e9, i, ty;
-    for (i = 0; i < items.length; i++) {
-      ty = items[i].offsetTop;
-      if (dir > 0 ? ty > y + 4 : ty < y - 4) if (row === null || (dir > 0 ? ty < row : ty > row)) row = ty;
-    }
-    if (row === null) return -1;
-    for (i = 0; i < items.length; i++) if (Math.abs(items[i].offsetTop - row) < 4) {
-      var d = Math.abs(items[i].offsetLeft + items[i].offsetWidth / 2 - x);
-      if (d < bd) { bd = d; best = i; }
-    }
-    return best;
-  }
-  function cols(items, box) {
-    if (!items.length) return 1;
-    var t = items[0].offsetTop, c = 0;
-    for (var i = 0; i < items.length && Math.abs(items[i].offsetTop - t) < 4; i++) c++;
-    return Math.max(1, c);
-  }
-  // Dải "Xem nhanh" dưới bản đồ: cho thấy từ 2 bài trước bài bé đang học
-  function peekScroll() {
-    var g = lib[chIdx], it = gridItems(), box = $('#grid');
-    if (!g || !it.length) return;
-    var s = Math.max(0, startIndex(g) - 2);
-    box.scrollTop = 0; box.scrollLeft = it[s] ? it[s].offsetLeft - it[0].offsetLeft : 0;
   }
 
   // ---------- Điều hướng trang chủ ----------
   function homeKey(k) {
-    var n;
-    var c;
-    if (zone === 'side') {                               // bản đồ đảo (toàn màn hình): ◀ ▶ ▲ ▼ đi giữa các đảo, OK vào đảo. Dải "Xem nhanh" chỉ để xem.
-      n = sideItems().length; c = cols(sideItems(), $('#isles'));
-      if (k === K.LEFT && sideIdx > 0) sideIdx--;
-      else if (k === K.RIGHT && sideIdx < n - 1) sideIdx++;
-      else if (k === K.UP) { c = rowStep(sideItems(), sideIdx, -1); if (c >= 0) sideIdx = c; else return; }
-      else if (k === K.DOWN) { c = rowStep(sideItems(), sideIdx, 1); if (c >= 0) sideIdx = c; else { zone = 'tab'; focus(); return; } }
-      else if (BACK.indexOf(k) >= 0) { zone = 'tab'; focus(); return; }
-      else if (k === K.ENTER && sideIdx < lib.length) {
-        if (sideIdx === 0 && lib[0].surprise) { showChannel(0); reshuffle(); }
-        showChannel(sideIdx);
-        if (gridItems().length) { zone = 'grid'; gridIdx = startIndex(lib[chIdx]); $('#grid').scrollTop = 0; }
-      }
-      else if (k === K.ENTER && sideIdx === lib.length) { openPin(); return; }
-      showChannel(sideIdx);
-    } else if (zone === 'grid') {                        // trong đảo (toàn màn hình): ◀ ▶ ▲ ▼ chọn bài, OK xem, ↩ về bản đồ đảo
-      n = gridItems().length; c = cols(gridItems(), $('#grid'));
-      if (k === K.LEFT && gridIdx > 0) gridIdx--;
-      else if (k === K.RIGHT && gridIdx + 1 < n) gridIdx++;
-      else if (k === K.UP && gridIdx - c >= 0) gridIdx -= c;
-      else if (k === K.DOWN && gridIdx + c < n) gridIdx += c;
-      else if (k === K.DOWN && Math.floor(gridIdx / c) < Math.floor((n - 1) / c)) gridIdx = n - 1;
-      else if (k === K.UP || BACK.indexOf(k) >= 0) { zone = 'side'; sideIdx = chIdx; }
-      else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {
-        if (isLocked(lib[chIdx], gridIdx)) { toast('Hãy xem bài trước nhé! 🔒'); return; }
-        play(lib[chIdx].videos, gridIdx); return;
-      }
+    if (zone === 'grid') return pageKey(k);
+    var a = rowAt(hr), n;
+    if (BACK.indexOf(k) >= 0) {
+      if (hr > 0) hr = 0;
+      else if (pills[pIdx] && pills[pIdx].id !== 'home') { pIdx = 0; markPill(); flushPill(); }
+      else { try { tizen.application.getCurrentApplication().exit(); } catch (err) { /* không phải TV */ } return; }
+      focus(); return;
+    }
+    if (k === K.LEFT || k === K.RIGHT) {
+      var d = k === K.LEFT ? -1 : 1;
+      if (a === 'pills') pillMove(d);
+      else if (a === 'hero') { n = view.hero.length; if (hIdx + d >= 0 && hIdx + d < n) { hIdx += d; placeHero(); } }
+      else { n = rowItems(a).length; if (hc[a] + d >= 0 && hc[a] + d < n) hc[a] += d; }
+    } else if (k === K.UP) {
+      if (hr > 0) hr--;
+    } else if (k === K.DOWN) {
+      if (a === 'pills' && pillTimer) flushPill();
+      if (hr + 1 < rowCount()) hr++;
+    } else if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {
+      if (a === 'pills') { if (k === K.ENTER) pillGo(); return; }
+      if (a === 'hero') { var c = view.hero[hIdx]; if (c) heroGo(c); return; }
+      rowGo(a, hc[a]); return;
     }
     focus();
+  }
+  function pageKey(k) {
+    var items = pageItems(), j;
+    if (BACK.indexOf(k) >= 0) { closePage(); return; }
+    if (k === K.ENTER || k === K.PLAY || k === K.PLAYPAUSE) {
+      var el = items[pgIdx]; if (!el) return;
+      if (el.hasAttribute('data-tile')) { var ti = +el.getAttribute('data-tile'); if (lib[ti]) openPage(lib[ti]); return; }
+      playIn(page.g, +el.getAttribute('data-j')); return;
+    }
+    if (k === K.LEFT || k === K.RIGHT || k === K.UP || k === K.DOWN) {
+      j = nearestIn(items, pgIdx, k);
+      if (j >= 0) pgIdx = j;
+      else if (k === K.UP) { closePage(); return; }
+    }
+    focus();
+  }
+  // Như nearest() nhưng tính theo vị trí trong trang (không bị ảnh hưởng khi hàng đang cuộn)
+  function nearestIn(list, i, k) {
+    if (!list[i]) return -1;
+    function box(el) { var x = el.offsetLeft, y = el.offsetTop, p = el.offsetParent; if (el.classList.contains('tile')) { x -= el.parentNode.scrollLeft; } while (p && p.id !== 'hm-page') { x += p.offsetLeft; y += p.offsetTop; p = p.offsetParent; } return { x: x + el.offsetWidth / 2, y: y + el.offsetHeight / 2, h: el.offsetHeight }; }
+    var a = box(list[i]), best = -1, bd = 1e9;
+    for (var j = 0; j < list.length; j++) {
+      if (j === i) continue;
+      var b = box(list[j]), dx = b.x - a.x, dy = b.y - a.y, ok, d;
+      ok = k === K.LEFT ? dx < -2 && Math.abs(dy) < a.h / 2 : k === K.RIGHT ? dx > 2 && Math.abs(dy) < a.h / 2 : k === K.UP ? dy < -a.h / 2 : dy > a.h / 2;
+      if (!ok) continue;
+      d = k === K.LEFT || k === K.RIGHT ? Math.abs(dx) : Math.abs(dy) * 2 + Math.abs(dx);
+      if (d < bd) { bd = d; best = j; }
+    }
+    return best;
   }
 
   // ---------- Thanh dưới: Trang chính · Xem video · Bảng tin ----------
@@ -506,7 +679,7 @@
   var tab = 'home', TABS = ['home', 'fd'];
   function screen(id) {
     ['ov', 'home', 'fd', 'rm', 'al', 'end'].forEach(function (s) { $('#' + s).classList.toggle('hidden', s !== id); });
-    $('#tabbar').classList.toggle('hidden', TABS.indexOf(id) < 0);
+    $('#tabbar').classList.toggle('hidden', id !== 'fd');   // trang chủ có hàng chủ đề (có ô Bảng tin), không cần thanh dưới
     if (id !== 'fd') fdStop();
     if (TABS.indexOf(id) >= 0) tab = id;
     var b = $('#tabbar').children;
@@ -518,8 +691,9 @@
     if (t === 'ov') t = 'home';   // màn báo cáo đã bỏ
     if (t === 'fd') showFeed();
     else {
-      screen('home'); zone = 'side'; sideIdx = chIdx < 0 ? 0 : chIdx;
-      if (!stay && timeUp()) { showLimit(); return; }
+      screen('home'); zone = page ? 'grid' : 'side';
+      if (timeUp()) { showLimit(); return; }
+      focus(); return;
     }
     if (stay) zone = 'tab';
     focus();
@@ -653,10 +827,8 @@
   // Mở một giáo trình trong tab Xem video, con trỏ đứng ở bài nên học tiếp
   function openCur(i) {
     goTab('home');
-    if (zone !== 'side') return;                            // hết giờ xem
-    chIdx = -1; showChannel(i); sideIdx = i;
-    zone = 'grid'; gridIdx = startIndex(lib[i]);
-    focus();
+    if (zone !== 'side' && zone !== 'grid') return;         // hết giờ xem
+    openPage(lib[i]);
   }
   function ovItems() { return $('#ov').querySelectorAll('.obtn'); }
   function ovAct(b) {
@@ -668,9 +840,8 @@
     if (!at) { goTab('home'); return; }
     openCur(at.ch);
     if (zone !== 'grid') return;
-    gridIdx = at.idx; focus();
-    if (isLocked(lib[at.ch], at.idx)) { toast('Hãy xem bài trước nhé! 🔒'); return; }
-    play(lib[at.ch].videos, at.idx);
+    pgIdx = at.idx; focus();
+    playIn(lib[at.ch], at.idx);
   }
   function ovKey(k) {
     var items = ovItems(), j;
@@ -853,11 +1024,10 @@
     if (!g) return hideRoad();
     var ls = curLessons(g), cur = null;
     for (var i = 0; i < ls.length; i++) if (!ls[i].done) { cur = ls[i]; break; }
-    screen('home');
-    zone = 'side'; chIdx = -1; showChannel(gi); sideIdx = gi;
-    if (!cur) { focus(); return; }
-    if (isLocked(g, cur.idx)) { focus(); toast('Hãy xem bài trước nhé! 🔒'); return; }
-    play(g.videos, cur.idx);
+    openCur(gi);
+    if (!cur || zone !== 'grid') return;
+    pgIdx = cur.idx; focus();
+    playIn(g, cur.idx);
   }
   function rmKey(k) {
     if (BACK.indexOf(k) >= 0) { hideRoad(); return; }
@@ -1285,7 +1455,7 @@
     clearTimeout(endTimer);
     $('#end').classList.add('hidden');
     grace = false;
-    queue = { videos: videos, idx: idx, group: lib[chIdx] };
+    queue = { videos: videos, idx: idx, group: curG || lib[chIdx] };
     zone = 'player';
     document.body.classList.add('playing');
     $('#player').classList.remove('hidden');
@@ -1331,10 +1501,9 @@
     clearTimeout(endTimer);
     $('#end').classList.add('hidden');
     document.body.classList.remove('playing');
-    var cg = lib[chIdx];
-    renderGrid();
-    if (cg && cg.numbered) gridIdx = startIndex(cg);
-    zone = gridItems().length ? 'grid' : 'side';
+    if (page) { renderPage(); if (queue && queue.group === page.g) pgIdx = Math.min(queue.idx, pageItems().length - 1); zone = 'grid'; }
+    else zone = 'side';
+    renderHome(true);
     if (timeUp()) showLimit(); else focus();
   }
 
@@ -1636,7 +1805,7 @@
   }
   function checkLimit() {
     if (timeUp() && (zone === 'side' || zone === 'grid')) showLimit();
-    else if (zone === 'limit' && !timeUp()) { $('#limit').classList.add('hidden'); zone = 'side'; sideIdx = chIdx; focus(); }
+    else if (zone === 'limit' && !timeUp()) { $('#limit').classList.add('hidden'); zone = page ? 'grid' : 'side'; focus(); }
   }
   function limitKey(k) {
     if (k === K.ENTER) openPin();
@@ -1791,8 +1960,8 @@
     $('#pin').classList.add('hidden');
     $('#parent').classList.add('hidden');
     var fromLimit = !$('#limit').classList.contains('hidden');
-    zone = 'side';
-    sideIdx = fromLimit ? chIdx : lib.length;
+    zone = page ? 'grid' : 'side';
+    if (fromLimit) hr = 0;
     if (timeUp()) { showLimit(); return; }
     $('#limit').classList.add('hidden');
     focus();
@@ -1961,17 +2130,13 @@
     if (zone === 'parent') { if (pb) parentAct(pb.getAttribute('data-act')); else if (t === $('#parent')) closeModal(); return; }
     if (zone === 'end') { var eb = t.closest('.ebtn'); if (eb) endAct(eb.getAttribute('data-act')); return; }
     if (zone === 'limit') { if (t.closest('.ebtn')) openPin(); return; }
-    if (ch) {
-      var i = +ch.getAttribute('data-i');
-      if (i === lib.length) { openPin(); return; }
-      zone = 'side';
-      sideIdx = Array.prototype.indexOf.call(sideItems(), ch);
-      showChannel(i); focus();
-    } else if (card) {
-      zone = 'grid'; gridIdx = +card.getAttribute('data-i'); focus();
-      if (isLocked(lib[chIdx], gridIdx)) { toast('Hãy xem bài trước nhé! 🔒'); return; }
-      play(lib[chIdx].videos, gridIdx);
-    }
+    if (zone !== 'side' && zone !== 'grid') return;
+    var pl = t.closest('.pl'), hcd = t.closest('.hc'), it = t.closest('[data-r]'), pi = t.closest('[data-j]'), tl = t.closest('[data-tile]');
+    if (pl) { zone = 'side'; hr = 0; pIdx = +pl.getAttribute('data-p'); markPill(); if (pills[pIdx].k === 'feed' || pills[pIdx].k === 'parent') pillGo(); else { flushPill(); focus(); } }
+    else if (hcd) { var hi2 = +hcd.getAttribute('data-h'); hr = 1; if (hi2 !== hIdx) { hIdx = hi2; placeHero(); focus(); } else heroGo(view.hero[hIdx]); }
+    else if (it && it.hasAttribute('data-c')) { var ri = +it.getAttribute('data-r'); hr = ri + 1 + (hasHero() ? 1 : 0); hc[ri] = +it.getAttribute('data-c'); focus(); rowGo(ri, hc[ri]); }
+    else if (tl) { var ti = +tl.getAttribute('data-tile'); if (lib[ti]) openPage(lib[ti]); }
+    else if (pi) { pgIdx = [].indexOf.call(pageItems(), pi); focus(); playIn(page.g, +pi.getAttribute('data-j')); }
   });
   document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 

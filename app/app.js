@@ -822,14 +822,16 @@ async function renderReview() {
   if (tab === 'review') box.innerHTML = viewReview();
   loadSuggest(false);
 }
-// ---------- Gợi ý video mới theo tuổi + năng lực: bố mẹ xem thử rồi duyệt ----------
-let sug = { items: null, children: [], busy: false, err: '' };
+// ---------- Gợi ý video mới theo THANG TUỔI (tháng/tuổi): bố mẹ xem thử rồi duyệt; 👎 báo không hợp, chặn kênh ----------
+let sug = { items: null, children: [], busy: false, err: '', kid: null };
+const sugKidId = () => sug.kid || (curKid() && curKid().id) || ((S.children || [])[0] || {}).id || null;
 async function loadSuggest(refresh) {
   sug.busy = true; sug.err = ''; paintSuggest();
   try {
-    const r = await rpc('ct_suggestions', { p_child: V.child || null, p_refresh: !!refresh });
+    await plData().catch(() => null);
+    const r = await rpc('ct_suggestions', { p_child: sugKidId(), p_refresh: !!refresh });
     sug.items = r.items; sug.children = r.children;
-    if (refresh) toast(r.added ? `Đã thêm ${r.added} gợi ý mới` : 'Chưa tìm được video mới phù hợp, thử lại sau nhé');
+    if (refresh) toast(r.added ? `Đã thêm ${r.added} gợi ý mới hợp tuổi` : 'Chưa tìm được video mới đủ hợp, thử lại sau nhé');
   } catch (e) { sug.err = e.message; }
   sug.busy = false; paintSuggest();
 }
@@ -840,21 +842,63 @@ function paintSuggest() {
   if (none) none.classList.toggle('hidden', !!n);
 }
 const sgDur = (s) => (s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '');
+const SG_WHY = { age: 'ghi tuổi không hợp', long: 'dài quá', scary: 'có nội dung dễ gây sợ', ban: 'quá sớm với tuổi (toán, chữ…)', block: 'từ kênh bố mẹ đã chặn' };
 function viewSuggestInner() {
-  const kids = sug.children.length > 1, list = sug.items || [];
-  const head = `<h2>✨ Gợi ý mới cho bé${list.length ? ` (${list.length})` : ''}<button class="btn small" data-a="sg-more" ${sug.busy ? 'disabled' : ''}>${sug.busy ? '<span class="spin"></span>' : '🔄 Gợi ý thêm'}</button></h2>
-    <p class="hint" style="margin-top:-4px">Chọn theo tuổi và lĩnh vực bé cần phát triển. Bấm vào ảnh để xem thử. Video chỉ lên TV (mục ❤️ Yêu thích) khi bạn bấm <b>✅ Duyệt</b>.
-      Trên TV, bé thấy các video này ở vùng <b>✨ Video mới</b> nhưng chỉ xem thử 45 giây; muốn xem tiếp, bố mẹ nhập mã phê duyệt (mã PIN TV) ngay trên TV.</p>`;
+  const kids = S.children || [], kid = kids.find((k) => k.id === sugKidId());
+  const head = `<h2>✨ Gợi ý cho bé${(sug.items || []).length ? ` (${sug.items.length})` : ''}<button class="btn small" data-a="sg-more" ${sug.busy || !PF ? 'disabled' : ''}>${sug.busy ? '<span class="spin"></span>' : '🔄 Gợi ý thêm'}</button></h2>`;
   if (sug.err) return head + `<div class="card"><div class="empty">${esc(sug.err)}</div></div>`;
-  if (sug.items === null) return head + '<div class="card"><div class="empty"><span class="spin"></span> Đang tìm video hợp với bé…</div></div>';
-  if (!list.length) return head + '<div class="card"><div class="empty">Chưa có gợi ý mới. Bấm <b>🔄 Gợi ý thêm</b> để tìm ngay.</div></div>';
-  return head + list.map((v) => `<div class="card sg-item" data-id="${v.id}">
-      ${previewBox(v.video_id)}
-      <div class="t" style="font-size:15px;font-weight:700">${esc(v.title)}</div>
-      <div class="m">${esc(v.channel || '')}${v.seconds ? ' · ' + sgDur(v.seconds) : ''}${kids && v.child ? ' · cho ' + esc((v.child_emoji || '') + ' ' + v.child) : ''}</div>
-      <div style="margin:6px 0"><span class="badge">${esc(v.reason || '')}</span></div>
-      <div class="sg-act"><button class="btn primary small" data-a="sg-ok">✅ Duyệt cho bé xem</button><button class="btn small" data-a="sg-no">Bỏ qua</button></div>
-    </div>`).join('');
+  if (!kid) return head + '<div class="card"><div class="empty">Thêm hồ sơ bé (tên, ngày sinh) để nhận gợi ý đúng theo tháng tuổi.</div></div>';
+  if (!PF || sug.items === null) return head + '<div class="card"><div class="empty"><span class="spin"></span> Đang tìm video hợp với bé…</div></div>';
+  const m = stMonths(kid.birth), st = stOf(m), info = (sug.children || []).find((c) => c.id === kid.id) || {};
+  const tnames = (st.topics || []).slice(0, 4).map((id) => plTopic(id)).filter(Boolean).map((t) => t.name.toLowerCase());
+  const card = `<div class="card sg-kid"><div class="sg-kh"><span class="av">${esc(kid.emoji || '🧒')}</span><div class="i"><b>${esc(kid.name)}</b>
+      <div class="m">${kid.birth ? stAge(m) + ' · ' : 'chưa có ngày sinh · '}${st.emoji} <b>${esc(stTitle(st))}</b></div></div>
+      <button class="btn small soft" data-a="sg-ladder">🪜 Thang tuổi</button></div>
+    ${kids.length > 1 ? `<div class="chips">${kids.map((k) => `<button class="chip ${k.id === kid.id ? 'on' : ''}" data-a="sg-kid" data-v="${k.id}">${esc(k.emoji || '')} ${esc(k.name)}</button>`).join('')}</div>` : ''}
+    <div class="sg-rule ${st.video ? '' : 'baby'}">${st.video
+      ? `🛡 <b>Chỉ gợi ý video hợp ${esc(stRange(st))}:</b> mỗi video ≤ ${Math.round(st.maxLen / 60)} phút, ${esc(st.pace)}; ${esc(tnames.join(', '))}.${m != null && m < 36 ? ' Bố mẹ nên xem cùng bé' : ''} <span class="m">(khuyến nghị AAP / WHO)</span>`
+      : `🍼 <b>Chưa gợi ý video cho bé dưới 18 tháng.</b> ${esc(st.note)}`}</div></div>`;
+  if (!st.video) return head.replace(/<button class="btn small" data-a="sg-more".*?<\/button>/, '') + card + stBabyHtml(kid, m);
+  const list = (sug.items || []).filter((x) => !x.child_id || x.child_id === kid.id), groups = [], by = {};
+  for (const x of list) { const key = x.topic && plTopic(x.topic) ? x.topic : 'other'; if (!by[key]) { by[key] = []; groups.push(key); } by[key].push(x); }
+  const vid = (v) => `<div class="sg-v sg-item" data-id="${v.id}"><div class="th" data-a="sg-pv" data-vid="${esc(v.video_id)}" data-t="${esc(v.title)}"><img src="${thumb(v.video_id)}" alt="" loading="lazy">
+      <span class="ok">✓ ${esc(stRange(st).replace(' tháng', ' th'))}</span>${v.seconds ? `<span class="d">${sgDur(v.seconds)}</span>` : ''}</div>
+    <div class="b"><div class="t">${esc(v.title)}</div><div class="m">${esc(v.channel || '')}</div>
+      <div class="sg-act"><button class="btn primary small" data-a="sg-ok">✅ Duyệt</button><button class="btn small" data-a="sg-bad" title="Không hợp">👎</button></div></div></div>`;
+  const grp = (key) => {
+    const t = plTopic(key);
+    return `<div class="card sg-grp"><div class="sg-th"><span class="e">${t ? t.emoji : '✨'}</span><div><b>${t ? esc(t.name) : 'Gợi ý khác'}</b>${t ? `<div class="m">${esc(t.goal)}</div>` : ''}</div></div>
+      <div class="sg-vids">${by[key].map(vid).join('')}</div>
+      ${t && (st.topics || []).includes(key) ? `<div data-qk><button class="btn soft wide" data-a="QK-go" data-v="${key}" data-k="${kid.id}">🧭 Tạo giáo trình “${esc(t.name)}” ngay</button></div>` : ''}</div>`;
+  };
+  const stt = info.stats || {}, nf = ['age', 'long', 'scary', 'ban', 'block'].reduce((n, k) => n + (stt[k] || 0), 0);
+  const filt = nf ? `<div class="sg-flt">🧹 <b>Đã tự loại ${nf} video không hợp với ${esc(kid.name)}</b><div class="chips">${['age', 'long', 'scary', 'ban', 'block'].filter((k) => stt[k]).map((k) => `<span class="chip ${k === 'scary' ? 'bad' : 'warn'}">${stt[k]} ${SG_WHY[k]}${k === 'long' ? ' ' + Math.round(st.maxLen / 60) + ' phút' : ''}</span>`).join('')}</div></div>` : '';
+  const body = groups.length ? groups.map(grp).join('')
+    : `<div class="card"><div class="empty">Chưa có gợi ý mới hợp ${esc(stAge(m) || 'tuổi bé')}. Bấm <b>🔄 Gợi ý thêm</b> để tìm ngay, hoặc tạo giáo trình theo chủ đề:</div><div class="qk-list" data-qk>${plQuickList(kid, 3)}</div></div>`;
+  return head + card + body + filt
+    + '<p class="hint">Bấm vào ảnh để xem thử. Video chỉ lên TV (mục ❤️ Yêu thích) khi bạn bấm <b>✅ Duyệt</b>. Trên TV, bé thấy các video này ở vùng <b>✨ Video mới</b> nhưng chỉ xem thử 45 giây; muốn xem tiếp, bố mẹ nhập mã phê duyệt (mã PIN TV).</p>';
+}
+const SG_REASONS = ['Quá lớn tuổi', 'Quá nhỏ tuổi', 'Nhịp nhanh, ồn', 'Đáng sợ', 'Nhiều quảng cáo', 'Nội dung kém', 'Bé không thích'];
+function sgBad(v) {
+  const kid = (S.children || []).find((k) => k.id === sugKidId());
+  let why = '';
+  sheet(`<div class="sg-bh"><img src="${thumb(v.video_id)}" alt=""><div><b>${esc(v.title)}</b><div class="m">${esc(v.channel || '')}${v.seconds ? ' · ' + sgDur(v.seconds) : ''}</div></div></div>
+    <h3>👎 Vì sao không hợp với ${esc(kid ? kid.name : 'bé')}?</h3>
+    <div class="chips">${SG_REASONS.map((r) => `<button class="chip" data-a="sgb-r" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+    ${v.channel ? `<label class="switch"><input type="checkbox" id="sgb-blk" checked> 🚫 Không gợi ý video của kênh “${esc(v.channel)}” nữa</label>` : ''}
+    <p class="hint">Lần sau ChildTube tránh video giống thế này và ưu tiên kênh bố mẹ đã duyệt.</p>
+    <button class="btn primary" data-a="sgb-go">Bỏ qua & tìm video khác</button>`, async (a, b) => {
+    if (a === 'sgb-r') { why = b.dataset.v; b.parentNode.querySelectorAll('.chip').forEach((x) => x.classList.toggle('on', x === b)); return; }
+    if (a !== 'sgb-go') return;
+    const block = !!($('#sgb-blk') && $('#sgb-blk').checked);
+    const n = await act(() => rpc('ct_suggest_decide', { p_ids: [v.id], p_on: false, p_reason: why, p_block: block }), block ? 'Đã bỏ qua và chặn kênh này' : 'Đã bỏ qua, sẽ không gợi ý lại');
+    if (n === undefined) return;
+    closeSheet();
+    sug.items = (sug.items || []).filter((x) => x.id !== v.id && !(block && x.channel === v.channel));
+    if (V.counts) { V.counts = Math.max(0, V.counts - 1); topbar(); }
+    paintSuggest();
+    loadSuggest(true);
+  });
 }
 function viewReview() {
   return `<div id="sg-box">${viewSuggestInner()}</div>` + viewPending();
@@ -1075,6 +1119,10 @@ $('#view').addEventListener('click', async (e) => {
   if (a === 'gorev') return $('#tabs [data-tab="review"]').click();
   // --- Tab Duyệt ---
   if (a === 'sg-more') return loadSuggest(true);
+  if (a === 'sg-kid') { sug.kid = b.dataset.v; sug.items = null; paintSuggest(); return loadSuggest(false); }
+  if (a === 'sg-ladder') return stLadder(sugKidId());
+  if (a === 'sg-pv') return previewSheet(b.dataset.vid, b.dataset.t, closeSheet);
+  if (a === 'sg-bad') { const it = (sug.items || []).find((x) => x.id === b.closest('.sg-item').dataset.id); return it && sgBad(it); }
   if (a === 'sg-ok' || a === 'sg-no') {
     const card = b.closest('.sg-item'), id = card.dataset.id, ok = a === 'sg-ok';
     const n = await act(() => rpc('ct_suggest_decide', { p_ids: [id], p_on: ok }), ok ? 'Đã duyệt: video lên TV ở mục ❤️ Yêu thích' : 'Đã bỏ qua, sẽ không gợi ý lại');
