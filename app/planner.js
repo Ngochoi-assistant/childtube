@@ -29,7 +29,7 @@ function plMaxLen(g) {
   const st = plStageOfGroup(g);
   return st.video ? st.maxLen : 180;
 }
-function plStageOfGroup(g) { const k = g && plKid(g.child_id); return stOf(k ? stMonths(k.birth) : null); }
+function plStageOfGroup(g) { if (g && g.plan && g.plan.months) return stOf(+g.plan.months); const k = g && plKid(g.child_id); return stOf(k ? stMonths(k.birth) : null); }
 
 // ---------- Thang tuổi: dưới 3 tuổi theo từng 3 tháng, từ 3 tuổi theo năm (frameworks.json → stages, months) ----------
 const stMonths = (birth) => (birth ? Math.max(0, (Date.now() - new Date(birth)) / (30.4375 * 864e5)) : null);
@@ -68,7 +68,7 @@ function stWhy(v, st) {
   return '';
 }
 
-const PL_DEF = { child: '', age: 4, topic: '', custom: '', customSubs: '', fw: '', subs: [], lang: 'vi', review: true, fill: true, level: 1, parent: null, again: [], name: '' };
+const PL_DEF = { child: '', age: 4, topic: '', custom: '', customSubs: '', fw: '', subs: [], lang: 'vi', review: true, fill: true, level: 1, parent: null, again: [], name: '', tm: 48 };
 let PL = { ...PL_DEF };
 
 async function plOpen(opts = {}) {
@@ -76,48 +76,88 @@ async function plOpen(opts = {}) {
   const kids = S.children || [];
   const child = opts.child !== undefined ? opts.child : (typeof L !== 'undefined' && L.child !== 'all' && L.child) || (kids[0] && kids[0].id) || '';
   PL = { ...PL_DEF, ...opts, child };
-  const k = plKid(child), a = k && plAgeOf(k.birth);
-  if (a) PL.age = a;
+  const k = plKid(child), m = k && k.birth ? stMonths(k.birth) : null;
+  plSetTm(opts.tm || (m != null && m >= 18 ? Math.floor(m) : m != null ? 18 : Math.round(PL.age * 12)));
   plStep(opts.step || 1);
 }
 
-// ---------- Bước 1: bé + chủ đề ----------
+// ---------- Bước 1: bé + độ tuổi muốn lên giáo trình + chủ đề ----------
+// Độ tuổi đích (PL.tm, tính theo tháng) có thể khác tuổi hiện tại của bé: bố mẹ soạn trước cho 26, 28, 30 tháng…
+const plNowM = () => { const k = plKid(PL.child); return k && k.birth ? Math.floor(stMonths(k.birth)) : null; };
+function plSetTm(m) {
+  PL.tm = Math.max(18, Math.min(96, Math.round(m)));
+  PL.age = PL.tm / 12 + 0.01;
+}
+function plTmStep(dir) {
+  const m = PL.tm;
+  if (dir > 0) return plSetTm(m < 36 ? m + 1 : Math.floor(m / 12) * 12 + 12);
+  return plSetTm(m <= 36 ? m - 1 : m % 12 ? Math.floor(m / 12) * 12 : m - 12);
+}
+// Ý nhỏ của chủ đề: nếu là chủ đề của tháng đích thì đưa các ý của tháng lên đầu
+function plTopicSubs() {
+  const t = plTopic(PL.topic), me = PL.tm < 36 ? PF.months[String(PL.tm)] : null;
+  PL.subObjs = null;
+  if (t && me && me.t === t.id && me.subs && me.subs.length) PL.subObjs = me.subs.concat(t.subs.filter((s) => !me.subs.some((x) => x.n === s.n)));
+}
+// Khung gợi ý cho chủ đề + tuổi đích
+function plRec(tid) {
+  const t = plTopic(tid), best = (t && t.best) || [], st = stOf(PL.tm), fits = (id) => plFw(id) && plFits(plFw(id).age, PL.age);
+  if (best.includes(st.fw) && fits(st.fw)) return plFw(st.fw);
+  const id = best.find(fits) || (fits(st.fw) ? st.fw : PF.frameworks.map((f) => f.id).find(fits)) || best[0] || st.fw;
+  return plFw(id);
+}
+const plAgeRange = (t) => `${plYr(t.age[0])}–${Math.floor(t.age[1])} tuổi`;
 function plStep1() {
-  const kids = S.children || [], rule = plRule(PL.age);
-  const fit = PF.topics.filter((t) => plFits(t.age, PL.age)), other = PF.topics.filter((t) => !plFits(t.age, PL.age));
-  const tcard = (t, off) => `<button class="pl-topic ${PL.topic === t.id ? 'on' : ''} ${off ? 'off' : ''}" data-a="pl-topic" data-v="${t.id}">
-      <span class="e">${t.emoji}</span><b>${esc(t.name)}</b><span class="m">${plYr(t.age[0])}–${Math.floor(t.age[1])} tuổi</span></button>`;
+  const kids = S.children || [], k = plKid(PL.child), now = plNowM(), tm = PL.tm, st = stOf(tm), rule = plRule(PL.age);
+  const me = tm < 36 ? PF.months[String(tm)] : null, sug = stQuick(tm).slice(0, 6), y = tm / 12;
+  const done = (id) => S.groups.filter((g) => g.plan && g.plan.topic === id && (!PL.child || g.child_id === PL.child)).length;
+  const tcard = (t, why) => {
+    const n = done(t.id), fit = plFits(t.age, y);
+    const tag = why || (fit ? plAgeRange(t) : y < t.age[0] ? `${plAgeRange(t)} · học sớm được` : `${plAgeRange(t)} · ôn lại`);
+    return `<button class="pl-topic ${PL.topic === t.id ? 'on' : ''}" data-a="pl-topic" data-v="${t.id}">
+      <span class="e">${t.emoji}</span><b>${esc(t.name)}</b><span class="m">${tag}</span>${n ? `<span class="pl-done">✓ đã có ${n} giáo trình</span>` : ''}</button>`;
+  };
+  const why = (id) => (me && me.t === id ? `🗓 Chủ đề tháng ${tm}${me.subs ? ': ' + esc(me.subs.map((s) => s.n).join(', ')) : ''}` : `Hợp giai đoạn “${esc(st.name)}”`);
+  const quick = [now != null ? [now, `Bây giờ · ${stAge(now)}`] : null, [24, '2 tuổi'], [27, '27 tháng'], [30, '2 tuổi rưỡi'], [33, '33 tháng'], [36, '3 tuổi'], [48, '4 tuổi'], [60, '5 tuổi'], [72, '6 tuổi'], [84, '7–8 tuổi']]
+    .filter((x) => x && (now == null || x[0] === now || x[0] > now));
+  const t = plTopic(PL.topic), rec = PL.topic && PL.topic !== 'custom' ? plRec(PL.topic) : null;
+  const ahead = now != null && tm > now ? tm - now : 0;
   return `<h3>🧭 Lên giáo trình mới <span class="m">· bước 1/3</span></h3>
     <label>Cho bé</label>
-    <div class="chips">${kids.map((k) => `<button class="chip ${PL.child === k.id ? 'on' : ''}" data-a="pl-kid" data-v="${k.id}">${esc(k.emoji)} ${esc(k.name)}${k.birth ? ' · ' + plAgeText(plAgeOf(k.birth)) : ''}</button>`).join('')}
+    <div class="chips">${kids.map((x) => `<button class="chip ${PL.child === x.id ? 'on' : ''}" data-a="pl-kid" data-v="${x.id}">${esc(x.emoji)} ${esc(x.name)}${x.birth ? ' · ' + plAgeText(plAgeOf(x.birth)) : ''}</button>`).join('')}
       <button class="chip ${PL.child ? '' : 'on'}" data-a="pl-kid" data-v="">👨‍👩‍👧 Chọn theo tuổi</button></div>
-    ${PL.child && plKid(PL.child) && plKid(PL.child).birth ? '' : `<div class="chips">${[2, 3, 4, 5, 6, 7].map((y) => `<button class="chip ${Math.floor(PL.age) === y ? 'on' : ''}" data-a="pl-age" data-v="${y}">${y === 7 ? '7–8' : y} tuổi</button>`).join('')}</div>`}
-    ${(() => { const k = plKid(PL.child), m = k && k.birth ? stMonths(k.birth) : null, st = m != null ? stOf(m) : null;
-      return st ? `<div class="pl-rule">🪜 <b>${esc(k.name)} ${stAge(m)} · ${esc(stTitle(st))}:</b> ${esc(stRule(st))}${st.video ? ', ' + esc(st.pace) : ''}. ${st.video ? esc(rule.note) : esc(st.note)}
-        <button class="btn link" data-a="pl-ladder">Thang tuổi</button> <button class="btn link" data-a="pl-why" data-v="screen">Căn cứ</button></div>`
-        : `<div class="pl-rule">⏱ <b>Hợp với ${rule.label}:</b> mỗi buổi khoảng ${rule.session} phút, mỗi video tối đa ${Math.round(rule.maxLen / 60)} phút. ${esc(rule.note)}
-      <button class="btn link" data-a="pl-why" data-v="screen">Căn cứ</button></div>`; })()}
-    <label>Chủ đề</label>
-    <div class="pl-topics">${fit.map((t) => tcard(t)).join('')}
+    <label>Soạn cho độ tuổi</label>
+    <div class="pl-tm"><button class="btn" data-a="pl-tm" data-v="-1" ${tm <= 18 ? 'disabled' : ''} aria-label="Bớt">−</button>
+      <div><b>${stAge(tm)}</b><span class="m">${ahead ? `sau ${ahead} tháng nữa · soạn trước` : now != null && tm === now ? 'tuổi của bé bây giờ' : now != null && tm < now ? 'nhỏ hơn bé bây giờ · ôn lại' : esc(st.name)}</span></div>
+      <button class="btn" data-a="pl-tm" data-v="1" ${tm >= 96 ? 'disabled' : ''} aria-label="Thêm">+</button></div>
+    <div class="chips pl-tmq">${quick.map(([m, l]) => `<button class="chip ${tm === m ? 'on' : ''}" data-a="pl-tmset" data-v="${m}">${l}</button>`).join('')}</div>
+    <div class="pl-rule">🪜 <b>${esc(stTitle(st))}:</b> ${esc(stRule(st))}${st.video ? ', ' + esc(st.pace) : ''}. ${esc(st.video ? rule.note : st.note)}
+      <button class="btn link" data-a="pl-ladder">Thang tuổi</button> <button class="btn link" data-a="pl-why" data-v="screen">Căn cứ</button></div>
+    <label>⭐ Gợi ý cho ${k ? esc(k.name) + ' lúc ' : ''}${stAge(tm)}</label>
+    <div class="pl-topics pl-sug">${sug.map((id) => tcard(plTopic(id), why(id))).join('')}</div>
+    <label>Tất cả chủ đề <span class="m">· chủ đề nào cũng chọn được, video sẽ lọc theo tuổi ${stAge(tm)}</span></label>
+    <div class="pl-topics">${PF.topics.filter((x) => !sug.includes(x.id)).sort((a, b) => plFits(b.age, y) - plFits(a.age, y)).map((x) => tcard(x)).join('')}
       <button class="pl-topic ${PL.topic === 'custom' ? 'on' : ''}" data-a="pl-topic" data-v="custom"><span class="e">✍️</span><b>Chủ đề riêng</b><span class="m">bố mẹ tự đặt</span></button></div>
     ${PL.topic === 'custom' ? `<label>Tên chủ đề</label><input id="pl-cname" value="${esc(PL.custom)}" placeholder="Ví dụ: Khám phá vũ trụ" maxlength="60">
       <label>Các ý nhỏ (cách nhau bằng dấu phẩy)</label><input id="pl-csubs" value="${esc(PL.customSubs)}" placeholder="Mặt Trời, Mặt Trăng, Các hành tinh, Phi hành gia">
       <div class="hint">Mỗi ý thành một chương hoặc một bài; từ khoá tìm video lấy theo tên ý.</div>` : ''}
-    ${other.length ? `<details class="pl-more"><summary>Chủ đề cho tuổi khác (${other.length})</summary><div class="pl-topics">${other.map((t) => tcard(t, true)).join('')}</div></details>` : ''}
-    <button class="btn primary" data-a="pl-next1">Tiếp: chọn khung giáo trình ›</button>`;
+    ${t && !plFits(t.age, y) ? `<div class="pl-rule">ℹ️ <b>${esc(t.name)}</b> thường dành cho ${plAgeRange(t)}. Vẫn tạo được: giáo trình sẽ ít ý hơn, mỗi video ≤ ${Math.round((st.maxLen || 180) / 60)} phút và bỏ video không hợp ${stAge(tm)}.</div>` : ''}
+    <div class="pl-go">${rec ? `<div class="m">Khung gợi ý: <b>${rec.emoji} ${esc(rec.name)}</b> · ${esc(t.name)} · ${stAge(tm)}</div>
+      <button class="btn primary" data-a="pl-fast">Tiếp: xem trước bài học ›</button>
+      <button class="btn" data-a="pl-next1">Đổi sang khung khác</button>` : `<button class="btn primary" data-a="pl-next1">Tiếp: chọn khung giáo trình ›</button>`}</div>`;
 }
 
 // ---------- Bước 2: khung sư phạm ----------
 function plStep2() {
   const t = plTopic(PL.topic), best = (t && t.best) || [];
   const list = PF.frameworks.slice().sort((a, b) => (plFits(b.age, PL.age) - plFits(a.age, PL.age)) || ((best.indexOf(a.id) + 1 || 99) - (best.indexOf(b.id) + 1 || 99)));
-  const rec = list.find((f) => plFits(f.age, PL.age) && best.includes(f.id)) || list.find((f) => plFits(f.age, PL.age));
+  const rec = PL.topic === 'custom' ? list.find((f) => plFits(f.age, PL.age)) : plRec(PL.topic);
   const card = (f) => {
     const ok = plFits(f.age, PL.age);
     return `<div class="pl-fw ${PL.fw === f.id ? 'on' : ''} ${ok ? '' : 'off'}">
-      <button class="pl-fwh" data-a="pl-fw" data-v="${f.id}" ${ok ? '' : 'disabled'}>
+      <button class="pl-fwh" data-a="pl-fw" data-v="${f.id}">
         <span class="e">${f.emoji}</span><span><b>${esc(f.name)}</b>${rec && rec.id === f.id ? ' <span class="badge pub">⭐ Hợp nhất</span>' : ''}
-        <span class="m">${plYr(f.age[0])}–${Math.floor(f.age[1])} tuổi${ok ? '' : ' · chưa hợp tuổi bé'}</span></span></button>
+        <span class="m">${plYr(f.age[0])}–${Math.floor(f.age[1])} tuổi${ok ? '' : ' · thường cho bé lớn hơn, vẫn chọn được'}</span></span></button>
       <div class="m">${esc(f.idea)}</div>
       <div class="pl-steps">${f.phases.map((p) => `<span>${esc(plPhaseName(p))}</span>`).join('<i>→</i>')}</div>
       <div class="pl-th">📖 Căn cứ: ${f.theories.map((id) => `<button class="chip" data-a="pl-why" data-v="${id}">${esc(plShort(id))}</button>`).join('')}</div>
@@ -170,7 +210,7 @@ function plStep3() {
   const n = mods.reduce((s, m) => s + m.lessons.length, 0), perSession = Math.max(1, Math.round(rule.session / Math.min(rule.maxLen / 60, 6)));
   const sessions = Math.ceil(n / perSession), weeks = Math.ceil(sessions / rule.perWeek);
   return `<h3>🧭 Xem trước & tạo <span class="m">· bước 3/3</span></h3>
-    <div class="pl-sum">${fw.emoji} <b>${esc(fw.name)}</b> · ${esc(plTopicName())} · ${rule.label}${PL.level > 1 ? ` · <span class="badge pub">Cấp ${PL.level}</span>` : ''}
+    <div class="pl-sum">${fw.emoji} <b>${esc(fw.name)}</b> · ${esc(plTopicName())} · cho ${stAge(PL.tm)}${PL.level > 1 ? ` · <span class="badge pub">Cấp ${PL.level}</span>` : ''}
       <button class="btn link" data-a="pl-back" data-v="2">Đổi khung</button></div>
     <label>Tên giáo trình</label><input id="pl-name" value="${esc(PL.name)}" maxlength="120">
     <label>Các ý sẽ học (${PL.subs.length})</label>
@@ -218,9 +258,10 @@ async function plClick(a, b) {
   if (a === 'pl-x') return;
   if (a === 'pl-ladder') return stLadder(PL.child);
   if (a === 'pl-why') { plRead(); const n = PL.stepN; return plTheorySheet(v, () => plStep(n)); }
-  if (a === 'pl-kid') { PL.child = v; const k = plKid(v), ag = k && plAgeOf(k.birth); if (ag) PL.age = ag; return plRe(); }
-  if (a === 'pl-age') { PL.age = +v + 0.5; return plRe(); }
-  if (a === 'pl-topic') { plRead(); PL.topic = v; const t = plTopic(v); if (t && t.lang) PL.lang = t.lang; else if (v !== 'custom' && PL.lang === 'en' && !t.lang) PL.lang = 'vi'; return plRe(); }
+  if (a === 'pl-kid') { PL.child = v; const m = plNowM(); if (m != null) plSetTm(Math.max(18, m)); plTopicSubs(); return plRe(); }
+  if (a === 'pl-tm') { plTmStep(+v); plTopicSubs(); return plRe(); }
+  if (a === 'pl-tmset') { plSetTm(+v); plTopicSubs(); return plRe(); }
+  if (a === 'pl-topic') { plRead(); PL.topic = v; PL.subs = []; PL.fw = ''; plTopicSubs(); const t = plTopic(v); if (t && t.lang) PL.lang = t.lang; else if (v !== 'custom' && PL.lang === 'en' && !t.lang) PL.lang = 'vi'; return plRe(); }
   if (a === 'pl-back') { plRead(); return plStep(+v); }
   if (a === 'pl-next1') {
     plRead();
@@ -228,6 +269,7 @@ async function plClick(a, b) {
     if (PL.topic === 'custom' && (!PL.custom || !plSubs().length)) return toast('Hãy đặt tên chủ đề và ít nhất một ý nhỏ.', true);
     return plStep(2);
   }
+  if (a === 'pl-fast') { plRead(); if (!PL.topic) return toast('Hãy chọn một chủ đề.', true); return plClick('pl-fw', { dataset: { v: plRec(PL.topic).id } }); }
   if (a === 'pl-fw') {
     PL.fw = v;
     const t = plTopic(PL.topic), rule = plRule(PL.age), subs = plSubs();
@@ -242,11 +284,11 @@ async function plClick(a, b) {
 
 function plPayload() {
   const fw = plFw(PL.fw), t = plTopic(PL.topic), rule = plRule(PL.age);
-  const k = plKid(PL.child), m = k ? stMonths(k.birth) : null, st = m != null ? stOf(m) : null;
+  const st = stOf(PL.tm);
   return { name: PL.name, emoji: t ? t.emoji : fw.emoji, child_id: PL.child || null, subject: t ? t.subject : '', source_type: 'parent',
-    goal: t ? t.goal : 'Tìm hiểu về ' + PL.custom, age_label: st ? stTitle(st) : rule.label, minutes: rule.session, mode: 'active', locked: false,
+    goal: t ? t.goal : 'Tìm hiểu về ' + PL.custom, age_label: st.video ? stTitle(st) : rule.label, minutes: rule.session, mode: 'active', locked: false,
     framework: fw.id, level: PL.level, parent_group: PL.parent,
-    plan: { topic: PL.topic, name: plTopicName(), subs: PL.subs, lang: PL.lang, ...(PL.subObjs ? { subObjs: PL.subObjs.filter((x) => PL.subs.includes(x.n)) } : {}) }, modules: plBuild() };
+    plan: { topic: PL.topic, name: plTopicName(), subs: PL.subs, lang: PL.lang, months: PL.tm, ...(PL.subObjs ? { subObjs: PL.subObjs.filter((x) => PL.subs.includes(x.n)) } : {}) }, modules: plBuild() };
 }
 async function plCreate(b) {
   plRead();
@@ -327,7 +369,7 @@ async function plQuick(tid, child, box) {
   const subObjs = month && month.subs ? month.subs : null;
   const subs = (subObjs || t.subs).slice(0, m != null && m < 36 ? 2 : plRule(age).subs);
   PL = { ...PL_DEF, child: child || '', age, topic: tid, fw, subObjs, subs: subs.map((x) => x.n), lang: t.lang || 'vi',
-    name: t.name + (month ? ` · ${Math.floor(m)} tháng` : ''), fill: true, review: true };
+    tm: m != null ? Math.max(18, Math.floor(m)) : 48, name: t.name + (month ? ` · ${Math.floor(m)} tháng` : ''), fill: true, review: true };
   if (box) box.classList.add('qk-busy');
   if (box) box.innerHTML = `<div class="qk-run"><b>${t.emoji} ${esc(t.name)}</b><div class="m"><span class="spin"></span> Đang soạn bài theo khung ${esc(plFw(fw).emoji + ' ' + plFw(fw).name)}…</div></div>`;
   let id;
@@ -511,7 +553,7 @@ async function plNext(g) {
     if (up) fw = up;
   }
   const base = t ? t.name : plan.name || g.name.replace(/ · Cấp \d+$/, '');
-  PL = { ...PL_DEF, child: g.child_id || '', age, topic: plan.topic, custom: plan.topic === 'custom' ? plan.name : '', customSubs: plan.topic === 'custom' ? (plan.subs || []).join(', ') : '',
+  PL = { ...PL_DEF, child: g.child_id || '', age, tm: Math.max(18, Math.round(age * 12)), topic: plan.topic, custom: plan.topic === 'custom' ? plan.name : '', customSubs: plan.topic === 'custom' ? (plan.subs || []).join(', ') : '',
     fw, subs, lang: plan.lang || 'vi', level, parent: g.id, again: again.filter((n) => !subs.includes(n)), name: `${base} · Cấp ${level}` };
   plStep(3);
 }

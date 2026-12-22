@@ -338,3 +338,19 @@ body.v2 .qk-hero.baby .btn, .qk-hero.baby .btn { color: #7a3d00; background: #ff
 .qk-hero.qk-busy h3 { color: var(--ink); }
 .btn.primary.st-go { white-space: normal; height: auto; line-height: 1.3; padding: 12px 14px; font-size: 14.5px; }
 body.v2 .sg-kid .i .m { font-size: 12.5px; line-height: 1.4; } body.v2 .sg-kid .i .m b { font-size: inherit; font-weight: 800; }
+/* v67: chọn độ tuổi soạn giáo trình + gợi ý theo tháng; chủ đề nào cũng chọn được */
+.pl-topic.off, .pl-fw.off { opacity: 1; }
+.pl-fw.off .pl-fwh .m { color: var(--mute); }
+.pl-tm { display: flex; align-items: center; gap: 10px; background: var(--chip); border-radius: 14px; padding: 8px; margin: 6px 0; }
+.pl-tm > div { flex: 1; text-align: center; }
+.pl-tm b { display: block; font-size: 20px; }
+.pl-tm .m { font-size: 12px; }
+.pl-tm .btn { min-width: 44px; min-height: 44px; font-size: 22px; padding: 0; border-radius: 12px; }
+.pl-tmq { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+.pl-tmq .chip { flex: none; }
+.pl-sug .pl-topic { background: linear-gradient(160deg, var(--card, #fff), var(--chip)); }
+.pl-topic .pl-done { font-size: 11px; color: #1a7f4b; font-weight: 600; }
+.pl-go { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px 0 2px; background: var(--card, #fff); }
+.pl-go .btn { width: 100%; }
+label .m { font-weight: 400; font-size: 12px; color: var(--mute); }
+.pl-go > .m { font-size: 13px; text-align: center; }
