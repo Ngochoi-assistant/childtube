@@ -194,17 +194,8 @@
   var MAXROW = 40;                                         // một hàng hiện tối đa 40 video, còn lại ở trang "Xem tất cả"
   function isChan(g) { return g && g.section === 'source'; }
   function isTile(g) { return g && (g.section === 'source' || g.section === 'ytpl'); }
-  // Chủ đề gom từ tên video (mọi nhóm bố mẹ đã duyệt). Chỉ hiện chủ đề có từ 3 video.
-  var TOPICS = [
-    { id: 'xe', e: '🚗', n: 'Xe cộ', re: /xe buýt|\bbus\b|tàu hỏa|tàu hoả|\btrains?\b|ô tô|(^|\s)xe(\s|$)|\bcars?\b|trucks?|máy bay|\bplanes?\b|tên lửa|rocket|cứu hỏa|vehicle/i },
-    { id: 'vat', e: '🐾', n: 'Con vật', re: /con vật|động vật|animal|\bzoo\b|con (chó|mèo|gà|vịt|bò|lợn|heo|voi|khỉ|gấu|thỏ|chim|cá|ếch|bướm|ong)|\b(dogs?|cats?|ducks?|cows?|pigs?|lions?|monkeys?|bears?|birds?|fish|frogs?|elephants?|sharks?|dinosaurs?)\b|khủng long/i },
-    { id: 'nhac', e: '🎵', n: 'Âm nhạc', re: /âm nhạc|bài hát|ca nhạc|nhạc thiếu nhi|\bsongs?\b|\bmusic|(^|\s)hát(\s|$)|\bsing\b|nursery rhyme/i },
-    { id: 'cothe', e: '👃', n: 'Cơ thể', re: /cơ thể|\bbody\b|shoulders?|mắt mũi|tay chân|đánh răng|rửa tay|\bteeth\b|wash/i },
-    { id: 'chu', e: '🔤', n: 'Chữ & số', re: /chữ cái|\babc\b|alphabet|phonics|con số|\bnumbers?\b|đếm|\bcount/i },
-    { id: 'mau', e: '🌈', n: 'Màu & hình', re: /màu sắc|colou?rs?\b|rainbow|cầu vồng|hình khối|\bshapes?\b/i },
-    { id: 'truyen', e: '📖', n: 'Truyện', re: /truyện|\bstory|stories|cổ tích/i },
-    { id: 'ngu', e: '🌙', n: 'Ru ngủ', re: /ru ngủ|đi ngủ|lullaby|\bsleep|bedtime|ngủ ngon/i }
-  ];
+  // Thư mục của bố mẹ (giáo trình, chủ đề/playlist, bộ sưu tập): giữ đúng tên và biểu tượng bố mẹ đặt trong app
+  function folders() { return lib.filter(function (g) { return !isSg(g) && !isTile(g) && g.section !== 'fav'; }); }
 
   var libKey = '';
   function setLib(rows, family) {
@@ -276,14 +267,6 @@
     return { id: 'surprise', title: 'Bất ngờ', emoji: '🎁', section: 'surprise', surprise: true, note: 'Mỗi lần bấm là một video bố mẹ đã chọn', videos: pool.slice(0, 6) };
   }
   function okGroups() { return lib.filter(function (g) { return !isSg(g); }); }
-  // Một chủ đề: video khớp tên ở mọi nhóm đã duyệt (không lấy bài đang khoá, không lặp)
-  function topicGroup(t) {
-    var vs = [], seen = {};
-    okGroups().forEach(function (g) {
-      g.videos.forEach(function (v, i) { if (!seen[v.id] && !isLocked(g, i) && t.re.test(v.title || '')) { seen[v.id] = 1; vs.push(v); } });
-    });
-    return { id: 'tp-' + t.id, section: 'tp', title: t.n, emoji: t.e, videos: vs };
-  }
   function sgAll() {
     var vs = [];
     lib.filter(isSg).forEach(function (g) { vs = vs.concat(g.videos); });
@@ -329,12 +312,10 @@
   function buildPills() {
     var was = pills[pIdx] && pills[pIdx].id, a = [];
     a.push({ id: 'home', e: '⭐', n: 'Cho ' + kidName(), k: 'home' });
-    if (lib.some(function (g) { return g.numbered; })) a.push({ id: 'learn', e: '▶', n: 'Đang học', k: 'learn' });
+    if (lib.filter(function (g) { return g.numbered; }).length > 1) a.push({ id: 'learn', e: '▶', n: 'Đang học', k: 'learn' });
     var fav = lib.filter(function (g) { return g.section === 'fav'; })[0];
     if (fav) a.push({ id: 'fav', e: '❤️', n: 'Yêu thích', k: 'group', g: fav });
-    var tps = TOPICS.map(function (t) { return { t: t, g: topicGroup(t) }; }).filter(function (x) { return x.g.videos.length >= 3; });
-    tps.sort(function (x, y) { return y.g.videos.length - x.g.videos.length; });
-    tps.slice(0, 6).forEach(function (x) { a.push({ id: x.g.id, e: x.t.e, n: x.t.n, k: 'group', g: x.g, tp: true }); });
+    folders().forEach(function (g) { a.push({ id: g.id, e: g.emoji || '📁', n: g.title, k: 'group', g: g }); });
     if (lib.some(isSg)) a.push({ id: 'sg', e: '✨', n: 'Video mới', k: 'sg' });
     if (lib.some(isTile)) a.push({ id: 'ch', e: '📺', n: 'Kênh', k: 'ch' });
     a.push({ id: 'fd', e: '📰', n: 'Bảng tin', k: 'feed' });
@@ -388,11 +369,11 @@
       if (sg) hero.push(sg);
       if (fav) hero.push(fav);
       others.forEach(function (g) { if (hero.length < 7) hero.push(g); });
-      chRow('📺 Kênh của ' + kidName());
       learnRows();
       if (fav) rows.push(vrow(fav, '❤️ Yêu thích', fav.videos.length + ' video'));
+      others.forEach(function (g) { rows.push(vrow(g, (g.emoji ? g.emoji + ' ' : '📁 ') + g.title, g.videos.length + ' video')); });
       if (sg) rows.push(vrow(sg, '✨ Video mới', 'xem thử ' + PV_SEC + ' giây · muốn xem tiếp bố mẹ nhập mã'));
-      others.forEach(function (g) { rows.push(vrow(g, (g.emoji ? g.emoji + ' ' : '🎬 ') + g.title, g.videos.length + ' video')); });
+      chRow('📺 Kênh của ' + kidName());
     } else if (k === 'learn') {
       num.forEach(function (g) { hero.push(g); });
       learnRows();
