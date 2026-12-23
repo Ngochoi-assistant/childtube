@@ -126,3 +126,32 @@
 #hm-page .pg-more h2 { font-size: 1.4vw; }
 
 body.playing #home { visibility: hidden; }
+
+/* v39: 3 loại Giáo trình / Chủ đề / Kênh — số mục trên nút, thẻ mục con có ảnh xem trước */
+.pl u { text-decoration: none; display: inline-block; margin-left: .55vw; padding: 0 .5vw; min-width: 1.4vw; border-radius: .8vw; background: rgba(255, 255, 255, .22); font-size: .9em; text-align: center; }
+/* v40: 3 tầng tách bạch — tầng 2 có mục đang chọn (viền vàng), tầng 3 là khung riêng chỉ chứa video của mục đó */
+.tile.sub { position: relative; overflow: visible; width: auto; min-width: 0; flex: 0 0 auto; display: flex; align-items: center; gap: .7vw; padding: .7vw 1.4vw .7vw .7vw; border-radius: 3vw; background: rgba(255, 255, 255, .12); text-align: left; }
+.tile.sub .av { position: static; flex: 0 0 auto; margin: 0; width: 2.6vw; height: 2.6vw; line-height: 2.6vw; font-size: 1.5vw; border-radius: 50%; overflow: hidden; background: rgba(255, 255, 255, .18); text-align: center; }
+.tile.sub .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile.sub b { margin: 0; padding: 0; font-size: 1.3vw; white-space: nowrap; }
+.tile.sub em { margin: 0; padding: 0; font-size: .95vw; opacity: .8; white-space: nowrap; }
+.tile.sub.on { background: rgba(255, 209, 102, .22); box-shadow: inset 0 0 0 .2vw #ffd166; }
+.tile.sub.on::after { content: '▼'; position: absolute; left: 50%; bottom: -1.5vw; transform: translateX(-50%); color: #ffd166; font-size: 1vw; }
+.row.lv2 { margin-bottom: 1.6vw; }
+.row.lv3 { background: rgba(0, 0, 0, .18); border-radius: 1.6vw; padding: 1vw 0 .6vw 1vw; margin-right: 2vw; }
+.row.lv3 h2 { color: #ffd166; }
+.tile.sub.focus { background: #fff; box-shadow: 0 0 0 .3vw #ffd166; } .tile.sub.focus b, .tile.sub.focus em { color: #2b1b63; opacity: 1; }
+/* v42: các tầng cùng kích thước, căn cùng một lề trái/phải */
+.pl, #home.deep .pl { box-sizing: border-box; height: 3.7vw; line-height: 3.38vw; padding: 0 1.56vw; font-size: 1.33vw; border-radius: 1.25vw; }
+.tile.sub { box-sizing: border-box; height: 3.7vw; padding: 0 1.56vw 0 .6vw; gap: .6vw; border-radius: 1.25vw; border: .16vw solid rgba(255, 255, 255, .25); margin-right: .95vw; }
+.tile.sub .av { width: 2.3vw; height: 2.3vw; line-height: 2.3vw; font-size: 1.3vw; }
+.tile.sub b { font-size: 1.33vw; font-weight: 900; }
+.tile.sub em { font-size: 1.05vw; }
+.tile.sub.focus { -webkit-transform: scale(1.08); transform: scale(1.08); }
+#home .row.lv2 .track { padding-top: .6vw; padding-bottom: .9vw; }
+.row.lv3 { margin: 0 2vw; padding: 1vw 0 .6vw; }
+#home .row.lv3 h2, #home .row.lv3 .track { padding-left: 1.1vw; padding-right: 1.1vw; }
+.pl u { line-height: 1.6vw; vertical-align: .1vw; }
+/* v43: bố cục kiểu VTVgo — Level 2 nằm hàng dưới cùng, mục đang chọn có ▲ chỉ lên phần gợi ý */
+.tile.sub.on::after { content: '▲'; bottom: auto; top: -1.4vw; }
+.row.lv2 { margin-top: .8vw; }
